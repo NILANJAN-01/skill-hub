@@ -21,7 +21,7 @@ metadata:
 
 ## The script
 
-Run `python skills/adb-tool/scripts/adb_tool.py <command>` (use the folder where the skill is installed). Add `--dry-run` to print the adb commands without running them, `--serial S` to pick a device, `--adb PATH` if adb is not on PATH. Exit codes: 0 ok, 1 problem or failure, 2 bad usage, 3 needs `--yes`.
+Run `python scripts/adb_tool.py <command>` from this skill's folder (or give the script's full path). Add `--dry-run` to print the adb commands without running them, `--serial S` to pick a device, `--adb PATH` if adb is not on PATH. Exit codes: 0 ok, 1 problem or failure, 2 bad usage, 3 needs `--yes`.
 
 | Command | What it does |
 |---|---|
@@ -60,15 +60,15 @@ The full list of commands, flags, risk levels and sources is in [references/comm
 
 1. **Check the setup first.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py doctor
+   python scripts/adb_tool.py doctor
    ```
    Fix what it reports (see `adb-connect`), then continue.
 2. **Find the command.** `adb_tool.py find <words>`, or open the area in [references/command-reference.md](references/command-reference.md).
 3. **Check the risk, then run.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py classify -- shell pm clear com.example.app
-   python skills/adb-tool/scripts/adb_tool.py run -- shell getprop ro.build.version.release
-   python skills/adb-tool/scripts/adb_tool.py run --yes -- shell pm clear com.example.app   # only after the user agrees
+   python scripts/adb_tool.py classify -- shell pm clear com.example.app
+   python scripts/adb_tool.py run -- shell getprop ro.build.version.release
+   python scripts/adb_tool.py run --yes -- shell pm clear com.example.app   # only after the user agrees
    ```
 4. **Report** the exact command run, its output, and anything that changed on the device.
 
