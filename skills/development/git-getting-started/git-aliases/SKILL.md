@@ -11,20 +11,49 @@ metadata:
 
 # Git Aliases
 
-As you go on using Git, you’ll probably use other commands frequently as well; don’t hesitate to create new aliases.
+Short names for long git commands.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Create and use
 
-## Safety rules for the agent
+```bash
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.ci commit
+git config --global alias.st 'status -sb'
+git config --global alias.unstage 'restore --staged --'
+git config --global alias.last 'log -1 HEAD --stat'
+git config --global alias.lg 'log --oneline --graph --decorate --all'
+git st
+git last
+git lg
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## Shell aliases (start with `!`)
 
-## Commands
+They run in the repository root, not the current folder.
 
-- `git config --global`: `git config --global alias.br branch`
-- `git unstage`: `git unstage fileA`
-- `git reset`: `git reset HEAD -- fileA`
-- `git last`
+```bash
+git config --global alias.cleanup '!git branch --merged | grep -vE "^[*+]|main|master" | xargs -r git branch -d'
+git config --global alias.root '!pwd'
+git cleanup
+git root
+```
+
+## List and remove
+
+```bash
+git config --global alias.st status
+git config --global --get-regexp '^alias\.'
+git config --global --unset alias.st
+```
+
+## Rules and fixes
+
+- Show existing aliases before adding one; setting a name again overwrites it silently.
+- A `!` alias runs any shell command: read it before copying one from elsewhere.
+- Alias ignored: it has the same name as a built-in command, and built-ins win.
+- `expansion of alias failed`: do not write `git` inside a non-`!` alias (`'status -sb'`, not `'git status -sb'`).
+- On Windows PowerShell, quote with single quotes outside and double quotes inside.
 
 ## Related skills
 
@@ -32,5 +61,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-configuration` - Git Configuration
 - `git-undoing-things` - Undoing Things
 - `git-recording-changes-to-the-repository` - Recording Changes to the Repository
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 66-68, CC BY-NC-SA 3.0._
