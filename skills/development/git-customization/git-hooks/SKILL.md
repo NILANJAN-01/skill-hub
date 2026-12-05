@@ -11,19 +11,52 @@ metadata:
 
 # Git Hooks
 
-This hook takes a few parameters: the path to the file that holds the commit message so far, the type of commit, and the commit SHA-1 if this is an amended commit.
+Scripts in `.git/hooks/` (or `core.hooksPath`) that git runs on events. A non-zero exit stops `pre-*` and `commit-msg` hooks.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+| Hook | When | Typical use |
+|---|---|---|
+| `pre-commit` | before the commit | lint, block secrets |
+| `prepare-commit-msg` / `commit-msg` | message | prefill / validate |
+| `pre-push` | before push | tests |
+| `post-checkout`, `post-merge` | after | refresh dependencies |
+| `pre-receive`, `update` | server, before accepting | enforce policy |
+| `post-receive` | server, after | deploy, notify |
 
-## Safety rules for the agent
+## Share hooks with the team
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- This script can’t stop the push process, but the client doesn’t disconnect until it has completed, so be careful if you try to do anything that may take a long time.
+```bash
+mkdir .githooks
+cat > .githooks/pre-commit <<'EOF'
+#!/bin/sh
+git diff --cached --check || exit 1
+if git diff --cached -U0 | grep -qE '^\+.*(BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16})'; then
+    echo "possible secret in staged changes" >&2
+    exit 1
+fi
+EOF
+chmod +x .githooks/pre-commit
+git config core.hooksPath .githooks
+git add .githooks
+git commit -m "Add pre-commit hook"
+echo "trailing   " >> app.py
+git commit -am "Should be blocked"    # fails
+git add app.py
+git hook run pre-commit    # fails
+```
 
-## Troubleshooting
+Each clone must run `git config core.hooksPath .githooks`. `git hook run` needs git 2.36.
 
-- **Note:** It’s important to note that client-side hooks are not copied when you clone a repository. If your intent with these scripts is to enforce a policy, you’ll probably want to do that on the server side; see the example in An Example Git-Enforced Policy.
-- **Tip:** If you’re writing a script/hook that others will need to read, prefer the long versions of command-line flags; six months from now you’ll thank us.
+## Safety rules
+
+- Hooks run arbitrary code: read one before enabling it, and ask before installing.
+- Keep an existing hook; chain it rather than overwrite.
+- Do not use `--no-verify` to get past a failing hook without the user's agreement.
+
+## Fixes
+
+- Hook not running: not executable (`git update-index --chmod=+x FILE` on Windows), has a `.sample` suffix, or `core.hooksPath` points elsewhere.
+- `bad interpreter` or `cannot exec`: CRLF line endings; add `.githooks/* text eol=lf` to `.gitattributes`.
+- Test by hand: `git hook run HOOK`, or run the script with `sh -x`.
 
 ## Related skills
 
@@ -31,5 +64,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-scripting-github` - Scripting GitHub
 - `git-as-a-client` - Git as a Client
 - `git-configuration` - Git Configuration
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 360-363, CC BY-NC-SA 3.0._
