@@ -11,19 +11,50 @@ metadata:
 
 # Debugging with Git
 
-If you track down a bug in your code and want to know when it was introduced and why, file annotation is often your best tool.
+## Who changed this line
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git blame README.md
+git blame -L 1,3 app.py
+git blame -w -C app.py
+git log -p -L1,2:app.py
+git log -S'greet' --oneline
+```
 
-## Safety rules for the agent
+`-w` ignores whitespace; `-C` follows code moved between files. `git show HASH` explains a line. Skip bulk reformat commits with `--ignore-revs-file .git-blame-ignore-revs`.
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## Find the commit that broke it: bisect
 
-## Commands
+Manual:
 
-- `git bisect`: `git bisect bad`
-- `git blame -L`: `git blame -L 69,82 Makefile`
-- `git blame -C -L`: `git blame -C -L 141,153 GITPackUpload.m`
+```bash
+git bisect start
+git bisect bad HEAD
+git bisect good v0.9
+git bisect good
+git bisect log
+git bisect reset
+```
+
+Automatic, with a command that exits 0 when good, 1 when bad, 125 to skip:
+
+```bash
+git bisect start HEAD v0.9
+git bisect run grep -q "def greet" app.py
+git bisect reset
+```
+
+## Safety rules
+
+- Bisect checks out old commits: start with a clean tree, always finish with `git bisect reset`.
+- Keep the test script outside the repository, or it changes with each checkout.
+
+## Fixes
+
+- Marked one wrong: `git bisect log > log.txt`, delete the line, `git bisect reset`, `git bisect replay log.txt`.
+- Commit does not build: `git bisect skip`.
+- `bisect run` reports success on every commit: the script's exit code is wrong; run it by hand on a known-bad commit.
+- Search words instead of lines: see `git-searching`.
 
 ## Related skills
 
@@ -31,5 +62,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-as-a-client` - Git as a Client
 - `git-advanced-merging` - Advanced Merging
 - `git-recording-changes-to-the-repository` - Recording Changes to the Repository
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 301-304, CC BY-NC-SA 3.0._
