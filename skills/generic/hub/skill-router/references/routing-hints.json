@@ -828,6 +828,28 @@
         "should it throw"
       ]
     },
+    "code-documentation": {
+      "keywords": [
+        "documentation",
+        "undocumented",
+        "kdoc",
+        "tsdoc"
+      ],
+      "phrases": [
+        "add comments",
+        "add proper comments",
+        "doc comments",
+        "code documentation",
+        "document the code",
+        "document this code",
+        "document this repo",
+        "document this repository",
+        "document my code",
+        "no docstring",
+        "missing docstrings",
+        "explain this code"
+      ]
+    },
     "obvious-code": {
       "keywords": [
         "comment",

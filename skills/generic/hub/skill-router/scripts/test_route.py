@@ -85,6 +85,27 @@ class TokenSkillsRouting(unittest.TestCase):
                 self.assertNotEqual(part["confidence"], "low")
 
 
+@unittest.skipUnless((HUB_SKILLS / "development" / "code-quality" / "code-documentation" / "SKILL.md").is_file(),
+                     "needs the skill-hub checkout")
+class DocumentationRouting(unittest.TestCase):
+    """Writing documentation, judging one comment and drawing architecture go to different skills."""
+
+    CASES = {
+        "add proper comments to every function and class in my code": "code-documentation",
+        "document this repository so new developers understand it": "code-documentation",
+        "which functions have no docstring": "code-documentation",
+        "this variable name is confusing, review my comment": "obvious-code",
+        "generate architecture diagrams for this repo": "repo-architecture",
+    }
+
+    def test_documentation_prompts(self):
+        reg = r.scan([str(HUB_SKILLS)], defaults=False)
+        hints = r.load_hints()
+        for prompt, skill in self.CASES.items():
+            with self.subTest(prompt=prompt):
+                self.assertEqual(r.route(prompt, reg, hints)["parts"][0]["skill"], skill)
+
+
 class Split(unittest.TestCase):
     def test_splits_sentences_bullets_and_actions(self):
         parts = r.split_request("Analyse this logcat and write a report.\n- tailor my cv\n2) check the screenshot")
