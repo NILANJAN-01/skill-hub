@@ -66,20 +66,20 @@ _Built from "Pro Git" (pages 336-341) by extraction: statements below are quoted
 
 1. command, which is invoked when Git is trying to find credentials for a host:
    ```bash
-   git credential fill ①
-   git credential fill ⑤
+   git credential fill
+   git credential fill
    ```
    Expected output (excerpt):
    ```text
-   protocol=https ②
+   protocol=https
    host=mygithost
-   ③
-   protocol=https ④
+
+   protocol=https
    ```
 2. Here’s the same example from above, but skipping `git-credential` and going straight for `git-credential-store`:
    ```bash
-   git credential-store --file ~/git.store store ①
-   git credential-store --file ~/git.store get ②
+   git credential-store --file ~/git.store store
+   git credential-store --file ~/git.store get
    ```
    Expected output (excerpt):
    ```text
