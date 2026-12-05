@@ -11,17 +11,61 @@ metadata:
 
 # Interactive Staging
 
-You can see that this command shows you a much different view of your staging area than you’re probably used to — basically, the same information you get with `git status` but a bit more succinct and informative.
+Stage only part of your changes, so each commit does one thing.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Hunk by hand
 
-## Safety rules for the agent
+These prompt for answers, so run them in a terminal:
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```sh
+git add -p              # choose hunks to stage
+git restore -p          # choose hunks to discard
+git restore --staged -p # choose hunks to unstage
+git stash push -p       # choose hunks to stash
+git add -i              # menu: status, update, revert, patch
+```
 
-## Commands
+| Key | Meaning |
+|---|---|
+| `y` / `n` | take / skip this hunk |
+| `s` | split into smaller hunks |
+| `e` | edit the hunk by hand |
+| `a` / `d` | take / skip the rest of this file |
+| `q` / `?` | quit / help |
 
-- `git add -i`
+## Without a terminal (agents, scripts)
+
+Answer on standard input, or apply a patch to the index:
+
+```bash
+printf 'line a\n' >> app.py
+printf 'y\n' | git add -p app.py
+git diff --staged --stat
+git restore --staged app.py
+git diff app.py > ../change.patch
+git apply --cached --check ../change.patch
+git apply --cached ../change.patch
+git diff --staged
+```
+
+To stage some hunks only: delete the unwanted `@@` blocks from the patch file, then `git apply --cached --recount`.
+
+## New files
+
+```bash
+echo "new" > new.txt
+git add -N new.txt
+git diff
+```
+
+`-N` records the intent, so the new file shows in `git diff` and `add -p`.
+
+## Rules and fixes
+
+- Check `git diff --staged` before committing, and test the staged state alone with `git stash push --keep-index`.
+- `restore -p` discards for good: ask first.
+- `No changes` from `add -p`: the file is untracked (use `-N`) or already staged.
+- `patch does not apply`: the index changed since the patch was made; regenerate it.
 
 ## Related skills
 
@@ -29,5 +73,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-undoing-things` - Undoing Things
 - `git-basic-snapshotting` - Basic Snapshotting
 - `git-stashing-and-cleaning` - Stashing and Cleaning
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 232-236, CC BY-NC-SA 3.0._
