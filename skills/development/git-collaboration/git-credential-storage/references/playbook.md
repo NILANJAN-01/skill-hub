@@ -27,7 +27,7 @@ _Built from "Pro Git" (pages 336-341) by extraction: statements below are quoted
 - The “store” helper can take a `--file <path>` argument, which customizes where the plain-text file is saved (the default is `~/.git-credentials`).
 - Git’s root command for the credential-helper system is `git credential`, which takes a command as an argument, and then more input through stdin.
 - •`store` is a request to save a set of credentials in this helper’s memory.
-- `③git-credential-store` replies with the username and password we stored above.
+- `git-credential-store` replies with the username and password we stored above.
 - Given that `git-credential-store` and friends are separate programs from Git, it’s not much of a leap to realize that any program can be a Git credential helper.
 - 2.The file format of the shared-credential file is the same as that used by `git-credential-store`.
 
@@ -159,8 +159,8 @@ More procedures in [references/procedures.md](procedures.md):
 | Command | What it does (from source) | Example |
 |---|---|---|
 | `git config --global --file` | helper with a custom file name | `git config --global credential.helper 'store --file ~/.my-credentials'` |
-| `git credential` | •If you’re using Windows, you can enable the Git Credential Manager feature when installing | `git credential fill ①` |
-| `git credential-store --file` | Here’s the same example from above, but skipping `git-credential` and going straight for `git-credential-store` | `git credential-store --file ~/git.store get ②` |
+| `git credential` | •If you’re using Windows, you can enable the Git Credential Manager feature when installing | `git credential fill` |
+| `git credential-store --file` | Here’s the same example from above, but skipping `git-credential` and going straight for `git-credential-store` | `git credential-store --file ~/git.store get` |
 | `git config --global` | You can choose one of these methods by setting a Git configuration value | `git config --global credential.helper cache` |
 | `git credential-read-only --file` | Here’s what an interactive session looks like | `git credential-read-only --file=/mnt/shared/creds get` |
 
