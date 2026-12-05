@@ -11,47 +11,72 @@ metadata:
 
 # Submodules
 
-Although `DbConnector` is a subdirectory in your working directory, Git sees it as a submodule and doesn’t track its contents when you’re not in that directory.
+A submodule records one commit of another repository inside yours.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Add and clone
 
-## Safety rules for the agent
+```bash
+git submodule add ../lib.git lib
+git status
+git commit -m "Add lib submodule"
+git submodule status
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git submodule update --remote --rebase`
-  - `git clean -ffdx`
-  - `git rm -r CryptoLibrary`
-- **Note (from source):** Since the URL in the .gitmodules file is what other people will first try to clone/fetch from, make sure to use a URL that they can access if possible. For example, if you use a different URL to push to than others would to pull from, use the one that others have access to. You can overwrite this value locally with `gitconfig submodule.DbConnector.url PRIVATE_URL` for your own use. When applicable, a relative URL can be helpful.
-- With no working branch tracking changes, that means even if you commit changes to the submodule, those changes will quite possibly be lost the next time you run `git submodule update`.
-- If you haven’t committed your changes in your submodule and you run a `submodule update` that would cause issues, Git will fetch the changes but not overwrite unsaved work in your submodule directory.
+```sh
+git clone --recurse-submodules URL
+git submodule update --init --recursive     # after a plain clone
+```
 
-## Commands
+## Update
 
-- `git submodule`: `git submodule init`
-- `git status`
-- `git commit -am`: `git commit -am 'Unicode support'`
-- `git diff`
-- `git merge`: `git merge 9fd905e`
-- `git submodule --remote`: `git submodule update --remote`
-- `git checkout`: `git checkout stable`
-- `git add`: `git add src/main.c`
-- `git config`: `git config status.submodulesummary 1`
-- `git pull`
-- `git submodule --init --recursive`: `git submodule update --init --recursive`
-- `git submodule --remote --merge`: `git submodule update --remote --merge`
+```bash
+git submodule add ../lib.git lib
+git commit -qm "Add lib"
+git submodule update --remote --merge
+git diff --submodule
+git submodule foreach 'git status -s'
+git submodule sync --recursive
+git config submodule.recurse true
+```
 
-## Troubleshooting
+With `submodule.recurse` set, `pull` and `switch` update submodules too. `--remote` moves to the newest upstream commit; commit the new pointer in the main repository. Without it, `update` checks out the recorded commit.
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: Your local changes to the following files would be overwritten by checkout:` | If you made changes that conflict with something changed upstream, Git will let you know when you run the update. |
-| `CONFLICT (content): Merge conflict in scripts/setup.sh` | You can go into the submodule directory and fix the conflict just as you normally would. |
-| `warning: Failed to merge submodule DbConnector (merge following commits not found)` | So basically what has happened here is that Git has figured out that the two branches record points in the submodule’s history that are divergent and need to be merged. |
-| `CONFLICT (content): Merge conflict in src/main.c` | We got an actual merge conflict here, so if we resolve that and commit it, then we can simply update the main project with the result. |
-| `warning: Failed to merge submodule DbConnector (not fast-forward)` | The suggested command Git is providing will update the index as though you had run `git add` (which clears the conflict), then commit. |
-| `warning: unable to rmdir CryptoLibrary: Directory not empty` | Removing the directory isn’t difficult, but it can be a bit confusing to have that in there. |
-| `error: The following untracked working tree files would be overwritten by checkout:` | You can force it to switch with `checkout -f`, but be careful that you don’t have unsaved changes in there as they could be overwritten with that command. |
+## Change code inside a submodule
+
+It is usually in detached HEAD, so switch to a branch first, commit, **push the submodule**, then commit the pointer.
+
+```sh
+cd lib && git switch main
+git commit -am "Fix" && git push
+cd .. && git add lib && git commit -m "Bump lib"
+git push --recurse-submodules=check
+```
+
+`--recurse-submodules=on-demand` pushes submodules for you.
+
+## Remove
+
+```bash
+git submodule add ../lib.git lib
+git commit -qm "Add lib"
+git submodule deinit -f lib
+git rm -f lib
+rm -rf .git/modules/lib
+git commit -m "Remove lib"
+```
+
+## Safety rules
+
+- `update` can move the submodule away from unpushed commits: check `git submodule foreach 'git status -sb'` first.
+- Ask before `deinit -f`, `rm -rf` or `clean -ffdx`.
+
+## Fixes
+
+- Empty folder: `git submodule update --init --recursive`.
+- `transport 'file' not allowed`: local-path submodules need `protocol.file.allow=always`; enable only for trusted sources.
+- `not our ref` / `did not contain`: the recorded commit was never pushed.
+- Pointer conflict on merge: check out the wanted commit inside the submodule, `git add PATH`.
+- URL changed in `.gitmodules`: `git submodule sync --recursive`, then update.
 
 ## Related skills
 
@@ -59,5 +84,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-recording-changes-to-the-repository` - Recording Changes to the Repository
 - `git-as-a-client` - Git as a Client
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 304-324, CC BY-NC-SA 3.0._
