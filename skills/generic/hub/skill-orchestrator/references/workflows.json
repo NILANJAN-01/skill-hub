@@ -8,6 +8,14 @@
         {"skill": "professional-writing", "purpose": "Turn the findings into a clear bug report or blog post and check it", "input": "01-logcat-findings.md", "input_from": ["01-logcat-findings.md"], "output": "02-report.md"}
       ]
     },
+    "android-failure-triage": {
+      "description": "Triage a failed Android CI, build or test run from its build log, test results and logcat, then finish the bug ticket",
+      "triggers": ["ci build failed triage", "failed test run root cause", "triage build log test results logcat", "android failure triage"],
+      "steps": [
+        {"skill": "android-failure-triage", "purpose": "Combine the build log, JUnit results and logcat into a ranked report and ticket draft", "input": "task", "output": "01-TRIAGE.md"},
+        {"skill": "professional-writing", "purpose": "Finish the bug ticket from the report, keeping unconfirmed causes marked as such", "input": "01-TRIAGE.md", "input_from": ["01-TRIAGE.md"], "output": "02-bug-ticket.md"}
+      ]
+    },
     "android-ui-test-suite": {
       "description": "Capture an Android screen, build locators, then write and verify Kotlin tests that use them",
       "triggers": ["android ui tests", "page objects kotlin", "appium locators tests", "test automation locators"],

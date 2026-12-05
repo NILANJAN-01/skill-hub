@@ -83,7 +83,7 @@ Skills cannot message each other, so the run folder is the channel. Each finishe
 
 ## Workflows included
 
-See [references/workflows.json](references/workflows.json). Run `python scripts/orchestrate.py workflows` for the list. Examples: `android-crash-report` (logcat analysis then a report), `android-ui-test-suite` (locators then Kotlin tests), `repo-to-blog` (repo reading then a post), `docs-to-skill` (web page to skill, then register it). To add one, append an entry with `steps` (each with `skill`, `purpose`, `input`, `output`, optional `input_from`) and run the tests.
+See [references/workflows.json](references/workflows.json). Run `python scripts/orchestrate.py workflows` for the list. Examples: `android-failure-triage` (failed CI run to a bug ticket), `android-crash-report` (logcat analysis then a report), `android-ui-test-suite` (locators then Kotlin tests), `repo-to-blog` (repo reading then a post), `docs-to-skill` (web page to skill, then register it). To add one, append an entry with `steps` (each with `skill`, `purpose`, `input`, `output`, optional `input_from`) and run the tests.
 
 ## Troubleshooting
 

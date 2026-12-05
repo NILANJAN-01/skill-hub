@@ -110,6 +110,11 @@ class Workflows(unittest.TestCase):
         self.assertFalse(plan["can_run"])                       # professional-writing is not installed
         self.assertIn("NOT INSTALLED", o.fmt_plan(plan))
 
+    def test_failed_ci_run_picks_the_triage_workflow(self):
+        wf = o.load_workflows()
+        self.assertEqual(o.pick_workflow("triage our failed android CI run: build log, test results and logcat", wf)[0],
+                         "android-failure-triage")
+
     def test_unknown_workflow(self):
         with self.assertRaises(SystemExit):
             o.build_plan("x", {}, "nope", o.load_workflows())
