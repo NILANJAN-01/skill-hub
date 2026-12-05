@@ -11,7 +11,9 @@ metadata:
 
 # adb: logs, dumps and bug reports
 
-Uses `skills/adb-tool/scripts/adb_tool.py`. If no device is listed use `adb-connect`; with several devices add `--serial SERIAL`. Everything in this skill is read-only except clearing log buffers (`logcat --clear`), heap dumps (write a file on the device) and instrumented tests.
+Uses `<adb-tool-dir>/scripts/adb_tool.py`. If no device is listed use `adb-connect`; with several devices add `--serial SERIAL`. Everything in this skill is read-only except clearing log buffers (`logcat --clear`), heap dumps (write a file on the device) and instrumented tests.
+
+`<adb-tool-dir>` below is the folder of the installed `adb-tool` skill, next to this skill's folder.
 
 ## When to use
 
@@ -35,27 +37,27 @@ Uses `skills/adb-tool/scripts/adb_tool.py`. If no device is listed use `adb-conn
 
 1. **Quick log of the problem.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py logcat --lines 500 --level W --out log.txt
-   python skills/adb-tool/scripts/adb_tool.py logcat --package com.example.app --out app.log     # only that running app (by pid)
-   python skills/adb-tool/scripts/adb_tool.py logcat --tag MyApp:D --tag OkHttp:I              # allow-list tags, hide the rest
-   python skills/adb-tool/scripts/adb_tool.py logcat --crash --out crash.txt                     # crash buffer
-   python skills/adb-tool/scripts/adb_tool.py logcat --follow --seconds 30 --grep "Exception|ANR"
+   python <adb-tool-dir>/scripts/adb_tool.py logcat --lines 500 --level W --out log.txt
+   python <adb-tool-dir>/scripts/adb_tool.py logcat --package com.example.app --out app.log     # only that running app (by pid)
+   python <adb-tool-dir>/scripts/adb_tool.py logcat --tag MyApp:D --tag OkHttp:I              # allow-list tags, hide the rest
+   python <adb-tool-dir>/scripts/adb_tool.py logcat --crash --out crash.txt                     # crash buffer
+   python <adb-tool-dir>/scripts/adb_tool.py logcat --follow --seconds 30 --grep "Exception|ANR"
    ```
    Priorities `V D I W E F S`. Formats (`--format`): brief, long, process, raw, tag, thread, threadtime (default), time; modifiers such as `color`, `epoch`, `usec`, `UTC`, `year`, `zone`, `uid`. Details: [references/logcat.md](references/logcat.md).
 2. **Reproduce, then capture.** Ask the user to reproduce the problem, then run the commands above. For a crash right at launch the pid disappears, so use `--crash` or `--since` instead of `--package`, or run `logcat --follow --seconds 30` in one terminal and `adb_tool.py start PKG -S` in another.
 3. **Analyse.** Hand the saved file to the `android-logcat-analyzer` skill (fatal exceptions, native crashes, ANRs, low-memory kills with stacks and usual causes).
 4. **Snapshot for a bug report.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py snapshot --package com.example.app --out snap/
+   python <adb-tool-dir>/scripts/adb_tool.py snapshot --package com.example.app --out snap/
    ```
    Writes properties, battery, top activity, processes, storage, display, meminfo, gfxinfo, package info and the last 2000 log lines into one folder. Read-only.
 5. **Full bug report.** `adb_tool.py bugreport ./reports/` (zip with dumpsys, dumpstate and logcat; takes minutes). Older reports: `adb shell ls /bugreports/` then `adb pull`. Open `bugreport-*.txt` inside the zip first. See [references/dumpsys-and-bugreport.md](references/dumpsys-and-bugreport.md).
 6. **Targeted dumps.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py dumpsys                      # list services
-   python skills/adb-tool/scripts/adb_tool.py dumpsys meminfo com.example.app --out mem.txt
-   python skills/adb-tool/scripts/adb_tool.py dumpsys gfxinfo com.example.app
-   python skills/adb-tool/scripts/adb_tool.py dumpsys batterystats --out battery.txt
+   python <adb-tool-dir>/scripts/adb_tool.py dumpsys                      # list services
+   python <adb-tool-dir>/scripts/adb_tool.py dumpsys meminfo com.example.app --out mem.txt
+   python <adb-tool-dir>/scripts/adb_tool.py dumpsys gfxinfo com.example.app
+   python <adb-tool-dir>/scripts/adb_tool.py dumpsys batterystats --out battery.txt
    ```
 7. **App-level debugging helpers.** `am monitor` (crash/ANR watcher), `am dumpheap PROCESS FILE`, `am set-debug-app -w PKG` (wait for a debugger), `adb jdwp` (debuggable process ids), `adb forward jdwp:PID tcp:8700`. See [references/debugging-workflows.md](references/debugging-workflows.md).
 8. **Instrumented tests.** `adb_tool.py run -- shell am instrument -w -e class com.example.CartTest#totalIsSummed com.example.test/androidx.test.runner.AndroidJUnitRunner` (results go to stdout; `-w` is required). Through Gradle use the `gradle-android` skill.
