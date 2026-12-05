@@ -11,36 +11,61 @@ metadata:
 
 # Setting Up the Server
 
-With this method, you can quickly get a read/write Git server up and running for a handful of developers.
+SSH server with one `git` user and many keys. The `sh` blocks need administrator rights on the server.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## User and keys
 
-## Safety rules for the agent
+```sh
+sudo adduser --disabled-password git
+sudo install -d -m 700 -o git -g git /home/git/.ssh
+cat id_ed25519.pub | sudo tee -a /home/git/.ssh/authorized_keys
+sudo chown git:git /home/git/.ssh/authorized_keys && sudo chmod 600 /home/git/.ssh/authorized_keys
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## Repository
 
-## Commands
+```sh
+sudo install -d -o git -g git /srv/git
+sudo -u git git init --bare /srv/git/project.git
+```
 
-- `git push`: `git push origin master`
-- `adduser git`: `sudo adduser git`
-- `su git`
-- `git init --bare`
-- `git init`
-- `git add`: `git add .`
-- `git commit -m`: `git commit -m 'Initial commit'`
-- `git remote`: `git remote add origin git@gitserver:/srv/git/project.git`
-- `git clone`: `git clone git@gitserver:/srv/git/project.git`
-- `git commit -am`: `git commit -am 'Fix for README file'`
-- `which git-shell`: `which git-shell   # make sure git-shell is installed on your system.`
-- `-e`: `sudo -e /etc/shells  # and add the path to git-shell from last command`
+The same steps on any machine:
 
-## Troubleshooting
+```bash
+git init --bare --initial-branch=main ../srv/project.git
+git remote add server ../srv/project.git
+git push server main
+git clone ../srv/project.git ../check
+```
 
-| Symptom / message | What the source says next |
-|---|---|
-| `fatal: Interactive git shell is not enabled.` | At this point, users are still able to use SSH port forwarding to access any host the git server is able to reach. |
+Client: `git clone git@server:/srv/git/project.git`.
 
-- **Note:** A good deal of what is described here can be automated by using the `ssh-copy-id` command, rather than manually copying and installing public keys.
+## Restrict the account
+
+Prefix each key in `authorized_keys`:
+
+```text
+restrict ssh-ed25519 AAAA... user@host
+```
+
+And allow only git commands:
+
+```sh
+echo "$(which git-shell)" | sudo tee -a /etc/shells
+sudo chsh git -s "$(which git-shell)"
+```
+
+## Safety rules
+
+- Show every `sudo` command and get approval. Keep an open root session while changing SSH settings.
+- Append to `authorized_keys`; never overwrite it.
+- Only public keys belong there.
+
+## Fixes
+
+- Asks for the git user's password: permissions too open on `.ssh` (700) or `authorized_keys` (600), or wrong owner. Check the server's `/var/log/auth.log`.
+- `does not appear to be a git repository`: wrong path in the URL.
+- `fatal: Interactive git shell is not enabled`: expected with `git-shell`.
 
 ## Related skills
 
@@ -48,5 +73,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-generating-your-ssh-public-key` - Generating Your SSH Public Key
 - `git-the-protocols` - The Protocols
 - `git-as-a-client` - Git as a Client
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 119-122, CC BY-NC-SA 3.0._
