@@ -1871,7 +1871,7 @@
       "category": "git-branching",
       "area": "development",
       "group": "git-branching",
-      "description": "Explain git branches, HEAD and commits as snapshots. Use when asked what a branch or HEAD is.",
+      "description": "'Explain git branches, HEAD and commits as snapshots. Use when asked what a branch or HEAD is, or what detached HEAD means.'",
       "plugins": [
         "git-branching",
         "git-skills"
@@ -2163,7 +2163,7 @@
       "category": "git-getting-started",
       "area": "development",
       "group": "git-getting-started",
-      "description": "Start a repository with git init or git clone. Use when you need to create a repo, put a project under git, or clone one.",
+      "description": "'Start a repository with git init or git clone. Use when you need to create a repo, put a project under git, or clone one.'",
       "plugins": [
         "git-getting-started",
         "git-skills"
@@ -2810,7 +2810,7 @@
       "category": "git-power-tools",
       "area": "development",
       "group": "git-power-tools",
-      "description": "Explain git reset and checkout: --soft, --mixed, --hard and the three trees. Use when unsure which reset mode to use.",
+      "description": "'Explain git reset --soft, --mixed, --hard and path reset versus checkout. Use when asked what reset does, or before moving a branch back.'",
       "plugins": [
         "git-power-tools",
         "git-skills"
@@ -2970,7 +2970,7 @@
       "category": "git-getting-started",
       "area": "development",
       "group": "git-getting-started",
-      "description": "Quick reference for git config and git help, including core.editor for common editors. Use when you need to set the git editor.",
+      "description": "'Quick reference for git config and git help, including core.editor for common editors. Use when you need to set the git editor.'",
       "plugins": [
         "git-getting-started",
         "git-skills"
