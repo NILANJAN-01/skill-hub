@@ -413,7 +413,8 @@
       "description": "Code quality for any programming language: lint-checker detects a project's languages and the linters it configures or has installed (ruff, ESLint, Biome, golangci-lint, clippy, RuboCop, ShellCheck and more; for Java and Kotlin the Gradle or Maven build's Checkstyle, PMD, SpotBugs, ktlint, detekt, Spotless and Android Lint tasks), runs them in one report with safe auto-fix, and adds built-in checks for conflict markers, syntax errors, leftover debug code and whitespace that need no tools",
       "category": "code-quality-tools",
       "skills": [
-        "lint-checker"
+        "lint-checker",
+        "coding-standards"
       ]
     },
     {
@@ -515,7 +516,7 @@
     {
       "name": "code-quality-tools",
       "title": "Code quality: linting for any language",
-      "count": 1
+      "count": 2
     },
     {
       "name": "playwright-tools",
@@ -676,6 +677,7 @@
         {
           "name": "code-quality",
           "skills": [
+            "coding-standards",
             "lint-checker"
           ]
         },
@@ -1430,6 +1432,32 @@
       "files": [
         "references/capturing-dumps.md",
         "references/output-format.md"
+      ]
+    },
+    {
+      "name": "coding-standards",
+      "title": "Coding standards: Python, Kotlin, Java, TypeScript",
+      "category": "code-quality-tools",
+      "area": "development",
+      "group": "code-quality",
+      "description": "Professional coding standards for Python (PEP 8), Kotlin, Java and TypeScript (Google style). Use when writing or reviewing code, asked for coding guidelines, style guide, naming or conventions, or setting up formatters.",
+      "plugins": [
+        "code-quality-tools"
+      ],
+      "path": "skills/development/code-quality/coding-standards",
+      "license": "MIT",
+      "compatibility": "",
+      "examples": [
+        "Review this Kotlin class against professional coding guidelines.",
+        "Write this Python module following PEP 8 and proper docstrings.",
+        "What naming convention and style guide should our Java and TypeScript code follow?",
+        "Set up a formatter and linter with standard coding conventions for this TypeScript project."
+      ],
+      "files": [
+        "references/java.md",
+        "references/kotlin.md",
+        "references/python.md",
+        "references/typescript.md"
       ]
     },
     {

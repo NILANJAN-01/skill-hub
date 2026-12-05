@@ -4,6 +4,8 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- New skill: `coding-standards` (Code quality category): professional standards for Python (PEP 8, PEP 257), Kotlin (Kotlin and Android conventions), Java (Google Java Style) and TypeScript (Google TypeScript Style). A short SKILL.md says which rule wins (user, project config, surrounding code, then the standard), gives rules for every language and a review order; each language has a reference with rules, an example and tool configs.
+
 - Rewritten: all 63 `git-*` skills. The short SKILL.md files had been extracted from *Pro Git*: many listed no usable commands, their "safety rules" were loose sentences and their troubleshooting gave no fix. Each now has practical commands, safety rules and fixes, and its `bash` blocks were run in a throwaway repository; blocks that need a network, a server or administrator rights are marked `sh` and were only syntax-checked. Broken code blocks in the references (commands cut in two, unbalanced quotes, book callout marks inside commands) are repaired.
 - Fixed: `adb-tool`, `adb-connect`, `adb-debug`, `adb-device-control` and `gradle-android` told the agent to run a `skills/<name>/scripts/` path that exists in no install.
 - Fixed: `rest-api-testing`, `llm-evals`, `rag-pipeline`, `context-window-budget` and `android-logcat-analyzer` crashed when an output file's folder did not exist; they now create it, with regression tests.

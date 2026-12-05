@@ -481,7 +481,8 @@
       "strict": false,
       "category": "code-quality-tools",
       "skills": [
-        "./skills/development/code-quality/lint-checker"
+        "./skills/development/code-quality/lint-checker",
+        "./skills/development/code-quality/coding-standards"
       ]
     },
     {

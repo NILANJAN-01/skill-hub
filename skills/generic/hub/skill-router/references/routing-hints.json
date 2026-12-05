@@ -1,6 +1,21 @@
 {
   "_about": "Extra words and phrases people use for a skill, and inputs it needs. Edit freely; skills not listed are matched on name and description only. needs kinds: url, file, image, video, python-file, repo, device.",
   "skills": {
+    "coding-standards": {
+      "keywords": [
+        "guidelines",
+        "conventions",
+        "standards",
+        "pep8"
+      ],
+      "phrases": [
+        "coding standards",
+        "coding guidelines",
+        "style guide",
+        "naming convention",
+        "pep 8"
+      ]
+    },
     "android-logcat-analyzer": {
       "keywords": [
         "crash",
@@ -905,6 +920,7 @@
         "read less",
         "too much context",
         "which skills do i use",
+        "use most",
         "skills i use",
         "skill usage",
         "how i use skills",

@@ -666,5 +666,11 @@
   "llm-app-security": [
     "Check our chatbot code for prompt injection risks before we launch.",
     "The AI wrote this script; are all these imported packages real before I pip install them?"
+  ],
+  "coding-standards": [
+    "Review this Kotlin class against professional coding guidelines.",
+    "Write this Python module following PEP 8 and proper docstrings.",
+    "What naming convention and style guide should our Java and TypeScript code follow?",
+    "Set up a formatter and linter with standard coding conventions for this TypeScript project."
   ]
 }
