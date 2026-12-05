@@ -11,40 +11,65 @@ metadata:
 
 # Tagging
 
-The `-m` specifies a tagging message, which is stored with the tag.
+Tags mark fixed points such as releases. Prefer annotated tags: they record who, when and why.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## List and inspect
 
-## Safety rules for the agent
+```bash
+git tag
+git tag -l "v1.*"
+git tag -n --sort=-v:refname
+git show v1.0 --stat
+git describe --tags
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git push origin :refs/tags/v1.4-lw`
-  - `git push origin --delete <tagname>`
+## Create
 
-## Commands
+```bash
+git tag -a v1.1 -m "Release 1.1"
+git tag v1.1-light
+git tag -a v0.8 HEAD~2 -m "Tag an older commit"
+git tag
+```
 
-- `git tag`
-- `git show`: `git show v1.4`
-- `git push`: `git push origin v1.5`
-- `git checkout`: `git checkout v2.0.0`
-- `git tag -l`: `git tag -l "v1.8.5*"`
-- `git tag -a -m`: `git tag -a v1.4 -m "my version 1.4"`
-- `git log --pretty`: `git log --pretty=oneline`
-- `git tag -a`: `git tag -a v1.2 9fceb02`
-- `git push --tags`: `git push origin --tags`
-- `git tag -d`: `git tag -d v1.4-lw`
-- `git push --delete`: `git push origin --delete <tagname>`
-- `git checkout -b`: `git checkout -b version2 v2.0.0`
+## Push
 
-## Troubleshooting
+Tags are not pushed by default.
 
-| Symptom / message | What the source says next |
-|---|---|
-| `You are in 'detached HEAD' state. You can look around, make experimental` | Thus, if you need to make changes — say you’re fixing a bug on an older version, for instance — you will generally want to create a branch: |
+```bash
+git tag -a v1.1 -m "Release 1.1"
+git push origin v1.1
+git tag -a v1.2 -m "Release 1.2"
+git push origin main --follow-tags
+git ls-remote --tags origin
+```
 
-- **Note:** Listing tag wildcards requires `-l` or `--list` option If you want just the entire list of tags, running the command `git tag` implicitly assumes you want a listing and provides one; the use of `-l` or `--list` in this case is optional.
-- **Note:** `git push` pushes both types of tags `git push <remote> --tags` will push both lightweight and annotated tags. There is currently no option to push only lightweight tags, but if you use `git push <remote>--follow-tags` only annotated tags will be pushed to the remote.
+## Delete
+
+```bash
+git tag -d v0.9
+git push origin --delete v0.9
+```
+
+## Work from a tag
+
+```bash
+git switch -c hotfix v1.0
+```
+
+`git switch --detach v1.0` only looks around; commits made there are lost unless you create a branch.
+
+## Safety rules
+
+- Do not move or delete a pushed tag without the user's agreement: others keep the old one. Prefer a new version.
+- `git push --tags` also publishes private or experimental tags; push by name.
+
+## Fixes
+
+- `fatal: tag 'v1.0' already exists`: choose a new name; `git tag -f` only for unpushed tags.
+- Tag missing for others: `git push origin TAG`; they run `git fetch --tags`.
+- `would clobber existing tag` on fetch: the remote moved it; after checking, `git fetch --tags --force`.
+- `No names found, cannot describe anything`: there are only lightweight tags (use `--tags`) or the clone is shallow.
 
 ## Related skills
 
@@ -52,5 +77,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-signing-your-work` - Signing Your Work
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-remote-branches` - Remote Branches
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 61-66, CC BY-NC-SA 3.0._
