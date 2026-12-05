@@ -11,36 +11,63 @@ metadata:
 
 # Maintenance and Data Recovery
 
-Because the reflog data is kept in the `.git/logs/` directory, you effectively have no reflog.
+## Recover lost commits
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git branch backup
+git reset --hard HEAD~2
+git reflog -5
+git branch rescued 'HEAD@{1}'
+git log --oneline -3 rescued
+```
 
-## Safety rules for the agent
+A deleted branch:
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git reset --hard 1a410efbd13591db07496601ebc7a059dd55cfe9`
-  - `git branch -D recover-branch`
-  - `git filter-branch --index-filter \`
-  - `git prune --expire now`
-- Occasionally, you may have to do some cleanup – make a repository more compact, clean up an imported repository, or recover lost work.
-- At some point in your Git journey, you may accidentally lose a commit.
-- Generally, this happens because you force-delete a branch that had work on it, and it turns out you wanted the branch after all; or you hard-reset a branch, thus abandoning commits that you wanted something from.
+```bash
+git branch -D topic
+git reflog --all | head
+git fsck --lost-found --no-reflogs
+```
 
-## Commands
+Then `git show HASH` and `git branch NAME HASH`.
 
-- `git log --pretty`: `git log --pretty=oneline`
-- `git count-objects -v`
-- `git commit -m`: `git commit -m 'Add git tarball'`
-- `git gc`
-- `git gc --auto`
-- `git reset --hard`: `git reset --hard 1a410efbd13591db07496601ebc7a059dd55cfe9`
-- `git reflog`
-- `git log -g`
-- `git branch`: `git branch recover-branch ab1afef`
-- `git branch -D`: `git branch -D recover-branch`
-- `git fsck --full`
-- `curl -L`: `curl -L https://www.kernel.org/pub/software/scm/git/git-2.1.0.tar.gz > git.tgz`
+## Maintain
+
+```bash
+git count-objects -vH
+git gc
+git fsck --full
+git maintenance run --auto
+```
+
+`git maintenance start` schedules background upkeep (changes the system scheduler: ask).
+
+## Find what makes the repository big
+
+```bash
+git gc -q
+git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' | awk '$1=="blob"' | sort -k3 -nr | head -10
+git log --all --oneline -- src/main.c
+```
+
+To remove a big file from history use `git filter-repo --invert-paths --path FILE` (see `git-rewriting-history`), then:
+
+```sh
+git reflog expire --expire=now --all
+git gc --prune=now --aggressive
+git push --force-with-lease --all
+```
+
+## Safety rules
+
+- Recover first, clean later: `gc --prune=now` and `reflog expire` destroy the safety net. Ask before either.
+- Copy the whole folder before repairing a corrupt repository.
+
+## Fixes
+
+- `object file ... is empty` or `loose object is corrupt`: move the bad file aside, `git fetch` from a good remote, then `git fsck`.
+- Nothing in the reflog: reflogs are local and expire (90 days by default); look in other clones.
+- `gc` is already running: wait; remove `.git/gc.pid` only if no git process exists.
 
 ## Related skills
 
@@ -48,5 +75,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-packfiles` - Packfiles
 - `git-migrating-to-git` - Migrating to Git
 - `git-objects` - Git Objects
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 446-453, CC BY-NC-SA 3.0._
