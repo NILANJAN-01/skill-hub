@@ -11,26 +11,62 @@ metadata:
 
 # Rebasing
 
-In Git, there are two main ways to integrate changes from one branch into another: the `merge` and the `rebase`.
+Rebase replays your commits on a new base, giving straight history and **new commit hashes**.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Basic rebase
 
-## Safety rules for the agent
+```bash
+git switch feature
+git rebase main
+git log --oneline --graph -5
+git switch main
+git merge --ff-only feature
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git rebase master`
-  - `git rebase --onto master server client`
-  - `git rebase master server`
-- If someone on your team force pushes changes that overwrite work that you’ve based work on, your challenge is to figure out what is yours and what they’ve rewritten.
+## Move part of a branch
 
-## Commands
+```bash
+git switch -c client feature
+echo "c" > c.txt
+git add c.txt
+git commit -m "Client work"
+git rebase --onto main feature client
+git log --oneline main..client
+```
 
-- `git checkout`: `git checkout master`
-- `git merge`: `git merge client`
-- `git rebase`: `git rebase master`
-- `git branch -d`: `git branch -d client`
-- `git rebase --onto`: `git rebase --onto master server client`
+## Conflicts
+
+```bash
+git switch topic
+git rebase main    # conflicts
+git status
+printf '# Demo\n\nHello\n' > README.md
+git add README.md
+git rebase --continue
+```
+
+`git rebase --abort` returns to the start; `--skip` drops the current commit. During a rebase "ours" is the base and "theirs" is your commit.
+
+## Useful options
+
+| Option | Effect |
+|---|---|
+| `-i` | reorder, squash, reword (see `git-rewriting-history`) |
+| `--autostash` | stash and restore local edits |
+| `--update-refs` | move stacked branches too |
+| `--rebase-merges` | keep merge commits |
+
+## Safety rules
+
+- Never rebase commits others have built on without agreement.
+- Make a backup first: `git branch backup`. Undo a finished rebase with `git reset --hard ORIG_HEAD`.
+- Push a rebased branch with `git push --force-with-lease`, never plain `--force`.
+
+## Fixes
+
+- Someone force-pushed your upstream: `git pull --rebase`.
+- Same conflict on every commit: squash first, or enable `git-rerere`.
+- `cannot rebase: You have unstaged changes`: commit, stash or `--autostash`.
 
 ## Related skills
 
@@ -38,5 +74,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-advanced-merging` - Advanced Merging
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 101-110, CC BY-NC-SA 3.0._
