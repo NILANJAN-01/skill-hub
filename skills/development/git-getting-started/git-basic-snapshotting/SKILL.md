@@ -11,15 +11,50 @@ metadata:
 
 # Basic Snapshotting
 
-For the basic workflow of staging content and committing it to your history, there are only a few basic commands.
+The commands that move changes between the working tree, the staging area (index) and history.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Which command
 
-## Safety rules for the agent
+| Goal | Command |
+|---|---|
+| See what changed | `git status -sb` |
+| Stage a file / all tracked changes / everything | `git add FILE` / `git add -u` / `git add -A` |
+| Diff not yet staged / staged | `git diff` / `git diff --staged` |
+| Commit staged changes | `git commit -m "message"` |
+| Unstage, keep the edit | `git restore --staged FILE` |
+| Discard an edit (cannot be undone) | `git restore FILE` |
+| Delete a file and stage that | `git rm FILE` |
+| Stop tracking but keep the file | `git rm --cached FILE` |
+| Rename and stage | `git mv OLD NEW` |
+| List / delete untracked files | `git clean -n` / `git clean -fd` |
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- The `git commit` command takes all the file contents that have been staged with `git add` and records a new permanent snapshot in the database and then moves the branch pointer on the current branch up to it.
-- This final option makes it possible for this command to lose your work if used incorrectly, so make sure you understand it before using it.
+## Example
+
+```bash
+echo "change" >> app.py
+echo "new" > notes.txt
+git status -sb
+git diff
+git add app.py notes.txt
+git diff --staged
+git restore --staged notes.txt
+git commit -m "Update app"
+git mv app.py main.py
+git rm --cached .gitignore
+git clean -n
+git status -sb
+```
+
+## Safety rules
+
+- Run `git status` first and say what will change.
+- `git restore FILE`, `git reset --hard` and `git clean -f` destroy uncommitted work. Ask first; `git stash push -u` keeps a copy.
+
+## Fixes
+
+- `nothing added to commit`: stage first, or use `git commit -a` (tracked files only).
+- `pathspec 'X' did not match any files`: check the spelling and the current folder; for a new file use `git add`.
+- `error: the following file has local modifications` from `git rm`: commit first, or `--cached` to keep the file.
 
 ## Related skills
 
@@ -27,5 +62,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-basic-branching-and-merging` - Basic Branching and Merging
 - `git-interactive-staging` - Interactive Staging
 - `git-undoing-things` - Undoing Things
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 487-489, CC BY-NC-SA 3.0._
