@@ -47,7 +47,7 @@ _Source: Pro Git, pages 172-223_
 $ git clone https://github.com/tonychacon/blink
 $ cd blink
 $ git checkout -b slow-blink
-$ sed -i '' 's/1000/3000/' blink.ino (macOS)
+$ sed -i '' 's/1000/3000/' blink.ino # macOS
 $ git diff --word-diff
 @@ -18,7 +18,7 @@ void setup() {
 void loop() {
