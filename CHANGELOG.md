@@ -4,6 +4,8 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- New skill: `code-documentation` (Code quality category): how to document functions, classes and repositories, with doc formats for Python, Kotlin, Java and TypeScript. Its script, `doc_audit.py`, lists public items with no documentation, docs that only repeat the name and parameter descriptions that no longer match. Python is parsed properly; the other languages are read by pattern, so unusual layouts can be missed. The skill router sends documentation requests to it.
+
 - Updated: `skill-orchestrator` has an `android-failure-triage` workflow (failed CI run to bug ticket).
 - `skills/README.md` and `catalog.json` mark the skills whose examples run in CI (git skills only so far).
 - `tools/skill_security.py --permissions` reports what each skill's Python scripts can do (network, running commands, writing and deleting files) and install commands without a fixed version. A report only; it fails nothing.
