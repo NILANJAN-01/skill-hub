@@ -178,18 +178,12 @@ f7f3f6d Change my name a bit
 3. You need to be careful to change only the email addresses that are yours, so you use `--commit-filter`:
    ```bash
    git filter-branch --commit-filter '
-   ```
-   Expected output (excerpt):
-   ```text
-           if [ "$GIT_AUTHOR_EMAIL" = "schacon@localhost" ];
-           then
-                   GIT_AUTHOR_NAME="Scott Chacon";
-   ```
-4. Run:
-   ```text
-                   GIT_AUTHOR_EMAIL="schacon@example.com";
-                   git commit-tree "$@";
-           else
-                   git commit-tree "$@";
-           fi' HEAD
+           if [ "$GIT_AUTHOR_EMAIL" = "schacon@localhost" ];
+           then
+                   GIT_AUTHOR_NAME="Scott Chacon";
+                   GIT_AUTHOR_EMAIL="schacon@example.com";
+                   git commit-tree "$@";
+           else
+                   git commit-tree "$@";
+           fi' HEAD
    ```
