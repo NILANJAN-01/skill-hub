@@ -11,36 +11,60 @@ metadata:
 
 # Maintaining a Project
 
-This can consist of accepting and applying patches generated via `format-patch` and emailed to you, or integrating changes in remote branches for repositories you’ve added as remotes to your project.
+Review and integrate other people's work.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Review a branch
 
-## Safety rules for the agent
+```bash
+git fetch origin
+git log --oneline main..origin/feature
+git diff --stat main...origin/feature
+git merge-tree --write-tree --name-only main origin/feature
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- That is probably the simplest workflow, but it can possibly be problematic if you’re dealing with larger or more stable projects where you want to be really careful about what you introduce.
+## Apply patches
 
-## Commands
+```bash
+git switch feature
+git format-patch -o ../patches main
+git switch -c review main
+git apply --stat ../patches/*.patch
+git apply --check ../patches/0001-*.patch
+git am -3 ../patches/*.patch
+git log --oneline main..
+```
 
-- `git diff`: `git diff master`
-- `git am`: `git am 0001-limit-log-function.patch`
-- `git checkout -b`: `git checkout -b sc/ruby_client master`
-- `git branch`: `git branch sc/ruby_client master`
-- `git apply`: `git apply /tmp/patch-ruby-client.patch`
-- `git apply --check`: `git apply --check 0001-see-if-this-helps-the-gem.patch`
-- `git log --pretty`: `git log --pretty=fuller -1`
-- `(fix the`: `(fix the file)`
-- `git add`: `git add ticgit.gemspec`
-- `git am --resolved`
-- `git am -i`: `git am -3 -i mbox`
-- `git remote`: `git remote add jessica https://github.com/jessica/myproject.git`
+`git am` keeps the author and message; `git apply` only changes files. `apply --check` tests each patch against the current files, so a later patch in a series can fail it while `am` succeeds.
 
-## Troubleshooting
+## Integrate
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: patch failed: ticgit.gemspec:1` | If there is no output, then the patch should apply cleanly. |
-| `error: ticgit.gemspec: patch does not apply` | In this case, without the `-3` option the patch would have been considered as a conflict. |
+```bash
+git merge --no-ff --no-edit feature
+git reset --hard ORIG_HEAD
+git cherry-pick main..feature
+git log --oneline -3
+```
+
+## Release
+
+```bash
+git tag -a v1.1 -m "Release 1.1"
+git describe --tags
+git shortlog --no-merges main --not v1.0
+git archive --prefix=demo-1.1/ -o ../demo-1.1.tar.gz v1.1
+```
+
+## Safety rules
+
+- Review the diff before running or merging contributed code, including hooks and CI files.
+- Pushing tags and releases is public: confirm first.
+
+## Fixes
+
+- `git am` stopped: fix files, `git add`, `git am --continue`; or `--abort` / `--skip`.
+- `patch does not apply`: use `-3`, or apply on the commit it was made from (`--base` in `format-patch`).
+- Cherry-pick conflict: resolve, then `git cherry-pick --continue` or `--abort`.
+- `git merge-tree --write-tree` needs git 2.38.
 
 ## Related skills
 
@@ -48,5 +72,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-github-maintaining-a-project` - Maintaining a Project
 - `git-github-contributing-to-a-project` - Contributing to a Project
 - `git-rebasing` - Rebasing
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 156-171, CC BY-NC-SA 3.0._
