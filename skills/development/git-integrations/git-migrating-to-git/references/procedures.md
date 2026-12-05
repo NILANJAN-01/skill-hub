@@ -43,27 +43,15 @@
    ```
 7. To move the tags to be proper Git tags, run:
    ```bash
-   for t in $(git for-each-ref --format='%(refname:short)' refs/remotes/tags); do git
-   ```
-   Expected output (excerpt):
-   ```text
-   tag ${t/tags\//} $t && git branch -D -r $t; done
+   for t in $(git for-each-ref --format='%(refname:short)' refs/remotes/tags); do git tag ${t/tags\//} $t && git branch -D -r $t; done
    ```
 8. Next, move the rest of the references under `refs/remotes` to be local branches:
    ```bash
-   for b in $(git for-each-ref --format='%(refname:short)' refs/remotes); do git branch
-   ```
-   Expected output (excerpt):
-   ```text
-   $b refs/remotes/$b && git branch -D -r $b; done
+   for b in $(git for-each-ref --format='%(refname:short)' refs/remotes); do git branch $b refs/remotes/$b && git branch -D -r $b; done
    ```
 9. If you do not care anymore about the peg-revisions, simply remove them:
    ```bash
-   for p in $(git for-each-ref --format='%(refname:short)' | grep @); do git branch -D
-   ```
-   Expected output (excerpt):
-   ```text
-   $p; done
+   for p in $(git for-each-ref --format='%(refname:short)' | grep @); do git branch -D $p; done
    ```
 10. Since `master` is more idiomatically Git, here’s how to remove the extra branch:
    ```bash
