@@ -11,36 +11,62 @@ metadata:
 
 # Stashing and Cleaning
 
-The answer to this issue is the `git stash` command.
+## Stash
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+echo "wip" >> app.py
+echo "new" > new.txt
+git stash push -u -m "login work"
+git stash list
+git stash show -p 'stash@{0}'
+git stash pop
+git status -s
+```
 
-## Safety rules for the agent
+| Command | Effect |
+|---|---|
+| `git stash push -m MSG` | save tracked changes |
+| `-u` / `-a` | also untracked / also ignored files |
+| `--keep-index` / `--staged` | leave staged in place / stash only staged |
+| `git stash push -- PATH` | only those paths |
+| `git stash apply` / `pop` | restore, keep / drop entry |
+| `git stash drop` / `clear` | delete one / all |
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git stash drop stash@{0}`
-- You’ll want to be pretty careful with this command, since it’s designed to remove files from your working directory that are not tracked.
-- 'force' or “really do this,” and is required if the Git configuration variable `clean.requireForce` is not explicitly set to false.
-- The other way you can be careful about the process is to run it with the `-i` or “interactive” flag.
+```bash
+echo "wip" >> app.py
+git add app.py
+git stash push -m wip
+git stash apply --index
+git stash branch from-stash 2>/dev/null || { git commit -qm wip && git stash branch from-stash; }
+git stash list
+```
 
-## Commands
+## Clean untracked files
 
-- `git stash`
-- `git status -s`
-- `git status`
-- `git clean -n -d`
-- `git stash --index`: `git stash apply --index`
-- `git stash --keep-index`
-- `git stash -u`
-- `git stash --patch`
-- `git clean -d -n`
-- `git clean -x -i`
+Always dry-run first.
 
-## Troubleshooting
+```bash
+echo "junk" > junk.txt
+mkdir -p build tmpdir && echo o > build/o.log && echo t > tmpdir/t.txt
+git clean -nd
+git clean -ndX
+git clean -fd
+git status -s --ignored
+```
 
-- **Note:** Migrating to `git stash push` As of late October 2017, there has been extensive discussion on the Git mailing list, wherein the command `git stash save` is being deprecated in favour of the existing alternative `git stash push`. The main reason for this is that `git stash push` introduces the option of stashing selected pathspecs, something `git stash save` does not support.
-- **Note:** There is a quirky situation where you might need to be extra forceful in asking Git to clean your working directory. If you happen to be in a working directory under which you’ve copied or cloned other Git repositories (perhaps as submodules), even `git clean -fd` will refuse to delete those directories. In cases like that, you need to add a second `-f` option for emphasis.
+`-d` directories, `-X` only ignored files, `-x` ignored too, `-i` interactive.
+
+## Safety rules
+
+- `clean -f`, `stash drop` and `stash clear` lose work: show the `-n` or `list` output and ask.
+- `clean -x` also deletes `.env` files and local settings.
+
+## Fixes
+
+- `stash pop` conflicts: the entry is kept; resolve, `git add`, then `git stash drop`.
+- `would be overwritten`: `git stash branch NAME` applies it on its original commit.
+- Dropped by mistake: `git fsck --unreachable | grep commit`, then `git stash apply HASH`.
+- Nested repository not removed: `git clean -ffd`, after checking what it is.
 
 ## Related skills
 
@@ -48,5 +74,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-basic-branching-and-merging` - Basic Branching and Merging
 - `git-interactive-staging` - Interactive Staging
 - `git-advanced-merging` - Advanced Merging
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 236-242, CC BY-NC-SA 3.0._
