@@ -19,7 +19,7 @@
    ```
 2. To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file:
    ```bash
-   curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb >
+   curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb > repo.rb
    git checkout master
    git add repo.rb
    git commit -m 'Create repo.rb'

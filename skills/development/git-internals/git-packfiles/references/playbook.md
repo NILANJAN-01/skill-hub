@@ -54,7 +54,7 @@ _Built from "Pro Git" (pages 435-438) by extraction: statements below are quoted
    ```
 2. To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file:
    ```bash
-   curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb >
+   curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb > repo.rb
    git checkout master
    git add repo.rb
    git commit -m 'Create repo.rb'
@@ -122,7 +122,7 @@ More procedures in [references/procedures.md](procedures.md):
 |---|---|---|
 | `git cat-file -p` | If you look at the resulting tree, you can see the SHA-1 value that was calculated for your new `repo.rb` blob object | `git cat-file -p master^{tree}` |
 | `git cat-file -s` | You can then use `git cat-file` to see how large that object is | `git cat-file -s 033b4468fa6b2a9547a70d88d1bbe8bf3f9ed0d5` |
-| `curl` | To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file | `curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb >` |
+| `curl` | To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file | `curl https://raw.githubusercontent.com/mojombo/grit/master/lib/grit/repo.rb > repo.rb` |
 | `git checkout` | To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file | `git checkout master` |
 | `git add` | To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file | `git add repo.rb` |
 | `git commit -m` | To demonstrate, we’ll add the `repo.rb` file from the Grit library — this is about a 22K source code file | `git commit -m 'Create repo.rb'` |
