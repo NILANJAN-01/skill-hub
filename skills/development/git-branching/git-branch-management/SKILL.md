@@ -11,40 +11,71 @@ metadata:
 
 # Branch Management
 
-This means that if you commit at this point, the `master` branch will be moved forward with your new work.
+## List
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git branch
+git branch -vv
+git branch --all
+git branch --merged main
+git branch --no-merged main
+git branch --sort=-committerdate --format='%(committerdate:short) %(refname:short)'
+git branch --contains v1.0
+```
 
-## Safety rules for the agent
+## Create, rename, delete
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git push origin --delete bad-branch-name`
-  - `git push origin --delete master`
-- **Caution (from source):** Do not rename branches that are still in use by other collaborators. Do not rename a branch like master/main/mainline without having read the section Changing the master branch name.
-- **Warning (from source):** Changing the name of a branch like master/main/mainline/default will break the integrations, services, helper utilities and build/release scripts that your repository uses. Before you do this, make sure you consult with your collaborators. Also, make sure you do a thorough search through your repo and update any references to the old branch name in your code and scripts.
-- Branches on this list without the `*` in front of them are generally fine to delete with `git branch -d`; you’ve already incorporated their work into another branch, so you’re not going to lose anything.
+```bash
+git branch new-idea
+git branch -m old-name better-name
+git branch -d merged-branch
+git branch -D topic
+```
 
-## Commands
+## Delete on the remote
 
-- `git branch --no-merged`
-- `git branch --move`: `git branch --move master main`
-- `git push --set-upstream`: `git push --set-upstream origin main`
-- `git branch --all`
-- `git push --delete`: `git push origin --delete master`
-- `git branch`
-- `git branch -v`
-- `git branch --merged`
-- `git branch -d`: `git branch -d testing`
-- `git checkout`: `git checkout testing`
+```bash
+git push origin --delete topic
+git fetch --prune
+git branch -r
+```
 
-## Troubleshooting
+## Clean up merged branches
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: The branch 'testing' is not fully merged.` | If you really do want to delete the branch and lose that work, you can force it with `-D`, as the helpful message points out. |
+List first, show the user, then delete:
 
-- **Tip:** You can always provide an additional argument to ask about the merge state with respect to some other branch without checking that other branch out first, as in, what is not merged into the `master` branch?
+```bash
+git branch --merged main --format='%(refname:short)' | grep -vxE 'main|master|develop'
+git branch --merged main --format='%(refname:short)' | grep -vxE 'main|master|develop' | xargs -r git branch -d
+```
+
+## Rename master to main
+
+```bash
+git branch -m main trunk
+git push -u origin trunk
+git remote set-head origin trunk
+```
+
+Then change the default branch in the hosting service, update CI and docs, and only then delete the old remote branch. Others run:
+
+```sh
+git fetch --prune
+git branch -m main trunk
+git branch -u origin/trunk trunk
+git remote set-head origin -a
+```
+
+## Safety rules
+
+- Deleting or renaming a shared branch affects everyone: ask first.
+- `-D` and `push --delete` can lose commits. Note the hash shown (`git branch -v`) so it can be restored with `git branch NAME HASH`.
+
+## Fixes
+
+- `the branch 'X' is not fully merged`: check `git log main..X` before using `-D`. After a squash merge this warning is expected.
+- `Cannot delete branch checked out at`: switch away, or remove that worktree.
+- `remote ref does not exist`: already deleted; `git fetch --prune`.
 
 ## Related skills
 
@@ -52,5 +83,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-working-with-remotes` - Working with Remotes
 - `git-basic-branching-and-merging` - Basic Branching and Merging
 - `git-branches-in-a-nutshell` - Branches in a Nutshell
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 85-88, CC BY-NC-SA 3.0._
