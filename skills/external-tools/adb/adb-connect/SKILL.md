@@ -11,7 +11,9 @@ metadata:
 
 # adb: setup and connection
 
-Goal: `adb devices` shows the device as `device` and commands work. The script `skills/adb-tool/scripts/adb_tool.py` (from the `adb-tool` skill) checks each step and prints the fix.
+Goal: `adb devices` shows the device as `device` and commands work. The script `<adb-tool-dir>/scripts/adb_tool.py` (from the `adb-tool` skill) checks each step and prints the fix.
+
+`<adb-tool-dir>` below is the folder of the installed `adb-tool` skill, next to this skill's folder.
 
 ## When to use
 
@@ -35,7 +37,7 @@ Goal: `adb devices` shows the device as `device` and commands work. The script `
 
 1. **Check everything at once.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py doctor
+   python <adb-tool-dir>/scripts/adb_tool.py doctor
    ```
    It finds adb, prints the version and `server-status` (mDNS), and lists devices with one fix per bad state. Exit 1 means something needs fixing.
 2. **adb missing.** Install Android SDK Platform-Tools (Android Studio SDK Manager, `sdkmanager "platform-tools"`, or the zip from the official page) and add its folder to PATH or set `ANDROID_HOME`. Details: [references/install-and-usb.md](references/install-and-usb.md).
@@ -44,9 +46,9 @@ Goal: `adb devices` shows the device as `device` and commands work. The script `
 5. **`offline`.** Replug, toggle USB debugging, `adb reconnect offline`, update Platform-Tools.
 6. **Wireless (Android 11+).** Same Wi-Fi network; update Platform-Tools. On the device: Developer options > Wireless debugging > Pair device with pairing code (note IP:port and code). Then:
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py wifi pair 192.168.1.9:37123 --code 123456
-   python skills/adb-tool/scripts/adb_tool.py wifi connect 192.168.1.9:40000   # port from the main Wireless debugging screen
-   python skills/adb-tool/scripts/adb_tool.py wifi status                      # mDNS services
+   python <adb-tool-dir>/scripts/adb_tool.py wifi pair 192.168.1.9:37123 --code 123456
+   python <adb-tool-dir>/scripts/adb_tool.py wifi connect 192.168.1.9:40000   # port from the main Wireless debugging screen
+   python <adb-tool-dir>/scripts/adb_tool.py wifi status                      # mDNS services
    ```
    Pair once; the device stays paired until you forget it. Android 10 and lower, or a network without mDNS: connect the USB cable once and run `wifi tcpip`, which does `adb tcpip 5555` then `adb connect IP:5555`. Details and mDNS checks: [references/wireless-debugging.md](references/wireless-debugging.md).
 7. **Several devices.** Pass `--serial SERIAL` to every command (or set `ANDROID_SERIAL`); `-d` selects the one USB device, `-e` the one emulator.
