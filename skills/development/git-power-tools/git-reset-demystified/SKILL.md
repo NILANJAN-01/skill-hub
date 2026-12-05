@@ -1,6 +1,6 @@
 ---
 name: git-reset-demystified
-description: "Explain git reset and checkout: --soft, --mixed, --hard and the three trees. Use when unsure which reset mode to use."
+description: "'Explain git reset --soft, --mixed, --hard and path reset versus checkout. Use when asked what reset does, or before moving a branch back.'"
 license: CC BY-NC-SA 3.0. Derived from "Pro Git" by Scott Chacon and Ben Straub. See THIRD_PARTY_NOTICES.md
 metadata:
   title: "Reset Demystified"
@@ -11,23 +11,50 @@ metadata:
 
 # Reset Demystified
 
-Like `reset`, `checkout` manipulates the three trees, and it is a bit different depending on whether you give the command a file path or not.
+Git keeps three trees: **HEAD** (last commit), the **index** (staged) and the **working tree** (files).
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+| Command | Moves branch | Resets index | Resets files | Safe for edits? |
+|---|---|---|---|---|
+| `git reset --soft C` | yes | no | no | yes |
+| `git reset [--mixed] C` | yes | yes | no | yes |
+| `git reset --keep C` | yes | yes | only files that differ | aborts if edited |
+| `git reset --hard C` | yes | yes | yes | **no** |
+| `git reset C -- FILE` | no | that file | no | yes |
+| `git switch BRANCH` | moves HEAD only | yes | yes | refuses to overwrite |
 
-## Safety rules for the agent
+## Examples
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- It’s important to note that this flag (`--hard`) is the only way to make the `reset` command dangerous, and one of the very few cases where Git will actually destroy data.
-- Any other invocation of `reset` can be pretty easily undone, but the `--hard` option cannot, since it forcibly overwrites files in the working directory.
-- Git DB, and we could get it back by looking at our `reflog`, but if we had not committed it, Git still would have overwritten the file and it would be unrecoverable.
-- It is just like `git reset [branch] file` in that it updates the index with that file at that commit, but it also overwrites the file in the working directory.
+Squash the last two commits:
 
-## Commands
+```bash
+git reset --soft HEAD~2
+git status -s
+git commit -m "One combined commit"
+```
 
-- `git cat-file -p`: `git cat-file -p HEAD`
-- `git ls-tree -r`: `git ls-tree -r HEAD`
-- `git ls-files -s`
+Unstage, then go back and recover:
+
+```bash
+echo "x" >> app.py
+git add app.py
+git reset -- app.py
+git restore app.py
+git reset --keep HEAD~1
+git reflog -3
+git reset --keep 'HEAD@{1}'
+git log --oneline -1
+```
+
+## Safety rules
+
+- Before `--hard`: `git status`, then `git stash push -u` or `git branch backup`. Ask the user.
+- Do not move a shared branch back; use `git revert`.
+
+## Fixes
+
+- Lost commits: `git reflog`, then `git reset --keep HASH` or `git branch rescue HASH`.
+- Lost uncommitted edits after `--hard`: git cannot restore them; check editor history. Staged files may appear in `git fsck --lost-found`.
+- `Entry 'X' not uptodate. Cannot merge` with `--keep`: stash first.
 
 ## Related skills
 
@@ -35,5 +62,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-advanced-merging` - Advanced Merging
 - `git-undoing-things` - Undoing Things
 - `git-recording-changes-to-the-repository` - Recording Changes to the Repository
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 257-277, CC BY-NC-SA 3.0._
