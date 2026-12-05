@@ -108,6 +108,19 @@ class Pilot(unittest.TestCase):
             self.assertEqual(quiet(add + ["C", "--manual-minutes", "0", "--assisted-minutes", "1",
                                           "--correct", "yes"])[0], 2)
 
+    def test_tokens_and_older_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp, "p.csv")
+            f.write_text("case,manual_minutes,assisted_minutes,correct,note\nOLD,30,10,yes,\n", encoding="utf-8")
+            add = ["pilot", "add", "--file", str(f), "--manual-minutes", "20", "--assisted-minutes", "5",
+                   "--correct", "yes", "--case"]
+            self.assertEqual(quiet(add + ["NEW", "--manual-tokens", "1000", "--assisted-tokens", "250"])[0], 0)
+            self.assertEqual(quiet(add + ["BAD", "--manual-tokens", "-1"])[0], 2)
+            cases = t.load_cases(f)
+            _, out, _ = quiet(["pilot", "report", "--file", str(f)])
+        self.assertEqual([c["case"] for c in cases], ["OLD", "NEW"])
+        self.assertIn("AI tokens on 1 of 2 cases: without the tool 1000, with it 250 (75% saved)", out)
+
     def test_empty_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(quiet(["pilot", "report", "--file", str(Path(tmp, "none.csv"))])[0], 2)

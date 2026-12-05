@@ -50,11 +50,12 @@ From the artifacts of one failed run to a ranked report and a bug ticket draft, 
 Use real past failures. Time the manual triage first (or take it from the ticket history), then the assisted one, including the time spent checking the answer.
 
 ```bash
-python scripts/triage.py pilot add --case BUG-12 --manual-minutes 45 --assisted-minutes 12 --correct yes
+python scripts/triage.py pilot add --case BUG-12 --manual-minutes 45 --assisted-minutes 12 --correct yes \
+    --manual-tokens 0 --assisted-tokens 8000
 python scripts/triage.py pilot report --hourly-rate 40
 ```
 
-Record every case, including wrong ones. Fewer than 10 cases is not evidence. Different people for the two timings gives a fairer comparison, because solving a case twice is faster the second time.
+Token counts are optional; take them from the agent's usage report, never from memory. Record every case, including wrong ones. Fewer than 10 cases is not evidence. Different people for the two timings gives a fairer comparison, because solving a case twice is faster the second time.
 
 ## Troubleshooting
 

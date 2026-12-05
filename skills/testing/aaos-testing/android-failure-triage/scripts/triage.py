@@ -39,7 +39,7 @@ SECRETS = [
     (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\.?\w\b(?<!\.kt)(?<!\.java)"), "[email]"),
     (re.compile(r"\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{5,}\b"), "[jwt]"),
 ]
-PILOT_FIELDS = ["case", "manual_minutes", "assisted_minutes", "correct", "note"]
+PILOT_FIELDS = ["case", "manual_minutes", "assisted_minutes", "correct", "note", "manual_tokens", "assisted_tokens"]
 MIN_CASES = 10
 
 
@@ -252,17 +252,23 @@ def cmd_pilot_add(opts) -> int:
     if opts.manual_minutes <= 0 or opts.assisted_minutes <= 0:
         print("error: minutes must be greater than 0", file=sys.stderr)
         return 2
-    if any(c["case"] == opts.case for c in load_cases(path)):
+    if any(n is not None and n < 0 for n in (opts.manual_tokens, opts.assisted_tokens)):
+        print("error: tokens cannot be negative", file=sys.stderr)
+        return 2
+    cases = load_cases(path)
+    if any(c["case"] == opts.case for c in cases):
         print("error: case %s is already recorded in %s" % (opts.case, path), file=sys.stderr)
         return 2
-    new = not path.is_file()
+    cases.append({"case": opts.case, "manual_minutes": opts.manual_minutes,
+                  "assisted_minutes": opts.assisted_minutes, "correct": opts.correct, "note": opts.note,
+                  "manual_tokens": opts.manual_tokens, "assisted_tokens": opts.assisted_tokens})
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=PILOT_FIELDS)
-        if new:
-            writer.writeheader()
-        writer.writerow({"case": opts.case, "manual_minutes": opts.manual_minutes,
-                         "assisted_minutes": opts.assisted_minutes, "correct": opts.correct, "note": opts.note})
+    draft = path.with_name(path.name + ".tmp")  # rewritten whole, so a file with older columns gains the new ones
+    with open(draft, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=PILOT_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(cases)
+    draft.replace(path)
     print("recorded %s in %s" % (opts.case, path))
     return 0
 
@@ -278,6 +284,13 @@ def summarise(cases: list[dict], rate: float | None = None) -> list[str]:
              % (sum(manual), sum(assisted), saved, 100 * saved / sum(manual)),
              "diagnosis: %d correct, %d partly, %d wrong (%.0f%% correct)"
              % (correct["yes"], correct["partial"], correct["no"], 100 * correct["yes"] / len(cases))]
+    counted = [c for c in cases if c.get("manual_tokens") and c.get("assisted_tokens")]
+    if counted:
+        before = sum(int(c["manual_tokens"]) for c in counted)
+        after = sum(int(c["assisted_tokens"]) for c in counted)
+        share = " (%.0f%% saved)" % (100 * (before - after) / before) if before else ""
+        lines.append("AI tokens on %d of %d cases: without the tool %d, with it %d%s"
+                     % (len(counted), len(cases), before, after, share))
     if rate:
         lines.append("labour cost saved on these cases: %.2f (at %g per hour, before AI and tool costs)"
                      % (saved / 60 * rate, rate))
@@ -311,6 +324,8 @@ def main(argv: list[str] | None = None) -> int:
     add.add_argument("--assisted-minutes", type=float, required=True, help="include checking and correcting the result")
     add.add_argument("--correct", choices=("yes", "partial", "no"), required=True)
     add.add_argument("--note", default="")
+    add.add_argument("--manual-tokens", type=int, help="AI tokens used without the tool (0 if no AI)")
+    add.add_argument("--assisted-tokens", type=int, help="AI tokens used with the tool")
     add.add_argument("--file", default="triage-pilot.csv")
     add.set_defaults(func=cmd_pilot_add)
     rep = actions.add_parser("report", help="summarise the recorded cases")
