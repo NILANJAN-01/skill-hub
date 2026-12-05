@@ -11,30 +11,57 @@ metadata:
 
 # Git Attributes
 
-These path-specific settings are called Git attributes and are set either in a `.gitattributes` file in one of your directories (normally the root of your project) or in the `.git/info/attributes` file if you don’t want the attributes file committed with your project.
+`.gitattributes` sets behaviour per path. Commit it so everyone gets the same rules.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Line endings and binaries
 
-## Safety rules for the agent
+```bash
+printf '* text=auto\n*.sh text eol=lf\n*.bat text eol=crlf\n*.png binary\n' > .gitattributes
+git add .gitattributes
+git add --renormalize .
+git check-attr -a -- app.py
+git ls-files --eol
+git status -s
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git checkout -- test.txt`
-- Don’t forget to `chmod a+x` that file.
-- You have to be careful, though, because the `.gitattributes` file is committed and passed around with the project, but the driver (in this case, `dater`) isn’t, so it won’t work everywhere.
+## Diffs and merges
 
-## Commands
+```bash
+printf '*.py diff=python\npackage-lock.json -diff\ndatabase.xml merge=ours\n' > .gitattributes
+git config merge.ours.driver true
+git check-attr diff merge -- app.py package-lock.json database.xml
+```
 
-- `git config`: `git config diff.word.textconv docx2txt`
-- `git config --global`: `git config --global merge.ours.driver true`
-- `git diff`
-- `git checkout`: `git checkout -- test.txt`
-- `git add`: `git add LAST_COMMIT .gitattributes`
-- `git commit -am`: `git commit -am 'adding LAST_COMMIT file for archives'`
-- `git archive`: tar xfO - LAST_COMMIT`
-- `git config -pe`: `git config filter.dater.clean 'perl -pe "s/\\\$Date[^\\\$]*\\\$/\\\$Date\\\$/"'`
-- `git commit -m`: `git commit -m "Test date expansion in Git"`
-- `git merge`: `git merge topic`
+`merge=ours` works only with that driver configured in each clone.
+
+Readable diffs for binary formats use a converter, for example Word files:
+
+```sh
+echo '*.docx diff=word' >> .gitattributes
+git config diff.word.textconv docx2txt-wrapper     # a script that prints text to stdout
+```
+
+## Archives
+
+```bash
+printf 'tests/ export-ignore\nVERSION export-subst\n' > .gitattributes
+echo '$Format:%h %ad$' > VERSION
+mkdir tests && echo t > tests/t.txt
+git add . && git commit -qm "Archive rules"
+git archive --prefix=demo/ -o ../demo.tar HEAD
+tar -tf ../demo.tar
+tar -xOf ../demo.tar demo/VERSION
+```
+
+## Filters
+
+`filter=NAME` runs `filter.NAME.clean` on add and `.smudge` on checkout (Git LFS works this way). Filter commands are local config; never set one from an untrusted repository.
+
+## Fixes
+
+- Rules seem ignored: `git check-attr -a -- FILE`; later lines win.
+- Every file shows modified after adding `text=auto`: commit the result of `git add --renormalize .` once.
+- Private rules: `.git/info/attributes`.
 
 ## Related skills
 
@@ -42,5 +69,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-advanced-merging` - Advanced Merging
 - `git-recording-changes-to-the-repository` - Recording Changes to the Repository
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 352-360, CC BY-NC-SA 3.0._
