@@ -11,24 +11,62 @@ metadata:
 
 # Maintaining a Project
 
-Doing so will give them “push” access, which means they have both read and write access to the project and Git repository.
+Administer a GitHub repository. Commands use the GitHub CLI (`gh`) with a signed-in user.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Set up
 
-## Safety rules for the agent
+```sh
+gh repo create OWNER/NAME --private --source=. --push
+gh repo edit --default-branch main --delete-branch-on-merge
+gh repo view --web
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+Add `README.md`, `LICENSE`, `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md`. Collaborators: Settings, Collaborators.
 
-## Commands
+## Triage
 
-- `git fetch`
-- `curl`: git am`
-- `git ls-remote`: `git ls-remote https://github.com/schacon/blink`
-- `git checkout`: `git checkout pr/2`
+```sh
+gh issue list --limit 20
+gh pr list
+gh pr view 123 --comments
+gh pr diff 123
+gh pr checkout 123
+```
 
-## Troubleshooting
+## Merge
 
-- **Note:** It is often preferable to share the HTTPS based URL for a public project, since the user does not have to have a GitHub account to access it for cloning. Users will have to have an account and an uploaded SSH key to access your project if you give them the SSH URL. The HTTPS one is also exactly the same URL they would paste into a browser to view the project there.
+```sh
+gh pr merge 123 --squash --delete-branch     # or --merge, --rebase
+```
+
+Fetch pull request refs in plain git:
+
+```sh
+git config --add remote.origin.fetch '+refs/pull/*/head:refs/remotes/origin/pr/*'
+git fetch origin
+git switch -c pr-123 origin/pr/123
+```
+
+## Protect and release
+
+- Settings, Rules: require reviews and passing checks on `main`; block force pushes.
+
+```sh
+gh release create v1.1 --generate-notes
+gh api notifications --jq '.[].subject.title'
+```
+
+## Safety rules
+
+- Merging, releasing, changing visibility or permissions, and deleting anything need the user's explicit yes.
+- Read workflow changes in a contributed PR before approving its CI run.
+- Never paste tokens into commands, files or comments.
+
+## Fixes
+
+- `gh: command not found`: install it, then `gh auth login` (the user does this).
+- `HTTP 403` or `Resource not accessible`: missing permission or token scope.
+- `Pull request is not mergeable`: conflicts or required checks; `gh pr checks 123`.
 
 ## Related skills
 
@@ -36,5 +74,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-scripting-github` - Scripting GitHub
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 197-211, CC BY-NC-SA 3.0._
