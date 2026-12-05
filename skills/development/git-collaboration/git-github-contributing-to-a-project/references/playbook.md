@@ -46,23 +46,23 @@ _Built from "Pro Git" (pages 177-197) by extraction: statements below are quoted
 
 1. We will clone it locally, create a topic branch, make the code change and finally push that change back up to GitHub.
    ```bash
-   git clone https://github.com/tonychacon/blink ①
+   git clone https://github.com/tonychacon/blink
    cd blink
-   git checkout -b slow-blink ②
-   sed -i '' 's/1000/3000/' blink.ino (macOS) ③
-   git diff --word-diff ④
+   git checkout -b slow-blink
+   sed -i '' 's/1000/3000/' blink.ino (macOS)
+   git diff --word-diff
    ```
    Expected output (excerpt):
    ```text
    Cloning into 'blink'...
    Switched to a new branch 'slow-blink'
    # If you're on a Linux system, do this instead:
-   # $ sed -i 's/1000/3000/' blink.ino ③
+   # $ sed -i 's/1000/3000/' blink.ino
    ```
 2. Run:
    ```bash
-   git commit -a -m 'Change delay to 3 seconds' ⑤
-   git push origin slow-blink ⑥
+   git commit -a -m 'Change delay to 3 seconds'
+   git push origin slow-blink
    ```
    Expected output (excerpt):
    ```text
@@ -80,13 +80,13 @@ _Built from "Pro Git" (pages 177-197) by extraction: statements below are quoted
 
 1. Let’s go through those steps.
    ```bash
-   git remote add upstream https://github.com/schacon/blink ①
-   git fetch upstream ②
-   git merge upstream/master ③
-   vim blink.ino ④
+   git remote add upstream https://github.com/schacon/blink
+   git fetch upstream
+   git merge upstream/master
+   vim blink.ino
    git add blink.ino
    git commit
-   git push origin slow-blink ⑤
+   git push origin slow-blink
    ```
    Expected output (excerpt):
    ```text
@@ -152,22 +152,22 @@ _Built from "Pro Git" (pages 177-197) by extraction: statements below are quoted
    ```
 2. For example, if you forked from `https://github.com/progit/progit2.git`, you can keep your `master` branch up-to-date like this:
    ```bash
-   git checkout master ①
-   git pull https://github.com/progit/progit2.git ②
-   git push origin master ③
+   git checkout master
+   git pull https://github.com/progit/progit2.git
+   git push origin master
    ```
 3. You can automate this work with a bit of configuration:
    ```bash
-   git remote add progit https://github.com/progit/progit2.git ①
-   git fetch progit ②
-   git branch --set-upstream-to=progit/master master ③
-   git config --local remote.pushDefault origin ④
+   git remote add progit https://github.com/progit/progit2.git
+   git fetch progit
+   git branch --set-upstream-to=progit/master master
+   git config --local remote.pushDefault origin
    ```
 4. Once this is done, the workflow becomes much simpler:
    ```bash
-   git checkout master ①
-   git pull ②
-   git push ③
+   git checkout master
+   git pull
+   git push
    ```
 
 ## Command reference
