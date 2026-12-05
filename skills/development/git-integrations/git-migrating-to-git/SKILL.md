@@ -11,38 +11,64 @@ metadata:
 
 # Migrating to Git
 
-If you want to map this to better Git author data, you need a mapping from the Subversion users to the Git authors.
+Convert another system's history to git. Work on copies; keep the old server read-only until the result is verified.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Subversion
 
-## Safety rules for the agent
+```sh
+svn log --xml --quiet URL | grep author | sort -u | sed -E 's#.*<author>(.*)</author>.*#\1 = \1 <\1@example.com>#' > users.txt
+git svn clone URL --authors-file=users.txt --no-metadata --prefix="" --stdlayout project
+cd project
+for t in $(git for-each-ref --format='%(refname:short)' refs/remotes/tags); do git tag "${t#tags/}" "$t" && git branch -D -r "$t"; done
+for b in $(git for-each-ref --format='%(refname:short)' refs/remotes); do git branch "$b" "refs/remotes/$b" && git branch -D -r "$b"; done
+for p in $(git for-each-ref --format='%(refname:short)' refs/heads | grep @); do git branch -D "$p"; done
+git branch -d trunk
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `for p in $(git for-each-ref --format='%(refname:short)' | grep @); do git branch -D`
-  - `git filter-branch --msg-filter 'sed -e "/^\[git-p4:/d"'`
-  - `git reset --hard master`
-- That generates the log output in XML format, then keeps only the lines with author information, discards duplicates, strips out the XML tags.
+## Mercurial
 
-## Commands
+```sh
+git clone https://github.com/frej/fast-export.git
+git init converted && cd converted
+../fast-export/hg-fast-export.sh -r /path/to/hg-repo -A ../authors.map
+git checkout HEAD
+```
 
-- `git log`: `git log -2`
-- `for --format`: `for t in $(git for-each-ref --format='%(refname:short)' refs/remotes/tags); do git`
-- `git remote`: `git remote add origin git@my-git-server:myrepository.git`
-- `git push --all`: `git push origin --all`
-- `git init`
-- `/tmp/fast-export/hg-fast-export.sh -r -A`: `/tmp/fast-export/hg-fast-export.sh -r /tmp/hg-repo -A /tmp/authors`
-- `ruby`: `ruby import.rb /opt/import_from`
-- `svn log --xml --quiet`: \`
-- `git svn --authors-file --no-metadata`: `git svn clone http://my-project.googlecode.com/svn/ \`
-- `for --format -D`: grep @); do git branch -D`
-- `git branch -d`: `git branch -d trunk`
-- `git push --tags`: `git push origin --tags`
+## Perforce
 
-## Troubleshooting
+```sh
+git p4 clone //depot/project@all project
+git -C project log -2
+```
 
-- **Note:** If you’re trying this on a Windows machine, this is the point where you’ll run into trouble.
-- **Note:** https://learn.microsoft.com/en-us/azure/devops/repos/git/perform-migration-from-svn-to-git.
+## Any other source
+
+Write a program that emits the `git fast-import` stream:
+
+```bash
+git init -q ../imported
+printf 'commit refs/heads/main\ncommitter A <a@example.com> 1700000000 +0000\ndata 7\nImport\nM 100644 inline file.txt\ndata 3\nhi\n\n' | git -C ../imported fast-import --quiet
+git -C ../imported log --oneline main
+git -C ../imported show main:file.txt
+```
+
+## Verify and publish
+
+```bash
+git for-each-ref --format='%(refname:short)' refs/heads refs/tags
+git shortlog -sne --all
+git count-objects -vH
+git push --all ../backup.git
+git push --tags ../backup.git
+```
+
+## Rules and fixes
+
+- Fix the author map **before** converting; changing it later rewrites history.
+- Compare file contents of the main branch and each release with the old system.
+- Pushing to the new server is public to the team: confirm first.
+- `Author: x not defined`: add it to the map and run the clone again.
+- Huge repository: remove large binaries with `git filter-repo` before the first push.
 
 ## Related skills
 
@@ -50,5 +76,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-configuration` - Git Configuration
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 405-419, CC BY-NC-SA 3.0._
