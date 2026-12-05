@@ -11,35 +11,64 @@ metadata:
 
 # Recording Changes to the Repository
 
-The `CONTRIBUTING.md` file appears under a section named “Changes not staged for commit” — which means that a file that is tracked has been modified in the working directory but not yet staged.
+The daily loop: edit, check, stage, commit.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Check state
 
-## Safety rules for the agent
+```bash
+echo "x" >> app.py
+echo "y" > new.txt
+git status
+git status -sb
+git diff
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- This is convenient, but be careful; sometimes this flag will cause you to include unwanted changes.
-- If you modified the file or had already added it to the staging area, you must force the removal with the `-f` option.
+## Stage and commit
 
-## Commands
+```bash
+echo "x" >> app.py
+git add app.py
+git diff --staged
+git commit -m "Explain why, not just what"
+echo "z" >> app.py
+git commit -am "Commit tracked changes without a separate add"
+```
 
-- `git status`
-- `git add`: `git add README`
-- `git rm`: `git rm \*~`
-- `git diff`
-- `git mv`: `git mv README.md README`
-- `git status -s`
-- `git diff --staged`
-- `git diff --cached`
-- `git commit`
-- `git commit -m`: `git commit -m "Story 182: fix benchmarks for speed"`
-- `git commit -a -m`: `git commit -a -m 'Add new benchmarks'`
-- `git rm --cached`: `git rm --cached README`
+`commit -a` skips untracked files.
 
-## Troubleshooting
+## Ignore files
 
-- **Note:** GitHub changed the default branch name from `master` to `main` in mid-2020, and other Git hosts followed suit. So you may find that the default branch name in some newly created repositories is `main` and not `master`. In addition, the default branch name can be changed (as you have seen in Your default branch name), so you may see a different name for the default branch.
-- **Tip:** GitHub maintains a fairly comprehensive list of good `.gitignore` file examples for dozens of projects and languages at https://github.com/github/gitignore if you want a starting point for your project. In the simple case, a repository might have a single `.gitignore` file in its root directory, which applies recursively to the entire repository. However, it is also possible to have additional `.gitignore` files in subdirectories. The rules in these nested `.gitignore` files apply only to the files under the directory where they are located. The Linux kernel source repository has 206 `.gitignore` files.
+Patterns in `.gitignore`: `*.log`, `build/`, `!keep.log` (re-include), `/TODO` (this folder only), `doc/**/*.pdf`.
+
+```bash
+echo "debug" > a.log
+git check-ignore -v a.log
+git status --ignored -s
+```
+
+Ignoring does nothing for files already tracked: `git rm --cached FILE`, then commit.
+
+## Remove and rename
+
+```bash
+git rm src/main.c
+git commit -m "Remove entry point"
+git mv README.md NOTES.md
+git status -s
+git commit -m "Rename readme"
+```
+
+## Safety rules
+
+- Run `git status` and `git diff --staged` before committing; never commit secrets or large build output.
+- `git rm` deletes the file from disk too. `--cached` keeps it.
+
+## Fixes
+
+- Staged the wrong file: `git restore --staged FILE`.
+- Edited after `git add`: add again, the index holds the older copy.
+- Wrong message or missed file (not pushed): `git add FILE && git commit --amend`.
+- A secret was committed: rotate it first, then see `git-rewriting-history`.
 
 ## Related skills
 
@@ -47,5 +76,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-interactive-staging` - Interactive Staging
 - `git-basic-snapshotting` - Basic Snapshotting
 - `git-stashing-and-cleaning` - Stashing and Cleaning
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 34-46, CC BY-NC-SA 3.0._
