@@ -11,33 +11,47 @@ metadata:
 
 # Replace
 
-The `replace` command lets you specify an object in Git and say "every time you refer to this object, pretend it’s a different object".
+`git replace` makes git use one object in place of another without rewriting anything. Typical use: join an old history to a new one.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Replace a commit
 
-## Safety rules for the agent
+```bash
+git log --oneline -3
+git commit-tree 'HEAD^{tree}' -p HEAD~2 -m "Squashed view of the last two commits" > ../new
+git replace HEAD "$(cat ../new)"
+git log --oneline -3
+git replace -l
+git --no-replace-objects log --oneline -3
+git replace -d "$(git --no-replace-objects rev-parse HEAD)"
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git rebase --onto 622e88 9c68fdc`
+## Join two histories with grafts
 
-## Commands
+```bash
+git switch --orphan old-history
+git commit --allow-empty -m "Old history tip"
+git switch main
+root=$(git rev-list --max-parents=0 main)
+git replace --graft "$root" old-history
+git log --oneline main
+```
 
-- `git log --oneline`
-- `git log --oneline --decorate`
-- `git remote`: `git remote add project-history https://github.com/schacon/project-history`
-- `git branch`: `git branch history c6e1e95`
-- `git push`: `git push project-history history:master`
-- `git rebase --onto`: `git rebase --onto 622e88 9c68fdc`
-- `git clone`: `git clone https://github.com/schacon/project`
-- `git fetch`: `git fetch project-history`
-- `git replace`: `git replace 81a708d c6e1e95`
-- `git cat-file -p`: `git cat-file -p 81a708d`
-- `git for-each-ref`
+## Share replacements
 
-## Troubleshooting
+They live in `refs/replace/` and are not pushed or fetched by default.
 
-- **Note:** The `commit-tree` command is one of a set of commands that are commonly referred to as 'plumbing' commands. These are commands that are not generally meant to be used directly, but instead are used by other Git commands to do smaller jobs. On occasions when we’re doing weirder things like this, they allow us to do really low-level things but are not meant for daily use. You can read more about plumbing commands in Plumbing and Porcelain.
+```bash
+git replace --graft HEAD HEAD~2
+git push origin 'refs/replace/*:refs/replace/*'
+git fetch origin 'refs/replace/*:refs/replace/*'
+```
+
+## Rules and fixes
+
+- Others see the original history until they fetch the replace refs: say so.
+- To make it permanent, rewrite with `git filter-repo` (changes hashes; ask first).
+- `replace ref already exists`: add `-f`, or delete it with `git replace -d`.
+- Confusing results: compare with `git --no-replace-objects log`.
 
 ## Related skills
 
@@ -45,5 +59,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-as-a-client` - Git as a Client
 - `git-references` - Git References
 - `git-objects` - Git Objects
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 328-336, CC BY-NC-SA 3.0._
