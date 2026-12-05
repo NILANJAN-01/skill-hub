@@ -11,33 +11,67 @@ metadata:
 
 # An Example Git-Enforced Policy
 
-You’ll build client scripts that help the developer know if their push will be rejected and server scripts that actually enforce the policies.
+Enforce commit message format and file rules with hooks. Client hooks help developers; only **server** hooks (or hosting branch rules) really enforce.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Client: require a ticket ID
 
-## Safety rules for the agent
+```bash
+cat > .git/hooks/commit-msg <<'EOF'
+#!/bin/sh
+if ! head -n1 "$1" | grep -qE '^[A-Z]+-[0-9]+: .+'; then
+    echo "commit message must start with a ticket ID, like ABC-123: text" >&2
+    exit 1
+fi
+EOF
+chmod +x .git/hooks/commit-msg
+git commit --allow-empty -m "ABC-1: allowed"
+git commit --allow-empty -m "bad message"    # fails
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git push -f origin master`
-- Don’t judge – it’s easier to demonstrate this way.
-- From now on, as long as that `update` script is there and executable, your repository will never have a commit message without your pattern in it, and your users will be sandboxed.
-- The main drawback to this approach is that it can be very slow and is often unnecessary – if you don’t try to force the push with `-f`, the server will warn you and not accept the push.
+## Server: check every pushed commit
 
-## Commands
+`update` runs once per pushed ref, with ref name, old and new hash.
 
-- `git cat-file`: `git cat-file commit ca82a6`
-- `git commit -am`: `git commit -am 'Test'`
-- `git rev-list`: `git rev-list 538c33..d14fc7`
-- `git log --name-only --pretty`: `git log -1 --name-only --pretty=format:'' 9f585d`
-- `git push -f`: `git push -f origin master`
+```bash
+cat > ../origin.git/hooks/update <<'EOF'
+#!/bin/sh
+ref=$1 old=$2 new=$3
+case "$new" in *[!0]*) ;; *) exit 0 ;; esac        # deleting a ref
+case "$old" in
+    *[!0]*) range="$old..$new" ;;
+    *)      range="$new --not --all" ;;
+esac
+for c in $(git rev-list $range); do
+    if ! git log -1 --format=%s "$c" | grep -qE '^[A-Z]+-[0-9]+: '; then
+        echo "rejected $c: no ticket ID" >&2
+        exit 1
+    fi
+    if git diff-tree -r --name-only --no-commit-id "$c" | grep -q '^secrets/'; then
+        echo "rejected $c: secrets/ is protected" >&2
+        exit 1
+    fi
+done
+EOF
+chmod +x ../origin.git/hooks/update
+git commit --allow-empty -qm "ABC-2: good"
+git push origin main
+git commit --allow-empty -qm "no ticket"
+git push origin main    # fails
+```
 
-## Troubleshooting
+Add per-user rules by testing `$USER` (or the variable your server sets) before the path check.
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: hooks/update exited with error code 1` | There are a couple of interesting things here. |
-| `! [remote rejected] master -> master (hook declined)` | You’ll see a remote rejected message for each reference that your hook declined, and it tells you that it was declined specifically because of a hook failure. |
+## Safety rules
+
+- Installing server hooks affects every user: show the script and ask.
+- Test with a push that should pass and one that should fail.
+
+## Fixes
+
+- Hook ignored: not executable, wrong name, or `core.hooksPath` points elsewhere.
+- `cannot exec`: Windows line endings in the script; save with LF.
+- Bypass: users can skip client hooks with `--no-verify`.
+- Commits already rejected: reword with `git rebase -i`, then push again.
 
 ## Related skills
 
@@ -45,5 +79,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-configuration` - Git Configuration
 - `git-as-a-client` - Git as a Client
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 363-372, CC BY-NC-SA 3.0._
