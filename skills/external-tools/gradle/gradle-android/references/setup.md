@@ -54,7 +54,7 @@ Antivirus real-time scanning slows builds a lot. Exclude `%USERPROFILE%\.gradle`
 ## 8. Verify
 
 ```bash
-python skills/gradle-android/scripts/gradle_doctor.py check
+python <skill-dir>/scripts/gradle_doctor.py check
 ./gradlew help            # configuration works
 ./gradlew assembleDebug   # a real build
 ./gradlew testDebugUnitTest

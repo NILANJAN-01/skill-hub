@@ -20,7 +20,7 @@ metadata:
 | `add-lib --coordinates G:A:V --alias a-b [--module app] [--config implementation] [--apply]` | Adds the library to `gradle/libs.versions.toml` and the module's build file (Kotlin or Groovy DSL) |
 | `test [--module app] [--variant debug] [--class C] [--method m] [--instrumented] [--dry-run]` | Builds and runs the right Gradle test task, then prints the report folders |
 
-Run it as `python skills/gradle-android/scripts/gradle_doctor.py <command>` (use the path where the skill is installed). Every file it edits is first copied to `<file>.bak`.
+Run it as `python <skill-dir>/scripts/gradle_doctor.py <command>` from the Android project's root, where `<skill-dir>` is this skill's folder. Every file it edits is first copied to `<file>.bak`.
 
 ## When to use
 
@@ -48,22 +48,22 @@ Run it as `python skills/gradle-android/scripts/gradle_doctor.py <command>` (use
 1. **Diagnose a failing build.**
    ```bash
    ./gradlew assembleDebug --stacktrace > build.log 2>&1
-   python skills/gradle-android/scripts/gradle_doctor.py diagnose build.log
-   python skills/gradle-android/scripts/gradle_doctor.py check
+   python <skill-dir>/scripts/gradle_doctor.py diagnose build.log
+   python <skill-dir>/scripts/gradle_doctor.py check
    ```
    Read the first `What went wrong:` block, not the last error. If nothing matches, run `./gradlew help`: if it fails the problem is in configuration, otherwise in a task. Then use `--info`, `--scan` (check what a build scan publishes first) or `--warning-mode all`. See [references/diagnosis.md](references/diagnosis.md).
 2. **Set up a project.** Run `check`, then `fix` (dry run), then `fix --apply`. Use JDK 17+, a wrapper that matches the AGP, a valid SDK path and a version catalog. Steps: [references/setup.md](references/setup.md).
 3. **Add a library.** Find the exact coordinates and version in the library's official docs, then:
    ```bash
-   python skills/gradle-android/scripts/gradle_doctor.py add-lib --coordinates com.squareup.retrofit2:retrofit:2.11.0 --alias retrofit
-   python skills/gradle-android/scripts/gradle_doctor.py add-lib --coordinates ... --alias retrofit --apply
+   python <skill-dir>/scripts/gradle_doctor.py add-lib --coordinates com.squareup.retrofit2:retrofit:2.11.0 --alias retrofit
+   python <skill-dir>/scripts/gradle_doctor.py add-lib --coordinates ... --alias retrofit --apply
    ./gradlew :app:dependencies --configuration debugRuntimeClasspath
    ```
    Choose the configuration (`implementation`, `api`, `ksp`, `testImplementation`, `androidTestImplementation`, `debugImplementation`) with [references/dependencies.md](references/dependencies.md). For conflicts use `dependencyInsight`.
 4. **Run tests.** Local unit tests need no device; instrumented tests need a device, emulator or Gradle Managed Device.
    ```bash
-   python skills/gradle-android/scripts/gradle_doctor.py test --class com.example.CartTest --method totalIsSummed
-   python skills/gradle-android/scripts/gradle_doctor.py test --instrumented --class com.example.LoginUiTest
+   python <skill-dir>/scripts/gradle_doctor.py test --class com.example.CartTest --method totalIsSummed
+   python <skill-dir>/scripts/gradle_doctor.py test --instrumented --class com.example.LoginUiTest
    ```
    Report folders and the adb alternative: [references/android-testing.md](references/android-testing.md).
 5. **Finish.** Re-run `./gradlew assembleDebug` and the tests; report what failed before, what changed (files and `.bak` copies) and what is verified.

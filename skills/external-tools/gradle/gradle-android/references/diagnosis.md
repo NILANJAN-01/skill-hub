@@ -1,6 +1,6 @@
 # Diagnosing Gradle failures
 
-Source: [sources.md](sources.md). Start with `python skills/gradle-android/scripts/gradle_doctor.py diagnose build.log`.
+Source: [sources.md](sources.md). Start with `python <skill-dir>/scripts/gradle_doctor.py diagnose build.log`.
 
 ## Method
 
