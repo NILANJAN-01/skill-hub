@@ -24,9 +24,12 @@ Write and review code to the published standard of its language, without fightin
 ## Which rule wins
 
 1. What the user asked for.
-2. The project's configs (`.editorconfig`, `pyproject.toml`, `eslint`, `checkstyle.xml`, ...) and written rules.
-3. The consistent style of the surrounding code.
-4. The standard below.
+2. The team's rules: `CODING_RULES.md` in the project root, if present.
+3. The project's configs (`.editorconfig`, `pyproject.toml`, `eslint`, `checkstyle.xml`, ...) and other written rules.
+4. The consistent style of the surrounding code.
+5. The standard below.
+
+Team rules adjust the standard without editing this skill; start from [assets/team-rules.md](assets/team-rules.md), and add it to a project only when asked. A team rule never switches off the safety rules below or the security rule. Where a team rule and a tool config disagree, follow the team rule and report the mismatch.
 
 ## Standards
 
