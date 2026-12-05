@@ -11,31 +11,52 @@ metadata:
 
 # Undoing Things
 
-One of the common undos takes place when you commit too early and possibly forget to add some files, or you mess up your commit message.
+Pick the undo by where the change is now. Check `git status` and `git log --oneline -5` first.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+| Situation | Command | Loses work? |
+|---|---|---|
+| Staged by mistake | `git restore --staged FILE` | no |
+| Unwanted edit in a file | `git restore FILE` | yes |
+| Wrong message or missed file, last commit | `git commit --amend` | no |
+| Undo last commit, keep changes staged | `git reset --soft HEAD~1` | no |
+| Undo a pushed commit | `git revert COMMIT` | no |
+| Throw away local commits and edits | `git reset --hard COMMIT` | yes |
+| Get a file from another commit | `git restore --source=COMMIT FILE` | overwrites it |
 
-## Safety rules for the agent
+## Examples
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git commit --amend`
-  - `git checkout -- CONTRIBUTING.md`
-  - `git restore CONTRIBUTING.md`
-- **Note (from source):** It’s important to understand that when you’re amending your last commit, you’re not so much fixing it as replacing it entirely with a new, improved commit that pushes the old commit out of the way and puts the new commit in its place. Effectively, it’s as if the previous commit never happened, and it won’t show up in your repository history.
-- **Note (from source):** Only amend commits that are still local and have not been pushed somewhere. Amending previously pushed commits and force pushing the branch will cause problems for your collaborators. For more on what happens when you do this and how to recover if you’re on the receiving end read The Perils of Rebasing.
-- **Note (from source):** It’s true that `git reset` can be a dangerous command, especially if you provide the `--hard` flag. However, in the scenario described above, the file in your working directory is not touched, so it’s relatively safe.
+```bash
+echo "oops" >> app.py
+git add app.py
+git restore --staged app.py
+git restore app.py
+git status -s
+```
 
-## Commands
+```bash
+echo "forgot" > forgot.txt
+git add forgot.txt
+git commit --amend --no-edit
+git reset --soft HEAD~1
+git status -s
+```
 
-- `git status`
-- `git add`: `git add *`
-- `git commit --amend`
-- `git commit -m`: `git commit -m 'Initial commit'`
-- `git reset`: `git reset HEAD CONTRIBUTING.md`
-- `git checkout`: `git checkout -- CONTRIBUTING.md`
-- `git restore --staged`: `git restore --staged CONTRIBUTING.md`
-- `git restore`: `git restore CONTRIBUTING.md`
+```bash
+git revert --no-edit HEAD
+git restore --source=HEAD~2 README.md
+git diff --stat
+```
+
+## Safety rules
+
+- Ask before anything in the "yes" rows. Save first: `git stash push -u` or `git branch backup`.
+- Do not amend or reset commits that were pushed and shared; use `git revert`.
+
+## Fixes
+
+- Reset too far: `git reflog`, then `git reset --hard 'HEAD@{1}'` (committed work only).
+- Reverting a merge commit needs the parent to keep: `git revert -m 1 MERGE`.
+- Discarded uncommitted edits cannot be recovered by git; a file that was once `git add`ed may be found with `git fsck --lost-found`.
 
 ## Related skills
 
@@ -43,5 +64,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-reset-demystified` - Reset Demystified
 - `git-interactive-staging` - Interactive Staging
 - `git-rewriting-history` - Rewriting History
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 52-56, CC BY-NC-SA 3.0._
