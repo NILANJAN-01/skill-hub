@@ -11,30 +11,46 @@ metadata:
 
 # Getting Help
 
-These channels are regularly filled with hundreds of people who are all very knowledgeable about Git and are often willing to help.
-
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
-
-## Safety rules for the agent
-
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+Where to read the documentation for any git command.
 
 ## Commands
 
-- `git help`: `git help <verb>`
-- `git --help`: `git <verb> --help`
-- `man`: `man git-<verb>`
-- `git add -h`
-
-## Troubleshooting
-
-| Symptom / message | What the source says next |
+| Need | Command |
 |---|---|
-| `errors` | See references/source-text.md for this section. |
+| Short option list in the terminal | `git COMMAND -h` |
+| Full manual page (may open a browser on Windows) | `git help COMMAND` |
+| All commands | `git help -a` |
+| Concept guides | `git help -g`, then `git help GUIDE` |
+| Config keys | `git help -c` |
+| What an alias expands to | `git config --get alias.NAME` |
+
+```bash
+git add -h || true
+git help -a | head -20
+git help -g
+git help -c | grep -i '^core\.editor'
+```
+
+Opens a pager or browser, so run by hand:
+
+```sh
+git help commit
+man git-rebase
+git help gitignore
+```
+
+## Fixes
+
+- `git: 'X' is not a git command`: check the spelling; `git help -a` lists what is installed, including `git-X` programs on PATH.
+- `No manual entry for git-X`: the docs package is missing; use `git X -h` or https://git-scm.com/docs.
+- `git COMMAND -h` exits with status 129; that is normal.
+- An agent should prefer `-h` (never blocks) over `git help` (may start a pager or browser).
 
 ## Related skills
 
 - `git-setup-and-config` - Setup and Config
 - `git-configuration` - Git Configuration
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 30-31, CC BY-NC-SA 3.0._
