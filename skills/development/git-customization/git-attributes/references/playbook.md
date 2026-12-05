@@ -172,7 +172,8 @@ _3 more step(s) in references/procedures.md._
 4. The substitutions can include for example the commit message and any `git notes`, and `git log` can do simple word wrapping:
    ```bash
    echo '$Format:Last commit: %h by %aN at %cd%n%+w(76,6,9)%B$' > LAST_COMMIT
-   git commit -am 'export-subst uses git log'\''s custom formatter
+   git add LAST_COMMIT
+   git commit -am 'export-subst uses a custom git log formatter'
    git archive @ | tar xfO - LAST_COMMIT
    ```
    Expected output (excerpt):
