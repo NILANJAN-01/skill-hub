@@ -155,6 +155,7 @@ def cmd_chunk(opts):
         return 2
     lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
     if opts.out:
+        os.makedirs(os.path.dirname(os.path.abspath(opts.out)), exist_ok=True)
         with open(opts.out, "w", encoding="utf-8") as fh:
             fh.write(lines)
     else:

@@ -103,5 +103,25 @@ class ScoreTests(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class OutputFolders(unittest.TestCase):
+    """An output path in a folder that does not exist yet must work."""
+
+    def test_missing_output_folder_is_created(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "docs"))
+            with open(os.path.join(tmp, "docs", "a.md"), "w") as fh:
+                fh.write("# Refunds\n\n" + "Refunds take five days. " * 50)
+            out = os.path.join(tmp, "new", "folder", "chunks.jsonl")
+            run = subprocess.run([sys.executable, os.path.join(here, "rag_tool.py"), "chunk", "docs", "--out", out],
+                                 cwd=tmp, capture_output=True, text=True)
+            self.assertNotIn("Traceback", run.stderr)
+            self.assertTrue(os.path.isfile(out), run.stdout + run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
