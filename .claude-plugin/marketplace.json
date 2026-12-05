@@ -219,7 +219,10 @@
       "category": "android",
       "skills": [
         "./skills/testing/aaos-testing/android-uiautomator-locators",
-        "./skills/testing/aaos-testing/android-logcat-analyzer"
+        "./skills/testing/aaos-testing/android-logcat-analyzer",
+        "./skills/testing/aaos-testing/android-failure-triage",
+        "./skills/external-tools/gradle/gradle-android",
+        "./skills/testing/junit/junit-run-reports"
       ]
     },
     {

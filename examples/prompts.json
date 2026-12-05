@@ -672,5 +672,10 @@
     "Write this Python module following PEP 8 and proper docstrings.",
     "What naming convention and style guide should our Java and TypeScript code follow?",
     "Set up a formatter and linter with standard coding conventions for this TypeScript project."
+  ],
+  "android-failure-triage": [
+    "Our Android CI run failed. Here are the build log, test results and logcat; find the cause and draft a bug ticket.",
+    "Triage last night's head unit test failures and tell me where to start.",
+    "Record how long this failure took to triage by hand and with the tool, and report the savings."
   ]
 }

@@ -1,0 +1,10 @@
+> Task :app:preBuild UP-TO-DATE
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:mergeDebugResources'.
+> Could not resolve all files for configuration ':app:debugRuntimeClasspath'.
+   > Could not resolve com.squareup.retrofit2:retrofit:2.99.0.
+
+BUILD FAILED in 12s

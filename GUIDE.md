@@ -208,7 +208,7 @@ Categories for `--plugin`:
 | `git-internals` | 7 | Git internals: plumbing commands, objects, references, packfiles, refspecs, transfer protocols, maintenance and data recovery |
 | `git-integrations` | 5 | Git with other systems and tools: Git as an SVN/Mercurial/Perforce client, migrating to Git, PowerShell, JGit and libgit2 |
 | `git-reference` | 1 | Full Pro Git reference skill: chapter-by-chapter source knowledge for Git questions no focused skill covers |
-| `android-automation` | 2 | Android test automation and debugging: generate keyword/resource-id locator JSON from the screen of a device or a UIAutomator XML dump (including automotive OEM head... |
+| `android-automation` | 5 | Android test automation and debugging: generate keyword/resource-id locator JSON from the screen of a device or a UIAutomator XML dump (including automotive OEM head... |
 | `adb-tools` | 4 | ADB (Android Debug Bridge) skill set from the official docs: adb-tool is the central skill with all 139 commands, risk levels and one Python script; adb-connect sets... |
 | `gradle-tools` | 1 | Gradle for Android: set up the wrapper, JDK, SDK and version catalog, check JDK/Gradle/AGP/Kotlin compatibility, diagnose build failures from a log, add libraries,... |
 | `repo-tools` | 2 | Repositories in any language (Python, C, C++, Java, Kotlin, Go, JS/TS, Rust, C#): ARCHITECTURE.md with a Mermaid high-level design, code-flow sequence diagrams and a... |

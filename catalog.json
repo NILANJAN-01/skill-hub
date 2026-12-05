@@ -195,7 +195,10 @@
       "category": "android",
       "skills": [
         "android-uiautomator-locators",
-        "android-logcat-analyzer"
+        "android-logcat-analyzer",
+        "android-failure-triage",
+        "gradle-android",
+        "junit-run-reports"
       ]
     },
     {
@@ -436,7 +439,7 @@
     {
       "name": "android-automation",
       "title": "Android: UI tests & logcat",
-      "count": 2
+      "count": 3
     },
     {
       "name": "adb-tools",
@@ -597,6 +600,7 @@
         {
           "name": "aaos-testing",
           "skills": [
+            "android-failure-triage",
             "android-logcat-analyzer",
             "android-uiautomator-locators"
           ]
@@ -1389,6 +1393,26 @@
       ]
     },
     {
+      "name": "android-failure-triage",
+      "title": "Android failure triage",
+      "category": "android-automation",
+      "area": "testing",
+      "group": "aaos-testing",
+      "description": "Triage a failed Android or Android Automotive build or test run: combine Gradle log, JUnit results and logcat into one ranked report and bug ticket draft, and measure time saved. Use when a CI job, build or device test failed.",
+      "plugins": [
+        "android-automation"
+      ],
+      "path": "skills/testing/aaos-testing/android-failure-triage",
+      "license": "MIT",
+      "compatibility": "Needs Python 3.8+ (standard library only) and, next to it, the android-logcat-analyzer, gradle-android and junit-run-reports skills.",
+      "examples": [
+        "Our Android CI run failed. Here are the build log, test results and logcat; find the cause and draft a bug ticket.",
+        "Triage last night's head unit test failures and tell me where to start.",
+        "Record how long this failure took to triage by hand and with the tool, and report the savings."
+      ],
+      "files": []
+    },
+    {
       "name": "android-logcat-analyzer",
       "title": "Android logcat analyzer",
       "category": "android-automation",
@@ -1417,8 +1441,8 @@
       "group": "aaos-testing",
       "description": "Dump the current screen of a connected Android device over adb, or read an existing window_dump.xml, and generate a JSON locator file with UiSelector, By, uiautomator2, Appium and XPath locators. Also handles Android Automotive head units. Use when the user wants resource-ids, element locators or page objects for Android UI tests, or mentions uiautomator dump.",
       "plugins": [
-        "android-automation",
-        "uiautomator-tools"
+        "uiautomator-tools",
+        "android-automation"
       ],
       "path": "skills/testing/aaos-testing/android-uiautomator-locators",
       "license": "Complete terms in the repository README",
@@ -1454,6 +1478,7 @@
         "Set up a formatter and linter with standard coding conventions for this TypeScript project."
       ],
       "files": [
+        "assets/team-rules.md",
         "references/java.md",
         "references/kotlin.md",
         "references/python.md",
@@ -3381,7 +3406,8 @@
       "group": "gradle",
       "description": "Set up Gradle for Android apps and fix Gradle problems: wrapper, JDK, Android Gradle Plugin (AGP) and Kotlin compatibility, SDK path, version catalogs, adding libraries, running unit and instrumented tests, and diagnosing build failures with a bundled script. Use when a Gradle or Android build fails or will not sync, the user asks how to set up, upgrade or speed up Gradle, add a dependency, or run Android tests.",
       "plugins": [
-        "gradle-tools"
+        "gradle-tools",
+        "android-automation"
       ],
       "path": "skills/external-tools/gradle/gradle-android",
       "license": "Complete terms in the repository README",
@@ -3459,7 +3485,8 @@
       "group": "junit",
       "description": "Run JUnit tests (Java or Kotlin) with Gradle, Maven or the ConsoleLauncher, select by class, method, package or tag, rerun failures, and explain results from JUnit XML or Open Test Reporting files: each failure with cause and fix, flaky tests, skipped tests without a reason, slowest tests, a Markdown CI summary. Use when JUnit tests must be run, fail, flake or need a report.",
       "plugins": [
-        "junit-tools"
+        "junit-tools",
+        "android-automation"
       ],
       "path": "skills/testing/junit/junit-run-reports",
       "license": "Complete terms in the repository README",
