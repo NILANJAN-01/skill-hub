@@ -11,32 +11,52 @@ metadata:
 
 # The Refspec
 
-Because the refspec is `<src>:<dst>`, by leaving off the `<src>` part, this basically says to make the `topic` branch on the remote nothing, which deletes it.
+A refspec maps refs between repositories: `[+]SOURCE:DESTINATION`. `+` allows non-fast-forward updates.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Fetch
 
-## Safety rules for the agent
+```bash
+git config --get-all remote.origin.fetch
+git fetch origin main:refs/remotes/origin/copy
+git fetch origin +topic:refs/heads/topic-copy
+git config --add remote.origin.fetch '+refs/tags/*:refs/remotes/origin/tags/*'
+git fetch -q origin
+git for-each-ref refs/remotes/origin/tags
+git fetch origin 'refs/heads/*:refs/remotes/mirror/*' '^refs/heads/topic'
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git push origin :topic`
-  - `git push origin --delete topic`
+A leading `^` excludes (git 2.29 or later).
 
-## Commands
+## Push
 
-- `git log`: `git log origin/master`
-- `git fetch`: `git fetch origin master:refs/remotes/origin/mymaster`
-- `git push`: `git push origin :topic`
-- `git remote`: `git remote add origin https://github.com/schacon/simplegit-progit`
-- `git push --delete`: `git push origin --delete topic`
+```bash
+git push origin main:refs/heads/review
+git push origin feature:other-name
+git push origin :other-name
+git push origin refs/tags/v1.0
+git ls-remote origin
+```
 
-## Troubleshooting
+An empty source (`:name`) **deletes** the remote ref.
 
-| Symptom / message | What the source says next |
-|---|---|
-| `! [rejected]        master     -> origin/mymaster  (non fast forward)` | In this case, the `master` branch pull was rejected because it wasn’t listed as a fast-forward reference. |
+## Hosting refs
 
-- **Note:** You cannot use the refspec to fetch from one repository and push to another one. For an example to do so, refer to Keep your GitHub public repository up-to-date.
+Pull and merge requests are readable as refs:
+
+```sh
+git fetch origin pull/123/head:pr-123               # GitHub
+git fetch origin merge-requests/123/head:mr-123     # GitLab
+```
+
+## Safety rules
+
+- Show the user any push with `+`, `--force`, `--mirror`, `--prune` or an empty source before running it.
+
+## Fixes
+
+- `src refspec X does not match any`: the local ref does not exist, or there are no commits yet.
+- `refusing to fetch into branch ... checked out`: fetch into another name.
+- Only one branch arrives: the clone was single-branch; `git remote set-branches origin '*'`.
 
 ## Related skills
 
@@ -44,5 +64,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-working-with-remotes` - Working with Remotes
 - `git-references` - Git References
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 438-441, CC BY-NC-SA 3.0._
