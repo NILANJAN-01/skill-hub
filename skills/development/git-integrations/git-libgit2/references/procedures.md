@@ -37,22 +37,22 @@
    ```
 4. crafting a commit from scratch
    ```text
-   blob_id = repo.write("Blob contents", :blob) ①
+   blob_id = repo.write("Blob contents", :blob)
    index = repo.index
    index.read_tree(repo.head.target.tree)
-   index.add(:path => 'newfile.txt', :oid => blob_id) ②
+   index.add(:path => 'newfile.txt', :oid => blob_id)
    sig = {
        :email => "bob@example.com",
        :name => "Bob User",
        :time => Time.now,
    }
    commit_id = Rugged::Commit.create(repo,
-       :tree => index.write_tree(repo), ③
+       :tree => index.write_tree(repo),
        :author => sig,
-       :committer => sig, ④
-       :message => "Add newfile.txt", ⑤
-       :parents => repo.empty? ? [] : [ repo.head.target ].compact, ⑥
-       :update_ref => 'HEAD', ⑦
+       :committer => sig,
+       :message => "Add newfile.txt",
+       :parents => repo.empty? ? [] : [ repo.head.target ].compact,
+       :update_ref => 'HEAD',
    )
-   commit = repo.lookup(commit_id) ⑧
+   commit = repo.lookup(commit_id)
    ```

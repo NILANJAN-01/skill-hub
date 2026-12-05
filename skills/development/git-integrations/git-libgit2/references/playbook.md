@@ -71,21 +71,21 @@ _Built from "Pro Git" (pages 472-477) by extraction: statements below are quoted
    ```
 4. crafting a commit from scratch
    ```text
-   blob_id = repo.write("Blob contents", :blob) ①
+   blob_id = repo.write("Blob contents", :blob)
    index = repo.index
    index.read_tree(repo.head.target.tree)
-   index.add(:path => 'newfile.txt', :oid => blob_id) ②
+   index.add(:path => 'newfile.txt', :oid => blob_id)
    sig = {
        :email => "bob@example.com",
        :name => "Bob User",
        :time => Time.now,
    }
    commit_id = Rugged::Commit.create(repo,
-       :tree => index.write_tree(repo), ③
+       :tree => index.write_tree(repo),
        :author => sig,
-       :committer => sig, ④
-       :message => "Add newfile.txt", ⑤
-       :parents => repo.empty? ? [] : [ repo.head.target ].compact, ⑥
+       :committer => sig,
+       :message => "Add newfile.txt",
+       :parents => repo.empty? ? [] : [ repo.head.target ].compact,
    # ... (full listing in references)
    ```
 
@@ -98,13 +98,13 @@ _Built from "Pro Git" (pages 472-477) by extraction: statements below are quoted
 1. Here’s how a custom backend for the object database is set up:
    ```text
    git_odb *odb;
-   int error = git_odb_new(&odb); ①
+   int error = git_odb_new(&odb);
    git_odb_backend *my_backend;
-   error = git_odb_backend_mine(&my_backend, /*…*/); ②
-   error = git_odb_add_backend(odb, my_backend, 1); ③
+   error = git_odb_backend_mine(&my_backend, /*…*/);
+   error = git_odb_add_backend(odb, my_backend, 1);
    git_repository *repo;
    error = git_repository_open(&repo, "some-path");
-   error = git_repository_set_odb(repo, odb); ④
+   error = git_repository_set_odb(repo, odb);
    ```
 2. Here’s what it could look like:
    ```text
