@@ -1720,6 +1720,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "277-294",
+      "examples_verified": true,
       "examples": [
         "Abort this merge, it went wrong.",
         "During a merge conflict, take their version of every conflicting file.",
@@ -1747,6 +1748,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "66-68",
+      "examples_verified": true,
       "examples": [
         "Create a git alias so 'git st' runs git status.",
         "Make a 'git last' command that shows the last commit.",
@@ -1773,6 +1775,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "363-372",
+      "examples_verified": true,
       "examples": [
         "Enforce a commit message format on the server with an update hook.",
         "Restrict which users can push to which directories.",
@@ -1827,6 +1830,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "352-360",
+      "examples_verified": true,
       "examples": [
         "Tell Git to treat *.pdf files as binary.",
         "Diff Word documents in Git in a readable way.",
@@ -1854,6 +1858,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "76-85",
+      "examples_verified": true,
       "examples": [
         "Create a hotfix branch, fix the bug, and merge it back into main.",
         "I got 'CONFLICT (content): Merge conflict in index.html'. What do I do?",
@@ -1881,6 +1886,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "487-489",
+      "examples_verified": true,
       "examples": [
         "Explain the basic add, status, diff and commit workflow in Git.",
         "How do I remove a file from Git but keep it on disk?",
@@ -1907,6 +1913,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "85-88",
+      "examples_verified": true,
       "examples": [
         "List the branches already merged into main so I can delete them.",
         "Rename my local branch from 'feat' to 'feature/login'.",
@@ -1934,6 +1941,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "69-76",
+      "examples_verified": true,
       "examples": [
         "Explain how Git branches and HEAD actually work.",
         "Create a branch called testing and switch to it.",
@@ -1960,6 +1968,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "324-328",
+      "examples_verified": true,
       "examples": [
         "Send my repository to someone without network access.",
         "Create a git bundle with only the last 10 commits.",
@@ -1987,6 +1996,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "342-352",
+      "examples_verified": true,
       "examples": [
         "Make Git colorize output and use a custom pager.",
         "Configure core.autocrlf correctly for a team on Windows and Linux.",
@@ -2014,6 +2024,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "336-341",
+      "examples_verified": true,
       "examples": [
         "Stop Git asking for my password on every push.",
         "Cache my Git credentials for 1 hour.",
@@ -2041,6 +2052,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "122-123",
+      "examples_verified": true,
       "examples": [
         "Serve my repositories read-only with git daemon.",
         "Run git daemon as a systemd service.",
@@ -2067,6 +2079,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "301-304",
+      "examples_verified": true,
       "examples": [
         "Use git bisect to find which commit introduced a bug.",
         "Who last changed lines 10 to 20 of app.py?",
@@ -2093,6 +2106,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "135-156",
+      "examples_verified": true,
       "examples": [
         "What makes a good commit message?",
         "How do I contribute to a project by sending patches by email?",
@@ -2120,6 +2134,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "156-171",
+      "examples_verified": true,
       "examples": [
         "Apply a patch someone emailed me with git am.",
         "Review the changes a contributor's branch introduces before I merge it.",
@@ -2147,6 +2162,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "453-458",
+      "examples_verified": true,
       "examples": [
         "Which environment variable sets the committer date in Git?",
         "Debug a slow git fetch with GIT_TRACE.",
@@ -2174,6 +2190,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "27-30",
+      "examples_verified": true,
       "examples": [
         "I just installed Git. What should I configure first?",
         "Set my Git name and email globally.",
@@ -2226,6 +2243,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "32-34",
+      "examples_verified": true,
       "examples": [
         "Turn this existing folder into a Git repository.",
         "Clone https://github.com/libgit2/libgit2 into a folder named mylibgit.",
@@ -2252,6 +2270,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "116-118",
+      "examples_verified": true,
       "examples": [
         "Create a bare repository to put on my server.",
         "Set up a shared Git repo on a Linux server that my team can push to.",
@@ -2278,6 +2297,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "30-31",
+      "examples_verified": true,
       "examples": [
         "How do I see the manual page for git commit?",
         "Show me a quick summary of the options for git add.",
@@ -2304,6 +2324,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "177-197",
+      "examples_verified": true,
       "examples": [
         "Fork a GitHub project, make a change, and open a pull request.",
         "Update my pull request after the maintainer asked for changes.",
@@ -2357,6 +2378,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "125-127",
+      "examples_verified": true,
       "examples": [
         "Set up GitWeb to browse my repositories in a web browser.",
         "Run a quick GitWeb instance with git instaweb.",
@@ -2383,6 +2405,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "360-363",
+      "examples_verified": true,
       "examples": [
         "Block commits whose message doesn't start with a ticket ID like ABC-123.",
         "Run my test suite before every commit with a pre-commit hook.",
@@ -2435,6 +2458,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "24-27",
+      "examples_verified": true,
       "examples": [
         "How do I install Git on Ubuntu?",
         "Install the latest Git on my Mac.",
@@ -2462,6 +2486,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "232-236",
+      "examples_verified": true,
       "examples": [
         "Stage only some of the changes in a file.",
         "Use git add -p to split my changes into two commits.",
@@ -2542,6 +2567,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "446-453",
+      "examples_verified": true,
       "examples": [
         "I deleted a branch by accident. How do I get it back?",
         "Find and remove a huge file that is bloating my repository.",
@@ -2569,6 +2595,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "405-419",
+      "examples_verified": true,
       "examples": [
         "Migrate our SVN repository to Git, keeping history and authors.",
         "Convert a Mercurial repo to Git.",
@@ -2596,6 +2623,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "421-431",
+      "examples_verified": true,
       "examples": [
         "Explain blobs, trees and commits in Git internals.",
         "Create a Git object by hand with hash-object and read it back with cat-file.",
@@ -2623,6 +2651,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "435-438",
+      "examples_verified": true,
       "examples": [
         "Why is my .git folder so big? Explain packfiles.",
         "Inspect the contents of a packfile with git verify-pack.",
@@ -2650,6 +2679,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "420-421",
+      "examples_verified": true,
       "examples": [
         "What's the difference between plumbing and porcelain commands in Git?",
         "What's inside the .git directory?",
@@ -2676,6 +2706,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "1-501",
+      "examples_verified": true,
       "examples": [
         "Explain how Git stores data compared to other version control systems.",
         "Give me an overview of Git's distributed workflows.",
@@ -2714,6 +2745,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "101-110",
+      "examples_verified": true,
       "examples": [
         "Rebase my feature branch onto the latest main without a merge commit.",
         "Move a branch that was based on 'server' so it sits directly on main using --onto.",
@@ -2740,6 +2772,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "34-46",
+      "examples_verified": true,
       "examples": [
         "How do I stage only some files and commit them?",
         "Make Git ignore all .log files and the build/ folder.",
@@ -2767,6 +2800,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "431-435",
+      "examples_verified": true,
       "examples": [
         "How are branches stored inside .git?",
         "Update a branch ref directly with git update-ref.",
@@ -2793,6 +2827,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "91-101",
+      "examples_verified": true,
       "examples": [
         "Make my local branch track origin/develop.",
         "Delete the branch 'old-feature' on the remote.",
@@ -2819,6 +2854,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "328-336",
+      "examples_verified": true,
       "examples": [
         "Make Git treat one commit as if it were another with git replace.",
         "Graft old project history onto a shortened repository.",
@@ -2846,6 +2882,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "294-301",
+      "examples_verified": true,
       "examples": [
         "Make Git remember how I resolved conflicts so it reapplies the fix next time.",
         "Turn on rerere and show me what it has recorded.",
@@ -2873,6 +2910,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "257-277",
+      "examples_verified": true,
       "examples": [
         "Explain the difference between git reset --soft, --mixed and --hard.",
         "Undo my last commit but keep the changes staged.",
@@ -2899,6 +2937,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "224-232",
+      "examples_verified": true,
       "examples": [
         "What does HEAD~3 versus HEAD^2 mean?",
         "Show the commits on my branch that are not on main.",
@@ -2926,6 +2965,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "249-257",
+      "examples_verified": true,
       "examples": [
         "Change the message of a commit three commits back.",
         "Squash my last 4 commits into one.",
@@ -2980,6 +3020,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "245-249",
+      "examples_verified": true,
       "examples": [
         "Search the whole repository for 'TODO' with line numbers.",
         "Find when the function parseConfig was introduced.",
@@ -3006,6 +3047,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "119-122",
+      "examples_verified": true,
       "examples": [
         "Set up a git user on my server that accepts SSH keys from my team.",
         "Restrict the git user so it can only run Git commands (git-shell).",
@@ -3033,6 +3075,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "484-486",
+      "examples_verified": true,
       "examples": [
         "Show me all my Git config settings and where each one comes from.",
         "What's the difference between --system, --global and --local config in Git?",
@@ -3087,6 +3130,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "123-125",
+      "examples_verified": true,
       "examples": [
         "Set up Smart HTTP for Git with Apache.",
         "Configure git-http-backend so pushes over HTTP require a password.",
@@ -3113,6 +3157,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "236-242",
+      "examples_verified": true,
       "examples": [
         "I have half-done changes and need to switch branches urgently.",
         "Stash my changes including untracked files, then restore them later.",
@@ -3140,6 +3185,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "304-324",
+      "examples_verified": true,
       "examples": [
         "Add a library as a git submodule.",
         "Clone a repository together with all its submodules.",
@@ -3167,6 +3213,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "61-66",
+      "examples_verified": true,
       "examples": [
         "Create an annotated tag v1.2.0 with a message and push it.",
         "List all tags that start with v2.",
@@ -3194,6 +3241,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "111-116",
+      "examples_verified": true,
       "examples": [
         "Should I use SSH or HTTPS to host my Git repository?",
         "Explain the local, HTTP, SSH and git:// protocols and their pros and cons.",
@@ -3220,6 +3268,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "438-441",
+      "examples_verified": true,
       "examples": [
         "Explain the refspec +refs/heads/*:refs/remotes/origin/*.",
         "Fetch only the main branch from a remote by default.",
@@ -3247,6 +3296,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "441-446",
+      "examples_verified": true,
       "examples": [
         "How does git fetch talk to the server over HTTP?",
         "Explain the dumb versus smart Git transfer protocols.",
@@ -3274,6 +3324,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "52-56",
+      "examples_verified": true,
       "examples": [
         "I forgot to add a file to my last commit. How do I fix it?",
         "Unstage a file I accidentally added.",
@@ -3300,6 +3351,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "46-52",
+      "examples_verified": true,
       "examples": [
         "Show the last 5 commits with the diffs.",
         "Find the commits that added or removed the string 'getUserToken'.",
@@ -3327,6 +3379,7 @@
       "compatibility": "",
       "source": "Pro Git, 2nd edition",
       "pages": "56-61",
+      "examples_verified": true,
       "examples": [
         "List the remotes of this repository with their URLs.",
         "Add a second remote called upstream and fetch from it.",

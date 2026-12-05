@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 import unittest
@@ -11,6 +12,19 @@ BASH = ve.find_bash()
 
 def problems(markdown):
     return ve.verify([("sample", markdown)], BASH)["sample"]["problems"]
+
+
+class Mark(unittest.TestCase):
+    def test_only_skills_with_run_examples_are_marked(self):
+        self.assertTrue(ve.is_verified("git-x", "```bash\ngit status\n```\n"))
+        self.assertFalse(ve.is_verified("git-x", "```sh\ngit push\n```\n"))
+        self.assertFalse(ve.is_verified("adb-x", "```bash\nadb devices\n```\n"))
+
+    def test_catalog_marks_match(self):
+        catalog = json.loads((ve.ROOT / "catalog.json").read_text(encoding="utf-8"))
+        for s in catalog["skills"]:
+            text = (ve.ROOT / s["path"] / "SKILL.md").read_text(encoding="utf-8")
+            self.assertEqual(bool(s.get("examples_verified")), ve.is_verified(s["name"], text), s["name"])
 
 
 @unittest.skipUnless(BASH and shutil.which("git"), "needs git and bash")

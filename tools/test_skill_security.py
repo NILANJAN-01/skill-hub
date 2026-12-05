@@ -45,6 +45,41 @@ class Normal(unittest.TestCase):
                 self.assertEqual(rules(text), set())
 
 
+class Permissions(unittest.TestCase):
+    def test_capabilities_of_a_script(self):
+        found = sec.capabilities("import urllib.request, subprocess\nfrom pathlib import Path\n"
+                                 "subprocess.run(['x'])\nPath('a').write_text('b')\nopen('f', 'w')\nPath('a').unlink()\n")
+        self.assertEqual(found, {"network", "runs commands", "writes files", "deletes files"})
+
+    def test_reading_and_url_parsing_need_nothing(self):
+        self.assertEqual(sec.capabilities("from urllib.parse import quote\nopen('f').read()\nopen('f', 'rb')\n"
+                                          "'a'.replace('a', 'b')\n"), set())
+
+    def test_mode_chosen_at_run_time_and_compressed_files(self):
+        self.assertEqual(sec.capabilities("def f(p, mode):\n    open(p, mode)\n"), {"writes files"})
+        self.assertEqual(sec.capabilities("import gzip\ngzip.open('a.gz', 'wt')\n"), {"writes files"})
+        self.assertEqual(sec.capabilities("import gzip\ngzip.open('a.gz', 'rt')\n"), set())
+
+    def test_from_import_of_network_module(self):
+        self.assertEqual(sec.capabilities("from urllib import request\n"), {"network"})
+
+    def test_unpinned_installs(self):
+        text = ("Run pip install nothing here.\n```bash\npip install requests rich==13.7.0\n"
+                "pip install -r requirements.txt\nnpm i -D prettier eslint@9.1.0\nnpx playwright@latest test\n"
+                "npx tsc --noEmit\n```\nOr `pip install vermin`.\n")
+        self.assertEqual(sec.unpinned_installs(text), ["playwright@latest", "prettier", "requests", "vermin"])
+
+    def test_report_for_a_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = Path(tmp, "demo")
+            (skill / "scripts").mkdir(parents=True)
+            (skill / "SKILL.md").write_text("x\n", encoding="utf-8")
+            (skill / "scripts" / "a.py").write_text("import socket\n", encoding="utf-8")
+            (skill / "scripts" / "b.sh").write_text("echo\n", encoding="utf-8")
+            (report,) = sec.permissions([Path(tmp)])
+        self.assertEqual((report["can"], report["not_analysed"]), (["network"], ["scripts/b.sh"]))
+
+
 class Command(unittest.TestCase):
     def run_main(self, *args):
         out = io.StringIO()

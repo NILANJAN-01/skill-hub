@@ -24,6 +24,7 @@ from hublib import (AREAS, CATALOG, PROMPTS_HTML, PROMPTS_TEMPLATE, ROOT, SKILLS
                     USER_GUIDE_HTML, USER_GUIDE_TEMPLATE, FrontmatterError, load_examples, load_marketplace,
                     parse_frontmatter, plugin_skill_names, skill_dirs, skill_location)
 from install import AGENTS
+from verify_examples import is_verified
 
 README = ROOT / "README.md"
 GUIDE = ROOT / "GUIDE.md"
@@ -391,6 +392,8 @@ def build() -> tuple[str, str, str, str, dict]:
         for k in ("source", "pages"):
             if meta.get(k):
                 entry[k] = meta[k]
+        if is_verified(d.name, md.read_text(encoding="utf-8")):
+            entry["examples_verified"] = True
         entry["examples"] = examples.get(d.name, [])
         entry["files"] = sorted(p.relative_to(d).as_posix() for p in d.rglob("*.md") if p.name != "SKILL.md")
         skills.append(entry)
@@ -438,6 +441,9 @@ def build() -> tuple[str, str, str, str, dict]:
              "category with `python tools/install.py --agent <agent> --plugin <category>`; see the "
              "[main README](../README.md#install) for every option.",
              "",
+             f"**Examples run in CI** marks the {sum(1 for s in skills if s.get('examples_verified'))} skills whose "
+             "`bash` examples are executed in a sample repository on every change (`tools/verify_examples.py`). Their "
+             "`sh` blocks are only syntax-checked. No mark means the examples are not run this way.", "",
              "## Folder layout", "",
              "A skill lives in `skills/<area>/<group>/<skill>/`. The area and group only organise the source: a "
              "skill is still installed, and named, by its own folder name. The sections after this table list the "
@@ -453,7 +459,8 @@ def build() -> tuple[str, str, str, str, dict]:
     for c in categories:
         lines += [f"## {c['title']} (`{c['name']}`)", "", "| Skill | Description | Needs |", "|---|---|---|"]
         for s in sorted((s for s in skills if s["category"] == c["name"]), key=lambda s: s["title"].lower()):
-            lines.append(f"| [`{s['name']}`]({s['path'][len('skills/'):]}/SKILL.md) | {cell(s['description'])} | {cell(s['compatibility'], 90) or '-'} |")
+            mark = "<br>**Examples run in CI**" if s.get("examples_verified") else ""
+            lines.append(f"| [`{s['name']}`]({s['path'][len('skills/'):]}/SKILL.md){mark} | {cell(s['description'])} | {cell(s['compatibility'], 90) or '-'} |")
         lines.append("")
     page_data = {
         "categories": categories,

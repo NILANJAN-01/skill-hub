@@ -76,6 +76,11 @@ git remote set-head origin main
 """
 
 
+def is_verified(name: str, text: str) -> bool:
+    """True when a default run of this tool executes at least one example of the skill."""
+    return name.startswith(PREFIX) and any(lang == "bash" for lang, _ in blocks_of(text))
+
+
 def find_bash() -> str | None:
     git = shutil.which("git")
     if os.name == "nt" and git:

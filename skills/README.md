@@ -4,6 +4,8 @@
 
 127 skills in 32 categories. Every skill is a standard Agent Skill and works in Claude Code, Google Antigravity, Devin, GitHub Copilot, Cursor, Windsurf, Codex and Gemini CLI. Install a category with `python tools/install.py --agent <agent> --plugin <category>`; see the [main README](../README.md#install) for every option.
 
+**Examples run in CI** marks the 53 skills whose `bash` examples are executed in a sample repository on every change (`tools/verify_examples.py`). Their `sh` blocks are only syntax-checked. No mark means the examples are not run this way.
+
 ## Folder layout
 
 A skill lives in `skills/<area>/<group>/<skill>/`. The area and group only organise the source: a skill is still installed, and named, by its own folder name. The sections after this table list the skills by category (plugin), which is what you install.
@@ -233,86 +235,86 @@ A skill lives in `skills/<area>/<group>/<skill>/`. The area and group only organ
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-basic-snapshotting`](development/git-getting-started/git-basic-snapshotting/SKILL.md) | Quick reference for git add, status, diff, commit, reset, rm, mv. Use when asked which git command stages, commits or removes files. | - |
-| [`git-first-time-git-setup`](development/git-getting-started/git-first-time-git-setup/SKILL.md) | Set up git on a new machine: user.name, email, editor, default branch. Use when handling first-time setup or Please tell me who you are. | - |
-| [`git-getting-a-git-repository`](development/git-getting-started/git-getting-a-git-repository/SKILL.md) | 'Start a repository with git init or git clone. Use when you need to create a repo, put a project under git, or clone one.' | - |
-| [`git-getting-help`](development/git-getting-started/git-getting-help/SKILL.md) | Look up git docs with git help, --help and man. Use when asked how to find a git command's options. | - |
-| [`git-aliases`](development/git-getting-started/git-aliases/SKILL.md) | Create git command shortcuts with git config alias. Use when the user wants a git alias or shorter commands. | - |
-| [`git-installing-git`](development/git-getting-started/git-installing-git/SKILL.md) | Install or upgrade git on Linux, macOS or Windows. Use when you need to install git or for git: command not found. | - |
-| [`git-recording-changes-to-the-repository`](development/git-getting-started/git-recording-changes-to-the-repository/SKILL.md) | Everyday git: status, add, .gitignore, diff, commit, rm, mv. Use when you need to stage, commit, ignore or rename files. | - |
-| [`git-setup-and-config`](development/git-getting-started/git-setup-and-config/SKILL.md) | 'Quick reference for git config and git help, including core.editor for common editors. Use when you need to set the git editor.' | - |
-| [`git-tagging`](development/git-getting-started/git-tagging/SKILL.md) | Create, list, push and delete git tags. Use when you need to tag a commit or mark a release version. | - |
-| [`git-undoing-things`](development/git-getting-started/git-undoing-things/SKILL.md) | Undo git mistakes: amend, unstage, discard changes (restore, reset). Use when committed too early or staged the wrong file. | - |
-| [`git-viewing-the-commit-history`](development/git-getting-started/git-viewing-the-commit-history/SKILL.md) | View and filter history with git log (--oneline, --graph, --stat, by author or date). Use when you need to see or format the commit log. | - |
+| [`git-basic-snapshotting`](development/git-getting-started/git-basic-snapshotting/SKILL.md)<br>**Examples run in CI** | Quick reference for git add, status, diff, commit, reset, rm, mv. Use when asked which git command stages, commits or removes files. | - |
+| [`git-first-time-git-setup`](development/git-getting-started/git-first-time-git-setup/SKILL.md)<br>**Examples run in CI** | Set up git on a new machine: user.name, email, editor, default branch. Use when handling first-time setup or Please tell me who you are. | - |
+| [`git-getting-a-git-repository`](development/git-getting-started/git-getting-a-git-repository/SKILL.md)<br>**Examples run in CI** | 'Start a repository with git init or git clone. Use when you need to create a repo, put a project under git, or clone one.' | - |
+| [`git-getting-help`](development/git-getting-started/git-getting-help/SKILL.md)<br>**Examples run in CI** | Look up git docs with git help, --help and man. Use when asked how to find a git command's options. | - |
+| [`git-aliases`](development/git-getting-started/git-aliases/SKILL.md)<br>**Examples run in CI** | Create git command shortcuts with git config alias. Use when the user wants a git alias or shorter commands. | - |
+| [`git-installing-git`](development/git-getting-started/git-installing-git/SKILL.md)<br>**Examples run in CI** | Install or upgrade git on Linux, macOS or Windows. Use when you need to install git or for git: command not found. | - |
+| [`git-recording-changes-to-the-repository`](development/git-getting-started/git-recording-changes-to-the-repository/SKILL.md)<br>**Examples run in CI** | Everyday git: status, add, .gitignore, diff, commit, rm, mv. Use when you need to stage, commit, ignore or rename files. | - |
+| [`git-setup-and-config`](development/git-getting-started/git-setup-and-config/SKILL.md)<br>**Examples run in CI** | 'Quick reference for git config and git help, including core.editor for common editors. Use when you need to set the git editor.' | - |
+| [`git-tagging`](development/git-getting-started/git-tagging/SKILL.md)<br>**Examples run in CI** | Create, list, push and delete git tags. Use when you need to tag a commit or mark a release version. | - |
+| [`git-undoing-things`](development/git-getting-started/git-undoing-things/SKILL.md)<br>**Examples run in CI** | Undo git mistakes: amend, unstage, discard changes (restore, reset). Use when committed too early or staged the wrong file. | - |
+| [`git-viewing-the-commit-history`](development/git-getting-started/git-viewing-the-commit-history/SKILL.md)<br>**Examples run in CI** | View and filter history with git log (--oneline, --graph, --stat, by author or date). Use when you need to see or format the commit log. | - |
 
 ## Git: branching & merging (`git-branching`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-advanced-merging`](development/git-branching/git-advanced-merging/SKILL.md) | Fix hard git merge conflicts: abort, redo, ours/theirs, undo a merge. Use when a merge has conflicts or went wrong. | - |
-| [`git-basic-branching-and-merging`](development/git-branching/git-basic-branching-and-merging/SKILL.md) | Create, switch, merge and delete a branch and resolve a basic conflict. Use when handling branch or merge tasks or CONFLICT (content). | - |
-| [`git-branch-management`](development/git-branching/git-branch-management/SKILL.md) | List, rename and delete git branches; find merged or unmerged ones; rename master to main. Use when you need to clean up branches. | - |
-| [`git-branches-in-a-nutshell`](development/git-branching/git-branches-in-a-nutshell/SKILL.md) | 'Explain git branches, HEAD and commits as snapshots. Use when asked what a branch or HEAD is, or what detached HEAD means.' | - |
-| [`git-rebasing`](development/git-branching/git-rebasing/SKILL.md) | Rebase a branch (git rebase, --onto), rebase vs merge, fix pushed rebases. Use when handling rebasing or a linear history. | - |
-| [`git-remote-branches`](development/git-branching/git-remote-branches/SKILL.md) | Push branches, track upstreams, fetch vs pull, delete remote branches. Use when handling origin/<branch> tasks. | - |
-| [`git-rerere`](development/git-branching/git-rerere/SKILL.md) | Reuse recorded merge conflict resolutions with git rerere. Use when resolving the same conflict repeatedly. | - |
+| [`git-advanced-merging`](development/git-branching/git-advanced-merging/SKILL.md)<br>**Examples run in CI** | Fix hard git merge conflicts: abort, redo, ours/theirs, undo a merge. Use when a merge has conflicts or went wrong. | - |
+| [`git-basic-branching-and-merging`](development/git-branching/git-basic-branching-and-merging/SKILL.md)<br>**Examples run in CI** | Create, switch, merge and delete a branch and resolve a basic conflict. Use when handling branch or merge tasks or CONFLICT (content). | - |
+| [`git-branch-management`](development/git-branching/git-branch-management/SKILL.md)<br>**Examples run in CI** | List, rename and delete git branches; find merged or unmerged ones; rename master to main. Use when you need to clean up branches. | - |
+| [`git-branches-in-a-nutshell`](development/git-branching/git-branches-in-a-nutshell/SKILL.md)<br>**Examples run in CI** | 'Explain git branches, HEAD and commits as snapshots. Use when asked what a branch or HEAD is, or what detached HEAD means.' | - |
+| [`git-rebasing`](development/git-branching/git-rebasing/SKILL.md)<br>**Examples run in CI** | Rebase a branch (git rebase, --onto), rebase vs merge, fix pushed rebases. Use when handling rebasing or a linear history. | - |
+| [`git-remote-branches`](development/git-branching/git-remote-branches/SKILL.md)<br>**Examples run in CI** | Push branches, track upstreams, fetch vs pull, delete remote branches. Use when handling origin/<branch> tasks. | - |
+| [`git-rerere`](development/git-branching/git-rerere/SKILL.md)<br>**Examples run in CI** | Reuse recorded merge conflict resolutions with git rerere. Use when resolving the same conflict repeatedly. | - |
 
 ## Git: remotes & collaboration (`git-collaboration`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-distributed-git-contributing-to-a-project`](development/git-collaboration/git-distributed-git-contributing-to-a-project/SKILL.md) | Contribute with plain git: commit guidelines, team workflows, patches by email. Use when you need to prepare commits or patches for upstream. | - |
-| [`git-github-contributing-to-a-project`](development/git-collaboration/git-github-contributing-to-a-project/SKILL.md) | Contribute on GitHub: fork, branch, pull request, sync with upstream. Use when you need to open or update a pull request or sync a fork. | - |
-| [`git-credential-storage`](development/git-collaboration/git-credential-storage/SKILL.md) | Stop git asking for passwords: credential helpers and Git Credential Manager. Use when git prompts on every push or pull. | - |
+| [`git-distributed-git-contributing-to-a-project`](development/git-collaboration/git-distributed-git-contributing-to-a-project/SKILL.md)<br>**Examples run in CI** | Contribute with plain git: commit guidelines, team workflows, patches by email. Use when you need to prepare commits or patches for upstream. | - |
+| [`git-github-contributing-to-a-project`](development/git-collaboration/git-github-contributing-to-a-project/SKILL.md)<br>**Examples run in CI** | Contribute on GitHub: fork, branch, pull request, sync with upstream. Use when you need to open or update a pull request or sync a fork. | - |
+| [`git-credential-storage`](development/git-collaboration/git-credential-storage/SKILL.md)<br>**Examples run in CI** | Stop git asking for passwords: credential helpers and Git Credential Manager. Use when git prompts on every push or pull. | - |
 | [`git-generating-your-ssh-public-key`](development/git-collaboration/git-generating-your-ssh-public-key/SKILL.md) | 'Create an SSH key for GitHub, GitLab or a git server with ssh-keygen, add it to the agent and test it. Use when you see Permission denied (publickey).' | - |
-| [`git-getting-git-on-a-server`](development/git-collaboration/git-getting-git-on-a-server/SKILL.md) | Host a git repository on your own server: bare repo over SSH. Use when you need to self-host a repository. | - |
-| [`git-daemon`](development/git-collaboration/git-daemon/SKILL.md) | Serve git repositories read-only over git:// with git daemon. Use when handling fast public read access. | - |
-| [`git-gitweb`](development/git-collaboration/git-gitweb/SKILL.md) | Browse a git repository in a web browser with GitWeb or git instaweb. Use when handling a simple web viewer. | - |
-| [`git-distributed-git-maintaining-a-project`](development/git-collaboration/git-distributed-git-maintaining-a-project/SKILL.md) | Maintain a project with plain git: apply patches, review branches, cut releases. Use when integrating other people's work. | - |
+| [`git-getting-git-on-a-server`](development/git-collaboration/git-getting-git-on-a-server/SKILL.md)<br>**Examples run in CI** | Host a git repository on your own server: bare repo over SSH. Use when you need to self-host a repository. | - |
+| [`git-daemon`](development/git-collaboration/git-daemon/SKILL.md)<br>**Examples run in CI** | Serve git repositories read-only over git:// with git daemon. Use when handling fast public read access. | - |
+| [`git-gitweb`](development/git-collaboration/git-gitweb/SKILL.md)<br>**Examples run in CI** | Browse a git repository in a web browser with GitWeb or git instaweb. Use when handling a simple web viewer. | - |
+| [`git-distributed-git-maintaining-a-project`](development/git-collaboration/git-distributed-git-maintaining-a-project/SKILL.md)<br>**Examples run in CI** | Maintain a project with plain git: apply patches, review branches, cut releases. Use when integrating other people's work. | - |
 | [`git-github-maintaining-a-project`](development/git-collaboration/git-github-maintaining-a-project/SKILL.md) | Maintain a GitHub repo: collaborators, merging pull requests, notifications, README. Use when administering a GitHub project. | - |
 | [`git-scripting-github`](development/git-collaboration/git-scripting-github/SKILL.md) | Automate GitHub with webhooks, the REST API and Octokit. Use when you need to script GitHub or react to push and PR events. | - |
-| [`git-setting-up-the-server`](development/git-collaboration/git-setting-up-the-server/SKILL.md) | Set up an SSH git server: git user, authorized_keys, bare repo, git-shell. Use when you need to self-host for several developers. | - |
-| [`git-smart-http`](development/git-collaboration/git-smart-http/SKILL.md) | Serve git over HTTP(S) with git-http-backend and authenticated push. Use when you need to host a repo over HTTP. | - |
-| [`git-the-protocols`](development/git-collaboration/git-the-protocols/SKILL.md) | Compare local, HTTP, SSH and git:// protocols for a repository. Use when you need to choose between HTTPS and SSH URLs. | - |
-| [`git-working-with-remotes`](development/git-collaboration/git-working-with-remotes/SKILL.md) | Manage git remotes: add, show, fetch, pull, push, rename, remove. Use when you need to add or change a remote URL. | - |
+| [`git-setting-up-the-server`](development/git-collaboration/git-setting-up-the-server/SKILL.md)<br>**Examples run in CI** | Set up an SSH git server: git user, authorized_keys, bare repo, git-shell. Use when you need to self-host for several developers. | - |
+| [`git-smart-http`](development/git-collaboration/git-smart-http/SKILL.md)<br>**Examples run in CI** | Serve git over HTTP(S) with git-http-backend and authenticated push. Use when you need to host a repo over HTTP. | - |
+| [`git-the-protocols`](development/git-collaboration/git-the-protocols/SKILL.md)<br>**Examples run in CI** | Compare local, HTTP, SSH and git:// protocols for a repository. Use when you need to choose between HTTPS and SSH URLs. | - |
+| [`git-working-with-remotes`](development/git-collaboration/git-working-with-remotes/SKILL.md)<br>**Examples run in CI** | Manage git remotes: add, show, fetch, pull, push, rename, remove. Use when you need to add or change a remote URL. | - |
 
 ## Git: power tools (`git-power-tools`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-bundling`](development/git-power-tools/git-bundling/SKILL.md) | Move git history in one file with git bundle, no network. Use when you need to share a repository offline. | - |
-| [`git-debugging-with-git`](development/git-power-tools/git-debugging-with-git/SKILL.md) | Find which commit broke something with git blame and git bisect. Use when asked who changed a line or what introduced a bug. | - |
-| [`git-interactive-staging`](development/git-power-tools/git-interactive-staging/SKILL.md) | Stage part of a file with git add -p or git add -i. Use when you need to commit only some changes or split a commit. | - |
-| [`git-replace`](development/git-power-tools/git-replace/SKILL.md) | Swap one git object for another with git replace to graft history. Use when you need to join or split history without rewriting it. | - |
-| [`git-reset-demystified`](development/git-power-tools/git-reset-demystified/SKILL.md) | 'Explain git reset --soft, --mixed, --hard and path reset versus checkout. Use when asked what reset does, or before moving a branch back.' | - |
-| [`git-revision-selection`](development/git-power-tools/git-revision-selection/SKILL.md) | Pick commits and ranges: SHA, HEAD~2, HEAD^, .., ..., @{n}. Use when asked what ^, ~ or .. mean. | - |
-| [`git-rewriting-history`](development/git-power-tools/git-rewriting-history/SKILL.md) | Amend, squash, reorder or drop commits; remove a file or secret from all history. Use when you need to edit past commits. | - |
-| [`git-searching`](development/git-power-tools/git-searching/SKILL.md) | Search code and history: git grep, log -S, log -G, log -L. Use when you need to find where something is or when it changed. | - |
+| [`git-bundling`](development/git-power-tools/git-bundling/SKILL.md)<br>**Examples run in CI** | Move git history in one file with git bundle, no network. Use when you need to share a repository offline. | - |
+| [`git-debugging-with-git`](development/git-power-tools/git-debugging-with-git/SKILL.md)<br>**Examples run in CI** | Find which commit broke something with git blame and git bisect. Use when asked who changed a line or what introduced a bug. | - |
+| [`git-interactive-staging`](development/git-power-tools/git-interactive-staging/SKILL.md)<br>**Examples run in CI** | Stage part of a file with git add -p or git add -i. Use when you need to commit only some changes or split a commit. | - |
+| [`git-replace`](development/git-power-tools/git-replace/SKILL.md)<br>**Examples run in CI** | Swap one git object for another with git replace to graft history. Use when you need to join or split history without rewriting it. | - |
+| [`git-reset-demystified`](development/git-power-tools/git-reset-demystified/SKILL.md)<br>**Examples run in CI** | 'Explain git reset --soft, --mixed, --hard and path reset versus checkout. Use when asked what reset does, or before moving a branch back.' | - |
+| [`git-revision-selection`](development/git-power-tools/git-revision-selection/SKILL.md)<br>**Examples run in CI** | Pick commits and ranges: SHA, HEAD~2, HEAD^, .., ..., @{n}. Use when asked what ^, ~ or .. mean. | - |
+| [`git-rewriting-history`](development/git-power-tools/git-rewriting-history/SKILL.md)<br>**Examples run in CI** | Amend, squash, reorder or drop commits; remove a file or secret from all history. Use when you need to edit past commits. | - |
+| [`git-searching`](development/git-power-tools/git-searching/SKILL.md)<br>**Examples run in CI** | Search code and history: git grep, log -S, log -G, log -L. Use when you need to find where something is or when it changed. | - |
 | [`git-signing-your-work`](development/git-power-tools/git-signing-your-work/SKILL.md) | Sign and verify git commits and tags with GPG. Use when you need to sign commits or tags. | - |
-| [`git-stashing-and-cleaning`](development/git-power-tools/git-stashing-and-cleaning/SKILL.md) | Shelve work with git stash and remove untracked files with git clean. Use when you need to switch branches with uncommitted changes. | - |
-| [`git-submodules`](development/git-power-tools/git-submodules/SKILL.md) | Use git submodules: add, clone --recurse-submodules, update, publish. Use when a repo contains another repo or submodule folders are empty. | - |
+| [`git-stashing-and-cleaning`](development/git-power-tools/git-stashing-and-cleaning/SKILL.md)<br>**Examples run in CI** | Shelve work with git stash and remove untracked files with git clean. Use when you need to switch branches with uncommitted changes. | - |
+| [`git-submodules`](development/git-power-tools/git-submodules/SKILL.md)<br>**Examples run in CI** | Use git submodules: add, clone --recurse-submodules, update, publish. Use when a repo contains another repo or submodule folders are empty. | - |
 
 ## Git: customization & hooks (`git-customization`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-an-example-git-enforced-policy`](development/git-customization/git-an-example-git-enforced-policy/SKILL.md) | Enforce commit-message format, file ACLs and push rules with git hook scripts. Use when handling a team commit or push policy. | - |
-| [`git-environment-variables`](development/git-customization/git-environment-variables/SKILL.md) | Git environment variables (GIT_DIR, GIT_EDITOR, GIT_SSH_COMMAND, GIT_TRACE). Use when handling a GIT_* variable or to trace git. | - |
-| [`git-attributes`](development/git-customization/git-attributes/SKILL.md) | Set per-file git behaviour in .gitattributes: binary files, diff filters, export-ignore. Use when handling .gitattributes questions. | - |
-| [`git-configuration`](development/git-customization/git-configuration/SKILL.md) | Change git settings: editor, pager, colours, diff/merge tools, autocrlf, whitespace. Use when handling git config or CRLF problems. | - |
-| [`git-hooks`](development/git-customization/git-hooks/SKILL.md) | Write git hooks (pre-commit, commit-msg, pre-push, pre-receive). Use when you need to run a script automatically on commit, push or merge. | - |
+| [`git-an-example-git-enforced-policy`](development/git-customization/git-an-example-git-enforced-policy/SKILL.md)<br>**Examples run in CI** | Enforce commit-message format, file ACLs and push rules with git hook scripts. Use when handling a team commit or push policy. | - |
+| [`git-environment-variables`](development/git-customization/git-environment-variables/SKILL.md)<br>**Examples run in CI** | Git environment variables (GIT_DIR, GIT_EDITOR, GIT_SSH_COMMAND, GIT_TRACE). Use when handling a GIT_* variable or to trace git. | - |
+| [`git-attributes`](development/git-customization/git-attributes/SKILL.md)<br>**Examples run in CI** | Set per-file git behaviour in .gitattributes: binary files, diff filters, export-ignore. Use when handling .gitattributes questions. | - |
+| [`git-configuration`](development/git-customization/git-configuration/SKILL.md)<br>**Examples run in CI** | Change git settings: editor, pager, colours, diff/merge tools, autocrlf, whitespace. Use when handling git config or CRLF problems. | - |
+| [`git-hooks`](development/git-customization/git-hooks/SKILL.md)<br>**Examples run in CI** | Write git hooks (pre-commit, commit-msg, pre-push, pre-receive). Use when you need to run a script automatically on commit, push or merge. | - |
 
 ## Git: internals (`git-internals`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-objects`](development/git-internals/git-objects/SKILL.md) | Git internals: blob, tree and commit objects and the .git/objects store. Use when you need to inspect how git stores data. | - |
-| [`git-references`](development/git-internals/git-references/SKILL.md) | Git refs internals: refs/heads, HEAD, update-ref, symbolic-ref. Use when asked what a ref is or to repair .git/refs. | - |
-| [`git-maintenance-and-data-recovery`](development/git-internals/git-maintenance-and-data-recovery/SKILL.md) | Recover lost commits (reflog, fsck) and shrink a repository (gc, large files). Use when you are after reset --hard or for a huge .git. | - |
-| [`git-packfiles`](development/git-internals/git-packfiles/SKILL.md) | How git packs objects: loose vs packfiles, delta compression, git gc. Use when asked why .git is large or what .pack files are. | - |
-| [`git-plumbing-and-porcelain`](development/git-internals/git-plumbing-and-porcelain/SKILL.md) | What is inside .git and plumbing vs porcelain commands. Use when asked what the .git folder contains. | - |
-| [`git-the-refspec`](development/git-internals/git-the-refspec/SKILL.md) | Git refspecs: custom fetch and push mappings (+src:dst). Use when editing remote.<name>.fetch or mapping refs. | - |
-| [`git-transfer-protocols`](development/git-internals/git-transfer-protocols/SKILL.md) | How git fetch and push work on the wire: dumb and smart HTTP, send-pack, upload-pack. Use when you need to debug protocol-level problems. | - |
+| [`git-objects`](development/git-internals/git-objects/SKILL.md)<br>**Examples run in CI** | Git internals: blob, tree and commit objects and the .git/objects store. Use when you need to inspect how git stores data. | - |
+| [`git-references`](development/git-internals/git-references/SKILL.md)<br>**Examples run in CI** | Git refs internals: refs/heads, HEAD, update-ref, symbolic-ref. Use when asked what a ref is or to repair .git/refs. | - |
+| [`git-maintenance-and-data-recovery`](development/git-internals/git-maintenance-and-data-recovery/SKILL.md)<br>**Examples run in CI** | Recover lost commits (reflog, fsck) and shrink a repository (gc, large files). Use when you are after reset --hard or for a huge .git. | - |
+| [`git-packfiles`](development/git-internals/git-packfiles/SKILL.md)<br>**Examples run in CI** | How git packs objects: loose vs packfiles, delta compression, git gc. Use when asked why .git is large or what .pack files are. | - |
+| [`git-plumbing-and-porcelain`](development/git-internals/git-plumbing-and-porcelain/SKILL.md)<br>**Examples run in CI** | What is inside .git and plumbing vs porcelain commands. Use when asked what the .git folder contains. | - |
+| [`git-the-refspec`](development/git-internals/git-the-refspec/SKILL.md)<br>**Examples run in CI** | Git refspecs: custom fetch and push mappings (+src:dst). Use when editing remote.<name>.fetch or mapping refs. | - |
+| [`git-transfer-protocols`](development/git-internals/git-transfer-protocols/SKILL.md)<br>**Examples run in CI** | How git fetch and push work on the wire: dumb and smart HTTP, send-pack, upload-pack. Use when you need to debug protocol-level problems. | - |
 
 ## Git: other systems & APIs (`git-integrations`)
 
@@ -322,10 +324,10 @@ A skill lives in `skills/<area>/<group>/<skill>/`. The area and group only organ
 | [`git-in-powershell`](development/git-integrations/git-in-powershell/SKILL.md) | Set up git in PowerShell with posh-git: prompt status and tab completion. Use when handling a git prompt on Windows PowerShell. | - |
 | [`git-jgit`](development/git-integrations/git-jgit/SKILL.md) | Use git from Java with the JGit library. Use when writing Java code that reads or changes a git repository. | - |
 | [`git-libgit2`](development/git-integrations/git-libgit2/SKILL.md) | Use git from C, Ruby, .NET or Python through libgit2 bindings. Use when you need to embed git operations in an application. | - |
-| [`git-migrating-to-git`](development/git-integrations/git-migrating-to-git/SKILL.md) | Convert a Subversion, Mercurial or Perforce repository to git. Use when you need to import another VCS history. | - |
+| [`git-migrating-to-git`](development/git-integrations/git-migrating-to-git/SKILL.md)<br>**Examples run in CI** | Convert a Subversion, Mercurial or Perforce repository to git. Use when you need to import another VCS history. | - |
 
 ## Git: full reference (`git-reference`)
 
 | Skill | Description | Needs |
 |---|---|---|
-| [`git-pro`](development/git-reference/git-pro/SKILL.md) | Index of the Pro Git book, one reference per chapter. Use when a git question spans topics or no other git skill fits. | - |
+| [`git-pro`](development/git-reference/git-pro/SKILL.md)<br>**Examples run in CI** | Index of the Pro Git book, one reference per chapter. Use when a git question spans topics or no other git skill fits. | - |
