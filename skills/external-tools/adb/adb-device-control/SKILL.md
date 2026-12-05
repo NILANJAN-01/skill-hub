@@ -11,7 +11,9 @@ metadata:
 
 # adb: apps, files, screen and settings
 
-Everything here uses `skills/adb-tool/scripts/adb_tool.py`. If no device is listed first use `adb-connect`. With more than one device add `--serial SERIAL`.
+Everything here uses `<adb-tool-dir>/scripts/adb_tool.py`. If no device is listed first use `adb-connect`. With more than one device add `--serial SERIAL`.
+
+`<adb-tool-dir>` below is the folder of the installed `adb-tool` skill, next to this skill's folder.
 
 ## When to use
 
@@ -34,37 +36,37 @@ Everything here uses `skills/adb-tool/scripts/adb_tool.py`. If no device is list
 
 ## Procedures
 
-1. **Check the device.** `python skills/adb-tool/scripts/adb_tool.py info` (model, Android version, ABI, screen, battery, storage).
+1. **Check the device.** `python <adb-tool-dir>/scripts/adb_tool.py info` (model, Android version, ABI, screen, battery, storage).
 2. **Install an app.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py install app-debug.apk -r        # -r replace keeping data, -t test APK, -d downgrade, -g grant permissions
-   python skills/adb-tool/scripts/adb_tool.py install base.apk split_a.apk    # several APKs use install-multiple
+   python <adb-tool-dir>/scripts/adb_tool.py install app-debug.apk -r        # -r replace keeping data, -t test APK, -d downgrade, -g grant permissions
+   python <adb-tool-dir>/scripts/adb_tool.py install base.apk split_a.apk    # several APKs use install-multiple
    ```
    `.aab` and `.apks` files cannot be installed by `adb install` (use bundletool). Install errors are explained by the script and in [references/apps-and-packages.md](references/apps-and-packages.md).
 3. **Inspect apps.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py apps --filter example         # third-party; --system, --all, --disabled
-   python skills/adb-tool/scripts/adb_tool.py app-info com.example.app      # version, SDKs, installer, permissions, APK path, pid
+   python <adb-tool-dir>/scripts/adb_tool.py apps --filter example         # third-party; --system, --all, --disabled
+   python <adb-tool-dir>/scripts/adb_tool.py app-info com.example.app      # version, SDKs, installer, permissions, APK path, pid
    ```
 4. **Run and stop.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py start com.example.app -W     # resolves the launcher activity; or package/.Activity
-   python skills/adb-tool/scripts/adb_tool.py stop com.example.app
-   python skills/adb-tool/scripts/adb_tool.py run -- shell am start -a android.intent.action.VIEW -d "https://example.com"
+   python <adb-tool-dir>/scripts/adb_tool.py start com.example.app -W     # resolves the launcher activity; or package/.Activity
+   python <adb-tool-dir>/scripts/adb_tool.py stop com.example.app
+   python <adb-tool-dir>/scripts/adb_tool.py run -- shell am start -a android.intent.action.VIEW -d "https://example.com"
    ```
    Intent options: [references/activity-manager.md](references/activity-manager.md).
 5. **Permissions and reset.** `grant com.example.app CAMERA` (or the full permission name), `revoke ...`. To reset an app: `clear com.example.app --yes` (after the user agrees).
 6. **Files.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py push build/data.json /sdcard/Download/
-   python skills/adb-tool/scripts/adb_tool.py pull /sdcard/Download/report.pdf ./out/
+   python <adb-tool-dir>/scripts/adb_tool.py push build/data.json /sdcard/Download/
+   python <adb-tool-dir>/scripts/adb_tool.py pull /sdcard/Download/report.pdf ./out/
    ```
    App-private files in `/data/data/<package>` need a debuggable app (`adb shell run-as <package>`), root, or an emulator. See [references/files-screen-input.md](references/files-screen-input.md).
 7. **Screen.**
    ```bash
-   python skills/adb-tool/scripts/adb_tool.py screenshot shot.png
-   python skills/adb-tool/scripts/adb_tool.py record demo.mp4 --time 30    # max 180 s, no audio
-   python skills/adb-tool/scripts/adb_tool.py display size 1280x800        # reset: display size reset
+   python <adb-tool-dir>/scripts/adb_tool.py screenshot shot.png
+   python <adb-tool-dir>/scripts/adb_tool.py record demo.mp4 --time 30    # max 180 s, no audio
+   python <adb-tool-dir>/scripts/adb_tool.py display size 1280x800        # reset: display size reset
    ```
 8. **Anything else:** `adb_tool.py find <words>`, then `adb_tool.py run -- <adb args>` (risk-checked). Examples: `run -- shell settings get global airplane_mode_on`, `run -- shell input keyevent 3` (Home), `run -- forward tcp:6100 tcp:7100`.
 9. **Report** what ran and what changed. Undo temporary changes (display overrides, forwards, pushed temp files).
@@ -87,4 +89,4 @@ Everything here uses `skills/adb-tool/scripts/adb_tool.py`. If no device is list
 - [references/apps-and-packages.md](references/apps-and-packages.md): `pm` commands, install options and errors, app links
 - [references/activity-manager.md](references/activity-manager.md): `am` commands and the intent specification
 - [references/files-screen-input.md](references/files-screen-input.md): push/pull, screencap, screenrecord, input, settings, display
-- Full command list: `skills/adb-tool/references/command-reference.md`
+- Full command list: `<adb-tool-dir>/references/command-reference.md`
