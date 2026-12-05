@@ -11,17 +11,51 @@ metadata:
 
 # Git Daemon
 
-The `--reuseaddr` option allows the server to restart without waiting for old connections to time out, while the `--base-path` option allows people to clone projects without specifying the entire path, and the path at the end tells the Git daemon where to look for repositories to export.
+`git daemon` serves repositories over `git://`: fast, **no authentication and no encryption**. Use only for public read access on a trusted network; HTTPS or SSH is better.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Serve
 
-## Safety rules for the agent
+Only repositories containing `git-daemon-export-ok` are served.
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```bash
+touch ../origin.git/git-daemon-export-ok
+ls ../origin.git/git-daemon-export-ok
+```
 
-## Commands
+Runs until stopped:
 
-- `git daemon --reuseaddr --base-path`: `git daemon --reuseaddr --base-path=/srv/git/ /srv/git/`
+```sh
+git daemon --reuseaddr --base-path=/srv/git/ /srv/git/
+git daemon --verbose --listen=127.0.0.1 --port=9418 --base-path=/srv/git /srv/git
+git clone git://server/project.git
+```
+
+## systemd unit
+
+```ini
+[Service]
+ExecStart=/usr/bin/git daemon --reuseaddr --base-path=/srv/git/ /srv/git/
+User=git
+Group=git
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Save as `/etc/systemd/system/git-daemon.service`, then `sudo systemctl enable --now git-daemon`.
+
+## Safety rules
+
+- Never add `--enable=receive-pack`: anyone who can connect could push.
+- Avoid `--export-all`; mark repositories one by one.
+- Starting a daemon opens port 9418: ask first.
+
+## Fixes
+
+- `access denied or repository not exported`: missing `git-daemon-export-ok`, wrong `--base-path`, or file permissions for the service user.
+- `Connection refused`: daemon not running or firewall closed.
+- Push through the same repositories: use SSH (`git-setting-up-the-server`).
 
 ## Related skills
 
@@ -29,5 +63,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-getting-git-on-a-server` - Getting Git on a Server
 - `git-smart-http` - Smart HTTP
 - `git-setting-up-the-server` - Setting Up the Server
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 122-123, CC BY-NC-SA 3.0._
