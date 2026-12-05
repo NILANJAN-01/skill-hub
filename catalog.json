@@ -2137,7 +2137,7 @@
       "category": "git-collaboration",
       "area": "development",
       "group": "git-collaboration",
-      "description": "Create an SSH key for GitHub, GitLab or a git server with ssh-keygen. Use when handling Permission denied (publickey).",
+      "description": "'Create an SSH key for GitHub, GitLab or a git server with ssh-keygen, add it to the agent and test it. Use when you see Permission denied (publickey).'",
       "plugins": [
         "git-collaboration",
         "git-skills"
