@@ -11,23 +11,40 @@ metadata:
 
 # Transfer Protocols
 
-If you’re setting up a repository to be served read-only over HTTP, the dumb protocol is likely what will be used.
+How data moves between repositories. Useful when debugging clone, fetch or push.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+| Transport | Server side | Notes |
+|---|---|---|
+| smart (SSH, HTTP(S), `git://`) | `upload-pack` serves fetch, `receive-pack` accepts push | negotiates and sends only missing objects |
+| dumb HTTP | plain files | needs `git update-server-info`; read-only, slow |
 
-## Safety rules for the agent
+## Look at the exchange
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```bash
+git ls-remote origin
+git ls-remote --symref origin HEAD
+git -c protocol.version=2 ls-remote origin
+GIT_TRACE_PACKET=1 git fetch origin 2>&1 | head -20
+git upload-pack --advertise-refs ../origin.git | head -5
+git -C ../origin.git update-server-info
+cat ../origin.git/info/refs
+```
 
-## Commands
+## Debug a network problem
 
-- `ssh -x`: `ssh -x git@server "git-upload-pack 'simplegit-progit.git'"`
-- `git clone`: `git clone http://server/simplegit-progit.git`
-- `git cat-file -p`: `git cat-file -p ca82a6dff817ec66f44342007202690a93763949`
+```sh
+GIT_TRACE=1 GIT_TRACE_PACKET=1 git fetch
+GIT_CURL_VERBOSE=1 git ls-remote https://host/repo.git
+GIT_SSH_COMMAND="ssh -v" git ls-remote git@host:owner/repo.git
+```
 
-## Troubleshooting
+Verbose HTTP logs can include authorization headers: redact them before sharing.
 
-- **Note:** The dumb protocol is fairly rarely used these days. It’s difficult to secure or make private, so most Git hosts (both cloud-based and on-premises) will refuse to use it. It’s generally advised to use the smart protocol, which we describe a bit further on.
+## Fixes
+
+- `early EOF`, `RPC failed`: try `git clone --depth 1`, then `git fetch --unshallow`; check proxy and `http.postBuffer` for large pushes.
+- `the remote end hung up unexpectedly`: network or server limit; look at the server log.
+- `dumb http transport does not support shallow capabilities`: the server is not running smart HTTP (see `git-smart-http`).
 
 ## Related skills
 
@@ -35,5 +52,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-bundling` - Bundling
 - `git-references` - Git References
 - `git-as-a-client` - Git as a Client
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 441-446, CC BY-NC-SA 3.0._
