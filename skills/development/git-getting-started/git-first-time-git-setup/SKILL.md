@@ -11,28 +11,55 @@ metadata:
 
 # First-Time Git Setup
 
-The first thing you should do when you install Git is to set your user name and email address.
+Settings every new machine needs. Check what exists before writing.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Identity and defaults
 
-## Safety rules for the agent
+```bash
+git config --global --list --show-origin
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global core.editor "nano"
+git config --global pull.ff only
+git config --get user.name
+git config --show-origin --get user.email
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- **Warning (from source):** You may find, if you don’t setup your editor like this, you get into a really confusing state when Git attempts to launch it. An example on a Windows system may include a prematurely terminated Git operation during a Git initiated edit.
-- You can force Git to read from and write to this file with the `--local` option, but that is in fact the default.
+Pick one editor value:
 
-## Commands
+| Editor | `core.editor` |
+|---|---|
+| VS Code | `code --wait` |
+| Vim / Nano | `vim` / `nano` |
+| Notepad++ (Windows) | `'C:/Program Files/Notepad++/notepad++.exe' -multiInst -notabbar -nosession -noPlugin` |
 
-- `git config --global`: `git config --global core.editor emacs`
-- `git config --list --show-origin`
-- `git config --list`
-- `git config`: `git config user.name`
-- `git config --show-origin`: `git config --show-origin rerere.autoUpdate`
+```bash
+git config --global core.editor "'C:/Program Files/Notepad++/notepad++.exe' -multiInst -notabbar -nosession -noPlugin"
+git config --get core.editor
+```
 
-## Troubleshooting
+## Line endings
 
-- **Note:** Vim, Emacs and Notepad++ are popular text editors often used by developers on Unix-based systems like Linux and macOS or a Windows system. If you are using
-- **Note:** Since Git might read the same configuration variable value from more than one file, it’s possible that you have an unexpected value for one of these values and you don’t know why. In cases like that, you can query Git as to the origin for that value, and it will tell you which configuration file had the final say in setting that value:
+- Windows: `git config --global core.autocrlf true`
+- macOS and Linux: `git config --global core.autocrlf input`
+- Better for teams: commit a `.gitattributes` with `* text=auto`.
+
+## Per repository
+
+Omit `--global` to override for one repository, for example a work email.
+
+```bash
+git config user.email "you@work.example"
+git config --show-scope --get-all user.email
+```
+
+## Rules and fixes
+
+- Never invent a name or email: ask the user, and do not overwrite existing values without asking.
+- `Please tell me who you are`: set `user.name` and `user.email`, then commit again.
+- Wrong author on the last commit (not pushed): `git commit --amend --reset-author --no-edit`.
+- Unexpected value: `git config --show-origin --get KEY` shows the file that wins (system, then global, then local).
 
 ## Related skills
 
@@ -40,5 +67,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-configuration` - Git Configuration
 - `git-environment-variables` - Environment Variables
 - `git-getting-git-on-a-server` - Getting Git on a Server
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 27-30, CC BY-NC-SA 3.0._
