@@ -4,6 +4,11 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- Updated: `skill-orchestrator` has an `android-failure-triage` workflow (failed CI run to bug ticket).
+- `skills/README.md` and `catalog.json` mark the skills whose examples run in CI (git skills only so far).
+- `tools/skill_security.py --permissions` reports what each skill's Python scripts can do (network, running commands, writing and deleting files) and install commands without a fixed version. A report only; it fails nothing.
+- Updated: `android-failure-triage` pilot records AI tokens with and without the tool; older pilot files are upgraded on the next entry.
+
 - New skill: `android-failure-triage` (Android automation): one command turns a Gradle build log, JUnit results and logcat into a ranked report and a bug ticket draft, using the analyzers of `gradle-android`, `junit-run-reports` and `android-logcat-analyzer`. Obvious tokens, passwords and addresses are masked. A `pilot` command records measured manual and assisted triage times and whether the diagnosis was right; it has no results yet. Checked only on its small sample inputs.
 - New: a security gate, `tools/skill_security.py`, run by `hub.py check` and CI, fails on instructions or commands a skill should not carry (ignore-your-instructions text, hiding actions from the user, download-and-run, sending secret files, invisible characters and others). It also scans a downloaded skill folder. Pattern checks only: passing does not prove a skill safe.
 - New: `tools/verify_examples.py`, run by `hub.py check` and CI, runs the `bash` examples of the `git-*` skills in a throwaway repository and syntax-checks their `sh` blocks. Other skills' examples are not covered yet.
