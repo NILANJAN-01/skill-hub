@@ -71,7 +71,7 @@ _Built from "Pro Git" (pages 27-30) by extraction: statements below are quoted f
    ```
 2. 32-bit Windows system, or you have a 64-bit editor on a 64-bit system, you’ll type something like this:
    ```bash
-   git config --global core.editor "'C:/Program Files/Notepad++/notepad++.exe'
+   git config --global core.editor "'C:/Program Files/Notepad++/notepad++.exe' -multiInst -notabbar -nosession -noPlugin"
    ```
    Expected output (excerpt):
    ```text
