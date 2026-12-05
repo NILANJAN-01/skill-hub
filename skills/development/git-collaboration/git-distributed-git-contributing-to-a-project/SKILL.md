@@ -11,43 +11,66 @@ metadata:
 
 # Contributing to a Project
 
-Because Git is very flexible, people can and do work together in many ways, and it’s problematic to describe how you should contribute — every project is a bit different.
+Prepare clean commits and hand them to a project without a hosting website.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Commit well
 
-## Safety rules for the agent
+```bash
+git switch -c topic-fix
+echo "fix" >> app.py
+git diff --check
+git add -p app.py <<'EOF'
+y
+EOF
+git commit -m "Fix greeting for empty names" -m "An empty name produced a trailing space. Return a plain greeting instead."
+git log --oneline main..
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git rebase origin/master`
-  - `git push -f myfork featureA`
-- **Note (from source):** You may want to use `rebase -i` to squash your work down to a single commit, or rearrange the work in the commits to make the patch easier for the maintainer to review — see Rewriting History for more information about interactive rebasing.
-- Rewriting History describes a number of useful Git tricks for rewriting history and interactively staging files — use these tools to help craft a clean and understandable history before sending the work to someone else.
-- On a project for which you’re not the maintainer, it’s generally easier to have a branch like `master` always track `origin/master` and to do your work in topic branches that you can easily discard if they’re rejected.
+One logical change per commit; subject under about 50 characters, imperative mood; body says why.
 
-## Commands
+## Shared repository
 
-- `git push`
-- `git commit -am`: `git commit -am 'Add ls-files'`
-- `git fetch`: `git fetch origin`
-- `git checkout -b`: `git checkout -b topicA`
-- `git commit`
-- `git merge`: `git merge issue54`
-- `git clone`: `git clone <url>`
-- `git checkout`: `git checkout master`
-- `git push -u`: `git push -u origin featureA`
-- `git request-pull`: `git request-pull origin/master myfork`
-- `git log --no-merges`: `git log --no-merges issue54..origin/master`
-- `git log`: `git log featureA..origin/featureA`
+```bash
+git switch feature
+git fetch origin
+git rebase origin/main
+git push --force-with-lease origin feature
+```
 
-## Troubleshooting
+## Fork
 
-| Symptom / message | What the source says next |
-|---|---|
-| `! [rejected]        master -> master (non-fast forward)` | In this case, John’s push fails because of Jessica’s earlier push of her changes. |
+```bash
+git remote add myfork ../backup.git
+git switch -c featureA origin/main
+echo "a" > a.txt && git add a.txt && git commit -qm "Add a"
+git push -u myfork featureA
+git request-pull origin/main ../backup.git featureA
+```
 
-- **Note:** Do as we say, not as we do. For the sake of brevity, many of the examples in this book don’t have nicely-formatted commit messages like this; instead, we simply use the `-m` option to `gitcommit`.
-- **Tip:** For help on configuring your system and email, more tips and tricks, and a sandbox to send a trial patch via email, go to git-send-email.io.
+## Patches by email
+
+```bash
+git switch feature
+git format-patch -M -o ../patches origin/main --cover-letter
+git format-patch -1 -v2 -o ../patches2 HEAD
+ls ../patches ../patches2
+```
+
+Sending needs SMTP settings (`git config sendemail.smtpserver ...`):
+
+```sh
+git send-email --to=list@example.com ../patches/*.patch
+```
+
+## Safety rules
+
+- Read the project's contribution guide first (sign-off with `-s`, branch names, tests).
+- Pushing, force-pushing and sending mail are public: confirm with the user.
+
+## Fixes
+
+- Push rejected (non-fast-forward): fetch, rebase or merge, push again.
+- Patch has unrelated commits: base it on the upstream branch (`git rebase --onto origin/main OLD_BASE`).
 
 ## Related skills
 
@@ -55,5 +78,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-github-contributing-to-a-project` - Contributing to a Project
 - `git-as-a-client` - Git as a Client
 - `git-rebasing` - Rebasing
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 135-156, CC BY-NC-SA 3.0._
