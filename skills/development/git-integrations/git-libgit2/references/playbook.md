@@ -8,7 +8,7 @@ _Built from "Pro Git" (pages 472-477) by extraction: statements below are quoted
 
 - The user asks about **libgit2** (object database, git repository, git object, structure, type).
 - The user sees an error like `error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");`.
-- The user sees an error like `error = git_odb_backend_mine(&my_backend, /*…*/); ②`.
+- The user sees an error like `error = git_odb_backend_mine(&my_backend, /*…*/);`.
 - The user sees an error like `error:NULL];`.
 - One example is pluggability: Libgit2 allows you to provide custom “backends” for several types of operation, so you can store things in a different way than stock Git does.
 
@@ -169,7 +169,7 @@ More procedures in [references/procedures.md](procedures.md):
 | Symptom / message | What the source says next |
 |---|---|
 | `error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");` | The first couple of lines open a Git repository. |
-| `error = git_odb_backend_mine(&my_backend, /*…*/); ②` | Note that errors are captured, but not handled. |
+| `error = git_odb_backend_mine(&my_backend, /*…*/);` | Note that errors are captured, but not handled. |
 | `error:NULL];` | Objective-git is fully interoperable with Swift, so don’t fear if you’ve left Objective-C behind. |
 
 
