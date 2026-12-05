@@ -11,38 +11,65 @@ metadata:
 
 # Git Configuration
 
-As you read briefly in Getting Started, you can specify Git configuration settings with the `git config` command.
+Levels, weakest first: `--system`, `--global`, `--local` (repository), `--worktree`, then `-c key=value` on the command.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git config --list --show-origin --show-scope
+git config --global core.excludesFile ~/.gitignore_global
+git config --global core.pager 'less -FRX'
+git config --global color.ui auto
+git config --global help.autocorrect prompt
+git config --global commit.template ~/.gitmessage
+git config --global --unset commit.template
+git -c core.pager=cat log -1
+```
 
-## Safety rules for the agent
+## Useful defaults
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- …and you run `git config --global core.excludesfile ~/.gitignore_global`, Git will never again bother you about those files.
-- You’ll rarely want this; in most scenarios, if you want color codes in your redirected output, you can instead pass a `--color` flag to the Git command to force it to use color codes.
-- This is generally good policy; but in the case of the rebase, you may determine that you know what you’re doing and can force-update the remote branch with a `-f` flag to your push command.
+```bash
+git config --global init.defaultBranch main
+git config --global pull.rebase true
+git config --global rebase.autoStash true
+git config --global push.autoSetupRemote true
+git config --global fetch.prune true
+git config --global merge.conflictStyle zdiff3
+git config --global diff.algorithm histogram
+git config --global rerere.enabled true
+```
 
-## Commands
+## Line endings and whitespace
 
-- `git config --global`: `git config --global core.pager ''`
-- `git config --system`: `git config --system receive.fsckObjects true`
-- `git chekcout`: `git chekcout master`
-- `chmod`: `sudo chmod +x /usr/local/bin/extDiff`
-- `git apply --whitespace`: `git apply --whitespace=fix <patch>`
-- `man git-config`
-- `git commit`
-- `git tag -s`: `git tag -s <tag-name>`
-- `git diff`: `git diff 32d1776b1^ 32d1776b1`
-- `git mergetool --tool-help`
-
-## Troubleshooting
-
-| Symptom / message | What the source says next |
+| Key | Value |
 |---|---|
-| `WARNING: You called a Git command named 'chekcout', which does not exist.` | Note that “0.1 seconds” business. |
+| `core.autocrlf` | `true` (Windows), `input` (macOS, Linux) |
+| `core.eol` | `lf` or `crlf` for `text` files |
+| `core.whitespace` | `trailing-space,space-before-tab` |
+| `core.longpaths` | `true` for long Windows paths |
 
-- **Note:** Git’s configuration files are plain-text, so you can also set these values by manually editing the file and inserting the correct syntax. It’s generally easier to run the `gitconfig` command, though.
-- **Note:** For advanced use cases you may want to look up "Conditional includes" in the documentation mentioned above.
+## Diff and merge tools
+
+```bash
+git config --global merge.tool vscode
+git config --global mergetool.vscode.cmd 'code --wait --merge $REMOTE $LOCAL $BASE $MERGED'
+git config --global mergetool.keepBackup false
+git config --global diff.tool vscode
+git config --global difftool.vscode.cmd 'code --wait --diff $LOCAL $REMOTE'
+git config --get mergetool.vscode.cmd
+```
+
+## Different identity per folder
+
+```sh
+git config --global includeIf."gitdir:~/work/".path ~/.gitconfig-work
+```
+
+## Rules and fixes
+
+- Show the current value before changing a global setting; ask first.
+- Whole files show as changed: line endings; add `.gitattributes` (see `git-attributes`).
+- `warning: LF will be replaced by CRLF`: expected with `autocrlf=true`.
+- `detected dubious ownership`: only for folders you trust, `git config --global --add safe.directory PATH`.
+- Broken config file: the error names the line; `git config --global --edit`.
 
 ## Related skills
 
@@ -50,5 +77,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-setup-and-config` - Setup and Config
 - `git-an-example-git-enforced-policy` - An Example Git-Enforced Policy
 - `git-environment-variables` - Environment Variables
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 342-352, CC BY-NC-SA 3.0._
