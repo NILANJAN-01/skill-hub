@@ -682,5 +682,21 @@
     "Add proper doc comments to every function and class in this file without changing the code.",
     "Which public functions in this repo have no documentation? Fix the most important ones first.",
     "Document this repository so a new developer can understand and extend it."
+  ],
+  "cypress-test-authoring": [
+    "Write a Cypress test for our login page without fixed waits.",
+    "Audit our Cypress specs for flaky patterns and APIs removed in Cypress 16."
+  ],
+  "cypress-run-debug": [
+    "Our Cypress run failed in CI; here are the JUnit reports. What broke?",
+    "Set up Cypress in GitHub Actions with JUnit reports and screenshots."
+  ],
+  "pytest-test-authoring": [
+    "Organise our pytest suite with fixtures and conftest and review it for weak tests.",
+    "Audit our pytest tests: any that never run or always pass?"
+  ],
+  "pytest-run-debug": [
+    "pytest failed in CI; here is the junit XML. Group the failures and tell me where to start.",
+    "Set up pytest in GitHub Actions with coverage and parallel runs."
   ]
 }

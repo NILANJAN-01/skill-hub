@@ -429,6 +429,24 @@
         "secrets-dependency-audit",
         "llm-app-security"
       ]
+    },
+    {
+      "name": "cypress-tools",
+      "description": "Cypress 16: write reliable end-to-end tests, audit a suite, run it, explain failures and set up CI",
+      "category": "cypress-tools",
+      "skills": [
+        "cypress-test-authoring",
+        "cypress-run-debug"
+      ]
+    },
+    {
+      "name": "pytest-tools",
+      "description": "pytest: design suites with fixtures and parametrize, audit tests, explain failures and set up CI",
+      "category": "pytest-tools",
+      "skills": [
+        "pytest-test-authoring",
+        "pytest-run-debug"
+      ]
     }
   ],
   "categories": [
@@ -553,6 +571,16 @@
       "count": 1
     },
     {
+      "name": "cypress-tools",
+      "title": "Cypress",
+      "count": 2
+    },
+    {
+      "name": "pytest-tools",
+      "title": "Pytest",
+      "count": 2
+    },
+    {
       "name": "git-getting-started",
       "title": "Git: getting started",
       "count": 11
@@ -613,6 +641,13 @@
           ]
         },
         {
+          "name": "cypress",
+          "skills": [
+            "cypress-run-debug",
+            "cypress-test-authoring"
+          ]
+        },
+        {
           "name": "junit",
           "skills": [
             "junit-migration",
@@ -635,6 +670,13 @@
             "playwright-mcp-browser",
             "playwright-test-authoring",
             "playwright-upgrade"
+          ]
+        },
+        {
+          "name": "pytest",
+          "skills": [
+            "pytest-run-debug",
+            "pytest-test-authoring"
           ]
         },
         {
@@ -1597,6 +1639,48 @@
         "Create a new plugin category in skill-hub for Kubernetes skills."
       ],
       "files": []
+    },
+    {
+      "name": "cypress-run-debug",
+      "title": "Cypress run and debug",
+      "category": "cypress-tools",
+      "area": "testing",
+      "group": "cypress",
+      "description": "Run Cypress and explain failures from JUnit reports: timeouts, missing elements, unmatched intercepts, removed APIs, crashes, with CI setup. Use when Cypress tests fail, are flaky, or must run in GitHub Actions or other CI.",
+      "plugins": [
+        "cypress-tools"
+      ],
+      "path": "skills/testing/cypress/cypress-run-debug",
+      "license": "MIT",
+      "compatibility": "Cypress 16 needs Node.js 22, 24 or 26+. The report script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "Our Cypress run failed in CI; here are the JUnit reports. What broke?",
+        "Set up Cypress in GitHub Actions with JUnit reports and screenshots."
+      ],
+      "files": [
+        "references/ci.md"
+      ]
+    },
+    {
+      "name": "cypress-test-authoring",
+      "title": "Cypress test authoring",
+      "category": "cypress-tools",
+      "area": "testing",
+      "group": "cypress",
+      "description": "Write and review Cypress 16 tests: selectors, retried assertions, network waits, sessions, secrets with cy.env, and a script that audits specs and removed APIs. Use when writing, fixing or reviewing Cypress tests or moving to Cypress 16.",
+      "plugins": [
+        "cypress-tools"
+      ],
+      "path": "skills/testing/cypress/cypress-test-authoring",
+      "license": "MIT",
+      "compatibility": "Cypress 16 needs Node.js 22, 24 or 26+. The audit script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "Write a Cypress test for our login page without fixed waits.",
+        "Audit our Cypress specs for flaky patterns and APIs removed in Cypress 16."
+      ],
+      "files": [
+        "references/patterns.md"
+      ]
     },
     {
       "name": "deep-modules",
@@ -3926,6 +4010,48 @@
       ],
       "files": [
         "references/techniques.md"
+      ]
+    },
+    {
+      "name": "pytest-run-debug",
+      "title": "Pytest run and debug",
+      "category": "pytest-tools",
+      "area": "testing",
+      "group": "pytest",
+      "description": "Run pytest and explain failures from JUnit XML: missing fixtures, import and collection errors, assertion and setup failures, rerun commands, flaky tests and CI setup. Use when pytest fails locally or in CI.",
+      "plugins": [
+        "pytest-tools"
+      ],
+      "path": "skills/testing/pytest/pytest-run-debug",
+      "license": "MIT",
+      "compatibility": "Checked with pytest 9.2. The report script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "pytest failed in CI; here is the junit XML. Group the failures and tell me where to start.",
+        "Set up pytest in GitHub Actions with coverage and parallel runs."
+      ],
+      "files": [
+        "references/ci.md"
+      ]
+    },
+    {
+      "name": "pytest-test-authoring",
+      "title": "Pytest test authoring",
+      "category": "pytest-tools",
+      "area": "testing",
+      "group": "pytest",
+      "description": "Design pytest suites: fixtures, conftest, parametrize, markers, monkeypatch, strict config, and a script that finds tests that never run or cannot fail. Use when organising or reviewing a pytest suite; for one file's tests use python-unit-test.",
+      "plugins": [
+        "pytest-tools"
+      ],
+      "path": "skills/testing/pytest/pytest-test-authoring",
+      "license": "MIT",
+      "compatibility": "Examples checked with pytest 9.2. The audit script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "Organise our pytest suite with fixtures and conftest and review it for weak tests.",
+        "Audit our pytest tests: any that never run or always pass?"
+      ],
+      "files": [
+        "references/patterns.md"
       ]
     },
     {

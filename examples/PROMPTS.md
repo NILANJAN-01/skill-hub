@@ -2,9 +2,9 @@
 
 <!-- Generated from examples/prompts.json by tools/build_catalog.py - do not edit by hand. -->
 
-428 things you can say to your AI coding agent, for all 128 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
+436 things you can say to your AI coding agent, for all 132 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
 
-**Categories:** [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+**Categories:** [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
 
 ## Hub tools
 
@@ -681,6 +681,42 @@ Install the whole category: `--plugin security-tools`
 
 - “Scan this repo for leaked API keys or passwords before I make it public.”
 - “Check if our dependencies are pinned properly and add a pre-commit hook that blocks secrets.”
+
+## Cypress
+
+Install the whole category: `--plugin cypress-tools`
+
+### Cypress run and debug
+
+[`cypress-run-debug`](../skills/testing/cypress/cypress-run-debug/SKILL.md) · install: `--skill cypress-run-debug`
+
+- “Our Cypress run failed in CI; here are the JUnit reports. What broke?”
+- “Set up Cypress in GitHub Actions with JUnit reports and screenshots.”
+
+### Cypress test authoring
+
+[`cypress-test-authoring`](../skills/testing/cypress/cypress-test-authoring/SKILL.md) · install: `--skill cypress-test-authoring`
+
+- “Write a Cypress test for our login page without fixed waits.”
+- “Audit our Cypress specs for flaky patterns and APIs removed in Cypress 16.”
+
+## Pytest
+
+Install the whole category: `--plugin pytest-tools`
+
+### Pytest run and debug
+
+[`pytest-run-debug`](../skills/testing/pytest/pytest-run-debug/SKILL.md) · install: `--skill pytest-run-debug`
+
+- “pytest failed in CI; here is the junit XML. Group the failures and tell me where to start.”
+- “Set up pytest in GitHub Actions with coverage and parallel runs.”
+
+### Pytest test authoring
+
+[`pytest-test-authoring`](../skills/testing/pytest/pytest-test-authoring/SKILL.md) · install: `--skill pytest-test-authoring`
+
+- “Organise our pytest suite with fixtures and conftest and review it for weak tests.”
+- “Audit our pytest tests: any that never run or always pass?”
 
 ## Git: getting started
 

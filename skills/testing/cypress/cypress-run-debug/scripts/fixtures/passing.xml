@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="0.567" tests="2" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-05T12:56:51" tests="0" file="cypress\e2e\login.cy.js" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="login" timestamp="2026-12-05T12:56:51" tests="2" time="0.566" failures="0">
+    <testcase name="login greets the signed-in user" time="0.478" classname="greets the signed-in user">
+    </testcase>
+    <testcase name="login reads public settings and runs a node task" time="0.052" classname="reads public settings and runs a node task">
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -169,6 +169,8 @@ CATEGORY_TITLES = {
     "junit-tools": "JUnit 6: Java & Kotlin tests, migration & reports",
     "api-testing-tools": "API testing: REST APIs of web applications",
     "security-tools": "Security: secrets, dependencies & LLM apps",
+    "cypress-tools": "Cypress",
+    "pytest-tools": "Pytest",
     "git-getting-started": "Git: getting started",
     "git-branching": "Git: branching & merging",
     "git-collaboration": "Git: remotes & collaboration",

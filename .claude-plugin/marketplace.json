@@ -499,6 +499,28 @@
         "./skills/development/security/secrets-dependency-audit",
         "./skills/development/ai-agents/llm-app-security"
       ]
+    },
+    {
+      "name": "cypress-tools",
+      "description": "Cypress 16: write reliable end-to-end tests, audit a suite, run it, explain failures and set up CI",
+      "source": "./",
+      "strict": false,
+      "category": "cypress-tools",
+      "skills": [
+        "./skills/testing/cypress/cypress-test-authoring",
+        "./skills/testing/cypress/cypress-run-debug"
+      ]
+    },
+    {
+      "name": "pytest-tools",
+      "description": "pytest: design suites with fixtures and parametrize, audit tests, explain failures and set up CI",
+      "source": "./",
+      "strict": false,
+      "category": "pytest-tools",
+      "skills": [
+        "./skills/testing/pytest/pytest-test-authoring",
+        "./skills/testing/pytest/pytest-run-debug"
+      ]
     }
   ]
 }

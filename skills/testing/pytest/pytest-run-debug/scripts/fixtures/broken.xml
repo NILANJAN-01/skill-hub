@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="3" failures="3" skipped="0" tests="11" time="0.142" timestamp="2026-12-05T18:27:07.320978+05:30" hostname="runner"><testcase classname="" name="tests.test_import" file="tests/test_import.py" time="0.000"><error message="collection failure">ImportError while importing test module 'tests\test_import.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\..\..\..\..\Python\pythoncore-3.15-64\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_import.py:1: in &lt;module&gt;
+    import nosuchpackage
+E   ModuleNotFoundError: No module named 'nosuchpackage'</error></testcase><testcase classname="tests.test_broken.TestBroken" name="test_wrong_total" file="tests\test_broken.py" line="13" time="0.001"><failure message="assert 3.0 == 4&#10; +  where 3.0 = total([1, 2])">self = &lt;test_broken.TestBroken object at 0x000002402E0D1E50&gt;
+
+    def test_wrong_total(self):
+&gt;       assert total([1, 2]) == 4
+E       assert 3.0 == 4
+E        +  where 3.0 = total([1, 2])
+
+tests\test_broken.py:15: AssertionError</failure></testcase><testcase classname="tests.test_broken.TestBroken" name="test_needs_missing_fixture" file="tests\test_broken.py" line="16" time="0.000"><error message="failed on setup with &quot;file tests\test_broken.py, line 17&#10;      def test_needs_missing_fixture(self, no_such_fixture):&#10;E       fixture 'no_such_fixture' not found&#10;[+4 more lines; full report in element text]">file tests\test_broken.py, line 17
+      def test_needs_missing_fixture(self, no_such_fixture):
+E       fixture 'no_such_fixture' not found
+&gt;       available fixtures: cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, database, doctest_namespace, monkeypatch, no_cover, prices, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, testrun_uid, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, worker_id
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+tests\test_broken.py:17</error></testcase><testcase classname="tests.test_broken.TestBroken" name="test_fixture_setup_fails" file="tests\test_broken.py" line="19" time="0.000"><error message="failed on setup with &quot;ConnectionError: could not connect to localhost:5432&quot;">@pytest.fixture
+    def database():
+&gt;       raise ConnectionError("could not connect to localhost:5432")
+E       ConnectionError: could not connect to localhost:5432
+
+tests\test_broken.py:10: ConnectionError</error></testcase><testcase classname="tests.test_broken" name="test_type_error[1]" file="tests\test_broken.py" line="23" time="0.000"><failure message="TypeError: 'int' object is not iterable">n = 1
+
+    @pytest.mark.parametrize("n", [1])
+    def test_type_error(n):
+&gt;       total(n)
+
+tests\test_broken.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+prices = 1, tax = 0.0
+
+    def total(prices, tax=0.0):
+        if tax &lt; 0:
+            raise ValueError("tax must not be negative")
+&gt;       return round(sum(prices) * (1 + tax), 2)
+                     ^^^^^^^^^^^
+E       TypeError: 'int' object is not iterable
+
+src\shop\cart.py:4: TypeError</failure></testcase><testcase classname="tests.test_broken" name="test_unexpected_pass" file="tests\test_broken.py" line="28" time="0.000"><failure message="[XPASS(strict)] known">[XPASS(strict)] known</failure></testcase><testcase classname="tests.test_cart" name="test_sum_without_tax" file="tests\test_cart.py" line="5" time="0.000" /><testcase classname="tests.test_cart" name="test_sum_with_tax[ten]" file="tests\test_cart.py" line="9" time="0.000" /><testcase classname="tests.test_cart" name="test_sum_with_tax[twenty]" file="tests\test_cart.py" line="9" time="0.000" /><testcase classname="tests.test_cart" name="test_negative_tax_is_rejected" file="tests\test_cart.py" line="18" time="0.000" /><testcase classname="tests.test_cart" name="test_receipt_is_written" file="tests\test_cart.py" line="30" time="0.007" /></testsuite></testsuites>

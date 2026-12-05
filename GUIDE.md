@@ -232,6 +232,8 @@ Categories for `--plugin`:
 | `software-design-tools` | 5 | Software design rules AI agents follow on every code change, from the ideas in A Philosophy of Software Design: software-design-guardrails installs always-on design... |
 | `code-quality-tools` | 3 | Code quality for any programming language: lint-checker detects a project's languages and the linters it configures or has installed (ruff, ESLint, Biome,... |
 | `security-tools` | 2 | Find leaked secrets and risky dependency pins before they ship, and secure LLM apps against prompt injection, prompt leaking and hallucinated packages. |
+| `cypress-tools` | 2 | Cypress 16: write reliable end-to-end tests, audit a suite, run it, explain failures and set up CI |
+| `pytest-tools` | 2 | pytest: design suites with fixtures and parametrize, audit tests, explain failures and set up CI |
 <!-- plugins-simple:end -->
 
 `--all` installs every skill. `--skill a,b` installs specific skills by name.

@@ -850,6 +850,51 @@
         "explain this code"
       ]
     },
+    "cypress-test-authoring": {
+      "keywords": [
+        "cypress"
+      ],
+      "phrases": [
+        "cypress test",
+        "cypress spec",
+        "cypress 16"
+      ]
+    },
+    "cypress-run-debug": {
+      "keywords": [
+        "cypress"
+      ],
+      "phrases": [
+        "cypress run failed",
+        "cypress failure",
+        "cypress in ci",
+        "cypress in github"
+      ]
+    },
+    "pytest-test-authoring": {
+      "keywords": [
+        "conftest",
+        "parametrize",
+        "fixtures"
+      ],
+      "phrases": [
+        "pytest suite",
+        "organise our pytest",
+        "audit our pytest"
+      ]
+    },
+    "pytest-run-debug": {
+      "keywords": [
+        "junitxml"
+      ],
+      "phrases": [
+        "pytest failed",
+        "pytest fails",
+        "pytest in ci",
+        "pytest in github",
+        "fixture not found"
+      ]
+    },
     "obvious-code": {
       "keywords": [
         "comment",

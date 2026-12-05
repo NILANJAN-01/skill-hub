@@ -106,6 +106,27 @@ class DocumentationRouting(unittest.TestCase):
                 self.assertEqual(r.route(prompt, reg, hints)["parts"][0]["skill"], skill)
 
 
+@unittest.skipUnless((HUB_SKILLS / "testing" / "pytest" / "pytest-run-debug" / "SKILL.md").is_file(),
+                     "needs the skill-hub checkout")
+class CypressAndPytestRouting(unittest.TestCase):
+    """Writing tests and explaining a failed run go to different skills."""
+
+    CASES = {
+        "write a cypress test for the login page": "cypress-test-authoring",
+        "our cypress run failed in CI": "cypress-run-debug",
+        "organise our pytest suite with conftest fixtures": "pytest-test-authoring",
+        "pytest failed in CI with fixture not found": "pytest-run-debug",
+        "write unit tests for cart.py and run them with pytest": "python-unit-test",
+    }
+
+    def test_prompts(self):
+        reg = r.scan([str(HUB_SKILLS)], defaults=False)
+        hints = r.load_hints()
+        for prompt, skill in self.CASES.items():
+            with self.subTest(prompt=prompt):
+                self.assertEqual(r.route(prompt, reg, hints)["parts"][0]["skill"], skill)
+
+
 class Split(unittest.TestCase):
     def test_splits_sentences_bullets_and_actions(self):
         parts = r.split_request("Analyse this logcat and write a report.\n- tailor my cv\n2) check the screenshot")

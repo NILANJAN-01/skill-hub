@@ -4,6 +4,9 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- New skills for Cypress (new **Cypress** plugin), written for Cypress 16: `cypress-test-authoring` (rules, patterns and `cy_audit.py`, which finds `.only`, fixed waits, brittle selectors and APIs removed in 16) and `cypress-run-debug` (`cy_results.py` explains failures from JUnit reports; CI template). Examples and sample reports come from real Cypress 16.5.0 runs; the CI template has not been run on a CI server.
+- New skills for pytest (new **Pytest** plugin): `pytest-test-authoring` (`pytest_audit.py` finds tests that never run or cannot fail) and `pytest-run-debug` (`pytest_results.py` explains JUnit XML failures and flaky tests). Checked with pytest 9.2; the CI template has not been run on a CI server.
+
 - Moved: the 61 `git-*` skills now live in one source folder, `skills/development/git/`, instead of eight. Skill names, plugins and categories are unchanged, so installs are not affected. Links to the old folder paths no longer work.
 
 - New skill: `code-documentation` (Code quality category): how to document functions, classes and repositories, with doc formats for Python, Kotlin, Java and TypeScript. Its script, `doc_audit.py`, lists public items with no documentation, docs that only repeat the name and parameter descriptions that no longer match. Python is parsed properly; the other languages are read by pattern, so unusual layouts can be missed. The skill router sends documentation requests to it.
