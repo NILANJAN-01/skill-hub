@@ -11,18 +11,52 @@ metadata:
 
 # Git in PowerShell
 
-Before you’re able to run PowerShell scripts on your machine, you need to set your local `ExecutionPolicy` to `RemoteSigned` (basically, anything except `Undefined` and `Restricted`).
+posh-git adds branch status to the PowerShell prompt and tab completion for git.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Install
 
-## Safety rules for the agent
+```text
+Get-Command git                                  # git must be on PATH
+Install-Module posh-git -Scope CurrentUser -Force
+Import-Module posh-git
+Add-PoshGitToProfile
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+If scripts are blocked:
+
+```text
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Update: `Update-Module posh-git`.
+
+## Prompt
+
+`[main ≡ +1 ~2 -0 | +0 ~1 -0 !]`: branch, upstream state (`≡` same, `↑` ahead, `↓` behind), staged changes, then unstaged ones.
+
+## PowerShell quoting
+
+| Problem | Write |
+|---|---|
+| `HEAD^`, `@{u}`, `stash@{0}` | quote: `'HEAD^'`, `'@{u}'` |
+| `$` in a format string | single quotes |
+| `--` swallowed | `git log '--' path` or `git --% ...` |
+| chaining in Windows PowerShell 5 | `a; if ($?) { b }` (no `&&`) |
+
+## Rules and fixes
+
+- Installing modules and changing execution policy change the user's environment: ask first; never use `-ExecutionPolicy Unrestricted`.
+- `Install-Module` fails on old systems: `[Net.ServicePointManager]::SecurityProtocol = 'Tls12'`.
+- `Add-PoshGitToProfile` not recognized: import the module first.
+- Slow prompt in huge repositories: `$GitPromptSettings.EnableFileStatus = $false`.
+- Garbled non-ASCII paths: `git config --global core.quotePath false`.
 
 ## Related skills
 
 - `git-installing-git` - Installing Git
 - `git-scripting-github` - Scripting GitHub
 - `git-configuration` - Git Configuration
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 469-471, CC BY-NC-SA 3.0._
