@@ -284,6 +284,26 @@ def _class_header_end(code, start):
     return None, n
 
 
+def _supertype_text(header):
+    """What follows the ':' that introduces supertypes in a class header (the text after the class name).
+    A single pass over the brackets: a regular expression here can backtrack for minutes."""
+    depth, outside = 0, []                                  # outside: the text that is not inside brackets
+    for i, c in enumerate(header):
+        if depth == 0:
+            outside.append(c)
+        if c in "(<":
+            depth += 1
+        elif c == ")" or (c == ">" and header[i - 1:i] != "-"):
+            depth = max(depth - 1, 0)
+        elif c == ":" and depth == 0:
+            before = header[:i]
+            if re.search(r"@\w+$", before):                 # use-site target such as @set:Inject
+                continue
+            # a keyword here means the header ran on into the next declaration: that ':' is not ours
+            return "" if re.search(r"\b(where|val|var|fun|typealias)\b", "".join(outside)) else header[i + 1:]
+    return ""
+
+
 def _fun_body(code, close_paren):
     """After the parameter list: (body_kind, body_start, body_end) with kind 'block', 'expr' or None."""
     m, n = code.m, len(code.m)
@@ -344,9 +364,7 @@ def parse(text, path="<text>"):
         name = name.strip("`")
         body_open, header_end = _class_header_end(code, cm.end())
         header = m[cm.end():header_end]
-        st = re.search(r"(?s)^(?:\s*<[^{]*?>)?\s*(?:@\w+\s*)*(?:(?:private|internal|protected|public)\s+)?"
-                       r"(?:constructor\s*)?(?:\((?:.|\n)*?\))?\s*:\s*(.+)$", header)
-        supertypes = re.findall(r"\b([A-Z]\w*)\s*[({<,]?", st.group(1)) if st else []
+        supertypes = re.findall(r"\b([A-Z]\w*)\s*[({<,]?", _supertype_text(header))
         body_close = code.pairs.get(body_open) if body_open is not None else None
         span_end = body_close if body_close is not None else header_end
         kind_label = "enum" if "enum" in mods else "annotation" if "annotation" in mods else \

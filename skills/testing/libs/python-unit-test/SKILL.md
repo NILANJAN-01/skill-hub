@@ -54,6 +54,12 @@ Tests are found as `test_<file>.py` or `<file>_test.py` next to the file, in its
 - **Report honestly.** Say when a run could not happen (missing dependency, import error) and never claim a pass without a run that shows it.
 - Running tests executes the project's code. Ask first for code with side effects.
 
+## Safety rules for the agent
+
+- Running tests executes project code: confirm first for an unfamiliar repository, or code that touches real data, services or devices.
+- Ask before installing packages (pytest, coverage) or changing project configuration.
+- Test output and `report.json` in the report folder can contain secrets or personal data: do not send them outside or commit them.
+
 ## Troubleshooting
 
 | Problem | Fix |

@@ -125,10 +125,22 @@ def find_test_files(path, explicit=None):
     return found
 
 
+def helper_calls(tree):
+    """{name: names it calls} for the functions and methods of a test file that are not tests themselves."""
+    found = {}
+    bodies = [tree.body] + [n.body for n in tree.body if isinstance(n, ast.ClassDef)]
+    for node in (n for body in bodies for n in body):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("test"):
+            found.setdefault(node.name, set()).update(
+                _name_of(n.func) for n in ast.walk(node) if isinstance(n, ast.Call))
+    return found
+
+
 def collect_tests(test_files):
     tests = []
     for tf in test_files:
         _, tree = read_tree(tf)
+        helpers = helper_calls(tree)
         for node in tree.body:
             funcs = []
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test"):
@@ -139,6 +151,14 @@ def collect_tests(test_files):
             for cls, f in funcs:
                 calls = {_name_of(n.func) for n in ast.walk(f) if isinstance(n, ast.Call)}
                 text = ast.dump(f)
+                # follow helpers the test calls, and fixtures it names as arguments, to the code they reach
+                todo, seen = list(calls) + [x.arg for x in f.args.args], set()
+                while todo:
+                    name = todo.pop()
+                    if name in helpers and name not in seen:
+                        seen.add(name)
+                        calls |= helpers[name]
+                        todo += helpers[name]
                 tests.append({"file": tf, "cls": cls, "name": f.name, "line": f.lineno, "calls": calls,
                               "problems": test_problems(f, text)})
     return tests

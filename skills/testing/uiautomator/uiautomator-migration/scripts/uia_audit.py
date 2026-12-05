@@ -135,7 +135,8 @@ DSL_USE = re.compile(r"\b(uiAutomator\s*\{|onElement(s|OrNull)?\s*(\([^)]*\))?\s
 CONFIG_SET = re.compile(r"\bset(WaitForIdleTimeout|WaitForSelectorTimeout|ActionAcknowledgmentTimeout|"
                         r"ScrollAcknowledgmentTimeout|ToolType|UiAutomationFlags)\s*\(")
 DEP_RE = re.compile(r"""["'](?:androidx\.test\.uiautomator|com\.android\.support\.test\.uiautomator):"""
-                    r"""(uiautomator(?:-v18)?)(?::([^"'$\s]+))?["']""")
+                    # the version may be literal, absent, added with "+" after a trailing ':', or a $variable
+                    r"""(uiautomator(?:-v18)?)(?::(?:([^"'$\s]*)(?=["'])|[^"']*\$[^"']*))?["']""")
 TOML_COORD = re.compile(r"""androidx\.test\.uiautomator:uiautomator|group\s*=\s*["']androidx\.test\.uiautomator["']\s*,"""
                         r"""\s*name\s*=\s*["']uiautomator["']""")
 RUNNER_RE = re.compile(r"""testInstrumentationRunner\s*(?:=|\s)\s*["']([^"']+)["']""")

@@ -81,6 +81,18 @@ class PyunitTests(unittest.TestCase):
         self.assertIn("PT03", probs["test_todo"])
         self.assertEqual(probs["test_div"], [])
 
+    def test_units_reached_through_helpers_and_fixtures_are_linked(self):
+        with open(os.path.join(self.d, "test_calc.py"), "w") as fh:
+            fh.write("import pytest\nfrom calc import div, check, first\n\n"
+                     "def ratio():\n    return div(4, 2)\n\n"
+                     "@pytest.fixture\ndef head():\n    return first([1])\n\n"
+                     "class TestIt:\n"
+                     "    def expect_ok(self):\n        assert check(1) == 1\n\n"
+                     "    def test_a(self, head):\n        assert ratio() == head + 1\n        self.expect_ok()\n")
+        units = self.units()
+        pyunit.link(units, pyunit.collect_tests(pyunit.find_test_files(self.src)))
+        self.assertEqual({u["name"]: len(u["tests"]) for u in units}, {"div": 1, "first": 1, "check": 1})
+
     def test_scaffold_never_overwrites(self):
         self.assertEqual(pyunit.main(["scaffold", self.src]), 0)
         dest = os.path.join(self.d, "test_calc.py")

@@ -108,6 +108,13 @@ Other options:
 - **Don't edit generated files:** reports, build outputs, and code-generated sources.
 - **Report honestly.** Say which tests fail and why, which methods are still untested, and when a run could not happen (no JDK, build error). Never claim tests pass without a run that shows it.
 
+## Safety rules for the agent
+
+- Building runs the project's build scripts and tests: confirm first for an unfamiliar repository.
+- Ask before downloading dependencies or tools, or editing build files.
+- `mutate` edits source files and restores them: use it only with committed or stashed work, and check `git status` afterwards.
+- `ktest-report/` (build log and test output) can contain secrets: do not send it outside or commit it.
+
 ## Troubleshooting
 
 | Problem | Fix |

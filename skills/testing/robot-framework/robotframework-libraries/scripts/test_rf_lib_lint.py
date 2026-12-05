@@ -44,6 +44,26 @@ class LibLintTests(unittest.TestCase):
             self.assertEqual([k["keyword"] for k in r["keywords"]], ["Visible"])
             self.assertEqual([(f["rule"], f["line"]) for f in r["findings"]], [("not-exposed", 9)])
 
+    def test_component_classes_of_a_hybrid_library(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "alert.py"), "w", encoding="utf-8") as fh:
+                fh.write("from base import LibraryComponent, keyword\n\n"
+                         "class AlertKeywords(LibraryComponent):\n"
+                         "    @keyword\n    def handle_alert(self, timeout=None):\n        pass\n"
+                         "    def helper(self):\n        pass\n\n"
+                         "def module_helper(value):\n    pass\n")
+            r = rf_lib_lint.lint(d)
+            self.assertEqual([k["python"] for k in r["keywords"]], ["AlertKeywords.handle_alert"])
+            self.assertEqual({f["rule"] for f in r["findings"]}, {"no-doc", "no-types"})
+
+    def test_no_keywords_is_not_reported_as_clean(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "empty.py"), "w", encoding="utf-8") as fh:
+                fh.write("class Other:\n    def go(self):\n        pass\n")
+            text = rf_lib_lint.format_text(rf_lib_lint.lint(d))
+            self.assertIn("No keywords found", text)
+            self.assertNotIn("No findings", text)
+
     def test_exit_codes(self):
         self.assertEqual(rf_lib_lint.main([os.path.join(FIX, "good_module.py"), "--strict", "--json"]), 0)
         self.assertEqual(rf_lib_lint.main([os.path.join(FIX, "OrdersLibrary.py"), "--strict", "--json"]), 1)

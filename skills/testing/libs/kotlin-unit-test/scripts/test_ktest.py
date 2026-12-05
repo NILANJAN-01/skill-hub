@@ -273,6 +273,23 @@ def run_cli(*args, cwd):
 
 
 class ParserTests(unittest.TestCase):
+    def test_long_class_header_without_supertypes_parses_quickly(self):
+        # 40 documented properties made the old header regex backtrack for minutes (seen on okio)
+        fields = "".join("    /** doc */\n\n    val p%d: Int?,\n\n" % i for i in range(40))
+        text = "class Meta(\n" + fields + ")\n\nprivate val Int.hex: String\n    get() = toString(16)\n"
+        done = subprocess.run([sys.executable, "-c", "import sys, kotlin_source as k;"
+                               "print(k.parse(sys.stdin.read())['classes'][0]['supertypes'])"],
+                              input=text, capture_output=True, text=True, cwd=str(HERE), timeout=30)
+        self.assertEqual(done.stdout.strip(), "[]", done.stderr)
+
+    def test_supertypes_after_a_constructor(self):
+        for header, expected in (("actual class A actual constructor(\n    val s: Source,\n) : Source", ["Source"]),
+                                 ("class B<T : Any>(val f: () -> Unit) : Base<T>(), Closeable",
+                                  ["Base", "T", "Closeable"]),
+                                 ("class C<T> where T : Comparable<T>", [])):
+            with self.subTest(header=header):
+                self.assertEqual(ks.parse(header + " {\n}\n")["classes"][0]["supertypes"], expected)
+
     def test_masking_keeps_offsets(self):
         src = 'val s = "a { ${ x("}") } b" // c {\n/* d /* e */ { */ val c = \'{\''
         m = ks.mask(src)

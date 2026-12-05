@@ -424,6 +424,17 @@ class Plan(unittest.TestCase):
                 ac.load_structured(p)
             self.assertIn("line 2", str(cm.exception))
 
+    def test_example_passwords_in_the_spec_become_variables(self):
+        user = {"type": "object", "properties": {"username": {"type": "string", "example": "ana"},
+                                                 "password": {"type": "string", "example": "12345"},
+                                                 "author": {"type": "string", "example": "Bo"}}}
+        spec = {"openapi": "3.0.0", "paths": {"/user": {"post": {
+            "requestBody": {"content": {"application/json": {"schema": {"type": "array", "items": user}}}},
+            "responses": {"201": {"description": "ok"}}}}}}
+        suite = ac.plan_from_openapi(spec, "x.json")
+        self.assertEqual(suite["tests"][0]["request"]["json"],
+                         [{"username": "ana", "password": "${PASSWORD}", "author": "Bo"}])
+
     def test_rejects_swagger2(self):
         with self.assertRaises(ac.SuiteError):
             ac.plan_from_openapi({"swagger": "2.0"}, "x.json")

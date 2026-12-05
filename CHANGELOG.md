@@ -4,6 +4,14 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- Fixed `uiautomator-migration`: a dependency whose version comes from a variable was reported as missing.
+- Fixed `rest-api-testing`: suites generated from OpenAPI copied example passwords and tokens from the spec; they are now `${VARIABLE}`s.
+- Fixed `python-unit-test`: code tested through a helper function or fixture in the test file was counted as untested.
+- Added safety rules to `kotlin-unit-test` and `python-unit-test`.
+
+- Fixed `kotlin-unit-test`: a long class header with no supertypes could stall the source scanner for minutes (planning tests on okio now takes seconds). Supertypes after `actual constructor(...)` are now found.
+- Fixed `robotframework-libraries`: `rf_lib_lint.py` found no keywords in libraries split into component classes (such as SeleniumLibrary) and reported no findings. When nothing is found it now says so.
+
 - New skills for Cypress (new **Cypress** plugin), written for Cypress 16: `cypress-test-authoring` (rules, patterns and `cy_audit.py`, which finds `.only`, fixed waits, brittle selectors and APIs removed in 16) and `cypress-run-debug` (`cy_results.py` explains failures from JUnit reports; CI template). Examples and sample reports come from real Cypress 16.5.0 runs; the CI template has not been run on a CI server.
 - New skills for pytest (new **Pytest** plugin): `pytest-test-authoring` (`pytest_audit.py` finds tests that never run or cannot fail) and `pytest-run-debug` (`pytest_results.py` explains JUnit XML failures and flaky tests). Checked with pytest 9.2; the CI template has not been run on a CI server.
 

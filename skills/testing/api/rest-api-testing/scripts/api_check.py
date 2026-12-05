@@ -1138,6 +1138,18 @@ def _deref(obj, spec):
     return obj
 
 
+def _hide_secrets(value, name=""):
+    """Swap example passwords and tokens copied from a spec for ${VARIABLE}s, so no suite stores them."""
+    if isinstance(value, dict):
+        return {k: _hide_secrets(v, str(k)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_hide_secrets(v, name) for v in value]
+    if isinstance(value, str) and value and "${" not in value \
+            and re.search(r"passw|pwd|secret|token|api[_-]?key|credential", name, re.I):
+        return "${%s}" % re.sub(r"\W", "_", name).upper()
+    return value
+
+
 def plan_from_openapi(spec, spec_ref):
     if not isinstance(spec, dict) or not ("openapi" in spec or "swagger" in spec):
         raise SuiteError("not an OpenAPI document (no 'openapi' field)")
@@ -1177,7 +1189,7 @@ def plan_from_openapi(spec, spec_ref):
             test = {"name": op_id, "tags": ["generated"] + list(op.get("tags", [])),
                     "request": {"method": method.upper(), "path": path}, "expect": {"status": code}}
             if query:
-                test["request"]["query"] = query
+                test["request"]["query"] = _hide_secrets(query)
             security = op.get("security", spec.get("security")) or []
             headers = {}
             for req_sec in security:
@@ -1201,7 +1213,7 @@ def plan_from_openapi(spec, spec_ref):
             if jtype:
                 body_schema = content[jtype].get("schema", {})
                 ex = content[jtype].get("example")
-                test["request"]["json"] = ex if ex is not None else _example(body_schema, spec)
+                test["request"]["json"] = _hide_secrets(ex if ex is not None else _example(body_schema, spec))
             resp = _deref(responses.get(str(code)) or responses.get(code) or {}, spec)
             rjson = next((c for c in (resp.get("content") or {}) if "json" in c), None)
             if rjson and resp["content"][rjson].get("schema"):

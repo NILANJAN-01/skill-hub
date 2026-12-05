@@ -115,6 +115,14 @@ def lint_file(path, rel):
         decs = {_decorator_name(d): d for d in cls.decorator_list}
         if "library" in decs or cls.name == module_name:
             lib_classes.append((cls, decs.get("library")))
+    # Other classes with @keyword methods: parts of a hybrid or dynamic library (PythonLibCore, as in
+    # SeleniumLibrary). Only their decorated methods are keywords; scope and intro belong to the main library.
+    chosen = [c for c, _ in lib_classes]
+    for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n not in chosen):
+        for item in cls.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_keyword(item, False):
+                check_function(item, rel, cls.name, findings, keywords)
+    components = bool(keywords)
     if lib_classes:
         for cls, dec in lib_classes:
             auto = dec is None                     # @library defaults to auto_keywords=False
@@ -149,7 +157,7 @@ def lint_file(path, rel):
         decorated = any(_decorator_name(d) == "keyword" for n in tree.body
                         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for d in n.decorator_list)
         for item in tree.body:
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_keyword(item, not decorated):
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_keyword(item, not (decorated or components)):
                 check_function(item, rel, "", findings, keywords)
     return findings, keywords
 
@@ -188,8 +196,10 @@ def format_text(r):
         out.append("\nFindings:")
         for f in sorted(r["findings"], key=lambda f: (order[f["level"]], f["file"], f["line"])):
             out.append(f"  {f['level']:<5} {f['file']}:{f['line']}  {f['message']}")
-    else:
+    elif r["keywords"]:
         out.append("\nNo findings.")
+    else:
+        out.append("\nNo keywords found, so no keyword was reviewed. Check the path and how keywords are declared.")
     return "\n".join(out)
 
 

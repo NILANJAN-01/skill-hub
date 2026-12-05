@@ -80,7 +80,7 @@ When the standard and community libraries do not cover a system (an internal API
    python scripts/rf_lib_lint.py libraries/OrdersLibrary.py
    python scripts/rf_lib_lint.py libraries/ --json
    ```
-   It lists the keywords found and flags missing docstrings and type hints, secret-like arguments not typed `Secret`, `print()` instead of the logger, class libraries without an explicit scope, `BuiltIn().get_variable_value(..., default=...)` (positional-only since 7.4), and deprecated `robot.utils` helpers (`is_string`, `is_integer`, `ET`, ...; removal planned).
+   It lists the keywords found (including `@keyword` methods of the component classes in hybrid and dynamic libraries) and flags missing docstrings and type hints, secret-like arguments not typed `Secret`, `print()` instead of the logger, class libraries without an explicit scope, `BuiltIn().get_variable_value(..., default=...)` (positional-only since 7.4), and deprecated `robot.utils` helpers (`is_string`, `is_integer`, `ET`, ...; removal planned).
 4. **Document it:**
    ```bash
    libdoc libraries/OrdersLibrary.py docs/OrdersLibrary.html

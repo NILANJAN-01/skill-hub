@@ -93,6 +93,15 @@ class SnippetTests(unittest.TestCase):
         rep = uia_audit.audit(d)
         self.assertEqual([f["rule"] for f in rep["findings"]], ["prerelease-version"])
 
+    def test_version_added_from_a_variable_is_still_a_dependency(self):
+        for line in ('"androidx.test.uiautomator:uiautomator:" + rootProject.uiAutomatorVersion',
+                     '"androidx.test.uiautomator:uiautomator:$uiautomatorVersion"',
+                     '"androidx.test.uiautomator:uiautomator:2.3.${patch}"'):
+            with self.subTest(line=line):
+                rep = uia_audit.audit(self.write({"app/build.gradle": "androidTestImplementation " + line}))
+                self.assertEqual([d["version"] for d in rep["dependencies"]], ["?"])
+                self.assertEqual(rep["findings"], [])
+
     def test_support_library_dependency(self):
         d = self.write({"app/build.gradle":
                         "androidTestImplementation 'com.android.support.test.uiautomator:uiautomator-v18:2.1.3'"})
