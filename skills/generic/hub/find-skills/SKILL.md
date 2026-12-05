@@ -29,7 +29,7 @@ The machine-readable index is `catalog.json` at the repository root:
   "skills": [{
     "name": "git-rebasing", "title": "Rebasing", "category": "git-branching",
     "description": "...", "plugins": ["git-branching", "git-skills"], "examples": ["..."],
-    "path": "skills/development/git-branching/git-rebasing", "license": "..."
+    "path": "skills/development/git/git-rebasing", "license": "..."
   }]
 }
 ```

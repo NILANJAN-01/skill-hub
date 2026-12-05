@@ -231,7 +231,7 @@ class CheckPlanning(unittest.TestCase):
         labels, _ = self.labels(["skills/development/code-quality/lint-checker/SKILL.md"])
         self.assertIn("skill security gate", labels)
         self.assertNotIn("git skill examples", labels)
-        labels, _ = self.labels(["skills/development/git-branching/git-rebasing/SKILL.md"])
+        labels, _ = self.labels(["skills/development/git/git-rebasing/SKILL.md"])
         self.assertIn("git skill examples", labels)
 
     def test_python38_check_runs_for_skills_and_installer(self):
