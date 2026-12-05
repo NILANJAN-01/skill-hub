@@ -11,30 +11,49 @@ metadata:
 
 # Revision Selection
 
-The last major range-selection syntax is the triple-dot syntax, which specifies all the commits that are reachable by either of two references but not by both of them.
+Ways to name commits.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+| Syntax | Meaning |
+|---|---|
+| `abc1234` | short hash |
+| `HEAD`, `main`, `v1.0` | ref names |
+| `HEAD^`, `HEAD~1` | first parent |
+| `HEAD~3` | three first-parents back |
+| `HEAD^2` | second parent of a merge |
+| `main@{1}`, `main@{yesterday}` | earlier position, from the local reflog |
+| `@{u}` | upstream of the current branch |
+| `:/word` | newest commit whose message matches |
+| `v1.0^{commit}` | the commit a tag points to |
+| `HEAD:app.py` / `:app.py` | file in a commit / in the index |
 
-## Safety rules for the agent
+| Range | Commits |
+|---|---|
+| `main..feature` | in feature, not in main |
+| `main...feature` | in either, not both |
+| `feature --not main` | same as `main..feature` |
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```bash
+git rev-parse --short HEAD
+git rev-parse HEAD^ HEAD~2
+git show -s --oneline ':/greeting'
+git show HEAD:app.py
+git log --oneline main..feature
+git log --oneline --left-right main...feature
+git log --oneline @{u}..
+git rev-parse 'v1.0^{commit}'
+git merge-base main feature
+git reflog -5
+git diff --stat main...feature
+```
 
-## Commands
+In `git diff`, `A...B` means changes on B since it split from A; `A..B` just compares the two ends.
 
-- `git show`: `git show HEAD^`
-- `git log`
-- `git log --not`: `git log refB --not refA`
-- `git log --abbrev-commit --pretty`: `git log --abbrev-commit --pretty=oneline`
-- `git rev-parse`: `git rev-parse topic1`
-- `git reflog`
-- `git log -g`: `git log -g master`
-- `git log --pretty --graph`: `git log --pretty=format:'%h %s' --graph`
-- `git log --left-right`: `git log --left-right master...experiment`
+## Fixes
 
-## Troubleshooting
-
-- **Note:** If you do happen to commit an object that hashes to the same SHA-1 value as a previous different object in your repository, Git will see the previous object already in your Git database, assume it was already written and simply reuse it. If you try to check out that object again at some point, you’ll always get the data of the first object.
-- **Tip:** Think of the reflog as Git’s version of shell history If you have a UNIX or Linux background, you can think of the reflog as Git’s
+- `ambiguous argument`: put `--` before file names, or the ref does not exist (fetch it).
+- `short object ID is ambiguous`: use more characters.
+- PowerShell and cmd mangle `^` and `{}`: quote the argument (`'HEAD^'`, `'@{u}'`).
+- `log for 'main' only has N entries`: reflogs are local and expire; a fresh clone has almost none.
 
 ## Related skills
 
@@ -42,5 +61,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-viewing-the-commit-history` - Viewing the Commit History
 - `git-as-a-client` - Git as a Client
 - `git-branches-in-a-nutshell` - Branches in a Nutshell
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 224-232, CC BY-NC-SA 3.0._
