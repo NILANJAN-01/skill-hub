@@ -153,5 +153,24 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any("25%" in w for w in r["warnings"]))
 
 
+class OutputFolders(unittest.TestCase):
+    """An output path in a folder that does not exist yet must work."""
+
+    def test_missing_output_folder_is_created(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "t.json"), "w") as fh:
+                fh.write('[{"role": "user", "content": "hello"}]')
+            out = os.path.join(tmp, "new", "folder", "trimmed.json")
+            run = subprocess.run([sys.executable, os.path.join(here, "context_budget.py"), "trim", "t.json", "--budget", "5000", "--out", out],
+                                 cwd=tmp, capture_output=True, text=True)
+            self.assertNotIn("Traceback", run.stderr)
+            self.assertTrue(os.path.isfile(out), run.stdout + run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

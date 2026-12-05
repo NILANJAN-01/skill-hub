@@ -410,6 +410,7 @@ def main(argv=None):
         if os.path.exists(a.out) or os.path.abspath(a.out) == os.path.abspath(a.transcript):
             print("refusing to overwrite %s" % a.out, file=sys.stderr)
             return 2
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         with open(a.out, "w", encoding="utf-8") as fh:
             json.dump(save(new), fh, ensure_ascii=False, indent=1)
         print("  wrote " + a.out)
