@@ -11,28 +11,44 @@ metadata:
 
 # Bundling
 
-The first command is the `bundle verify` command that will make sure the file is actually a valid Git bundle and that you have all the necessary ancestors to reconstitute it properly.
+A bundle is one file holding commits and refs; use it when no network connection between repositories exists.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Create and verify
 
-## Safety rules for the agent
+```bash
+git bundle create ../repo.bundle HEAD main
+git bundle verify ../repo.bundle
+git bundle list-heads ../repo.bundle
+git bundle create ../all.bundle --all
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## Use on the other side
 
-## Commands
+```bash
+git bundle create ../repo.bundle HEAD main
+git clone ../repo.bundle ../from-bundle
+git -C ../from-bundle log --oneline -3
+git fetch ../repo.bundle main:from-bundle
+git log --oneline -1 from-bundle
+```
 
-- `git bundle`: `git bundle verify ../commits.bundle`
-- `git log --oneline`
-- `git log`
-- `git clone`: `git clone repo.bundle repo`
-- `git fetch`: `git fetch ../commits.bundle master:other-master`
-- `git log --oneline --decorate`: `git log --oneline --decorate --graph --all`
+## Send only new commits
 
-## Troubleshooting
+```bash
+git bundle create ../update.bundle v1.0..main
+git bundle verify ../update.bundle
+git fetch ../update.bundle main:incoming
+```
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: Repository lacks these prerequisite commits:` | However, our first bundle is valid, so we can fetch in commits from it. |
+The receiver must already have the base (`v1.0` here). After sending, mark the point with a tag such as `git tag -f last-bundle main`, then bundle `last-bundle..main` next time.
+
+## Rules and fixes
+
+- Name refs (`main`, `HEAD`) on the command line; a bare commit hash is not a ref.
+- Include `HEAD` if the bundle will be cloned, otherwise clone with `-b main`.
+- `Refusing to create empty bundle`: the range has no commits.
+- `Repository lacks these prerequisite commits`: bundle from an older base.
+- A bundle contains full history for its range, including any secrets in it.
 
 ## Related skills
 
@@ -40,5 +56,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-working-with-remotes` - Working with Remotes
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-remote-branches` - Remote Branches
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 324-328, CC BY-NC-SA 3.0._
