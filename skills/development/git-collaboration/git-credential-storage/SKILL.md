@@ -11,21 +11,51 @@ metadata:
 
 # Credential Storage
 
-This means that until you change your password for the Git host, you won’t ever have to type in your credentials again.
+HTTPS remotes need a password or token; a **credential helper** remembers it. SSH remotes use keys instead.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Check
 
-## Safety rules for the agent
+```bash
+git config --show-origin --get-all credential.helper || echo "no helper configured"
+git remote -v
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## Pick a helper
 
-## Commands
+| Helper | Stores | Platform |
+|---|---|---|
+| `manager` (Git Credential Manager) | OS secure storage, browser sign-in | Windows (bundled), macOS, Linux |
+| `osxkeychain` | Keychain | macOS |
+| `libsecret` | desktop keyring | Linux (needs building or a package) |
+| `cache --timeout=3600` | memory only | macOS, Linux |
+| `store` | **plain text** file | avoid |
 
-- `git config --global --file`: `git config --global credential.helper 'store --file ~/.my-credentials'`
-- `git credential`: `git credential fill ①`
-- `git credential-store --file`: `git credential-store --file ~/git.store get ②`
-- `git config --global`: `git config --global credential.helper cache`
-- `git credential-read-only --file`: `git credential-read-only --file=/mnt/shared/creds get`
+```bash
+git config --global credential.helper 'cache --timeout=3600'
+git config --global credential.https://example.com.username myuser
+git config --global credential.useHttpPath true
+git config --global --get-regexp '^credential\.'
+```
+
+## Replace a stale password
+
+```sh
+printf 'protocol=https\nhost=github.com\n\n' | git credential reject
+git fetch     # asks again
+```
+
+## Safety rules
+
+- Never print, log or commit passwords or tokens, and never put them in a remote URL. `git credential fill` prints the secret: do not run it for the user.
+- Use access tokens with the least scope and an expiry; revoke any that leaked.
+- Ask before changing the global helper.
+
+## Fixes
+
+- Asked every time: no helper configured, or the remote is not the host the credential was saved for.
+- `Authentication failed`: stale entry (reject it) or a password where a token is required.
+- CI or scripts: set `GIT_TERMINAL_PROMPT=0` so git fails instead of hanging.
+- `terminal prompts disabled`: no helper could supply a credential.
 
 ## Related skills
 
@@ -33,5 +63,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-the-protocols` - The Protocols
 - `git-objects` - Git Objects
 - `git-environment-variables` - Environment Variables
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 336-341, CC BY-NC-SA 3.0._
