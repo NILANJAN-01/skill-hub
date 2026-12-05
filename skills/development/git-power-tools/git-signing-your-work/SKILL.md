@@ -11,34 +11,56 @@ metadata:
 
 # Signing Your Work
 
-If you’re taking work from others on the internet and want to verify that commits are actually from a trusted source, Git has a few ways to sign and verify work using GPG.
+Sign commits and tags so others can verify who made them. Git signs with GPG or, since 2.34, with an SSH key.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## SSH signing (simplest)
 
-## Safety rules for the agent
+```sh
+ssh-keygen -t ed25519 -C "you@example.com"
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+## GPG signing
 
-## Commands
+```sh
+gpg --full-generate-key
+gpg --list-secret-keys --keyid-format=long
+git config --global user.signingkey KEYID
+```
 
-- `git merge --verify-signatures`: `git merge --verify-signatures non-verify`
-- `gpg --list-keys`
-- `gpg --gen-key`
-- `git config --global`: `git config --global user.signingkey 0A46826A!`
-- `git tag -s -m`: `git tag -s v1.5 -m 'my signed 1.5 tag'`
-- `git show`: `git show v1.5`
-- `git tag -v`: `git tag -v v1.4.2.1`
-- `git commit -a -S`: `git commit -a -S -m 'Signed commit'`
-- `git log --show-signature`: `git log --show-signature -1`
-- `git log --pretty`: `git log --pretty="format:%h %G? %aN  %s"`
-- `git merge --verify-signatures -S`: `git merge --verify-signatures -S  signed-branch`
+## Sign and verify
 
-## Troubleshooting
+```sh
+git commit -S -m "Signed commit"
+git tag -s v1.5 -m "Signed release"
+git config --global commit.gpgSign true
+git config --global tag.gpgSign true
+git tag -v v1.5
+git log --show-signature -1
+git merge --verify-signatures --ff-only feature
+```
 
-| Symptom / message | What the source says next |
-|---|---|
-| `error: could not verify the tag 'v1.4.2.1'` | See references/source-text.md for this section. |
-| `fatal: Commit ab06180 does not have a GPG signature.` | If the merge contains only valid signed commits, the merge command will show you all the signatures it has checked and then move forward with the merge. |
+SSH verification needs a list of trusted keys, one `email key` per line:
+
+```sh
+echo "you@example.com $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_signers
+git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
+```
+
+Add the public key to the hosting service as a **signing** key to get "Verified".
+
+## Safety rules
+
+- Never print, copy or commit a private key. Let the user type passphrases.
+- Ask before changing global signing settings.
+
+## Fixes
+
+- `gpg failed to sign the data`: set `export GPG_TTY=$(tty)`; on Windows point `gpg.program` to the installed `gpg.exe`; check the key has not expired.
+- `No secret key`: `user.signingkey` does not match any listed key.
+- `gpg.ssh.allowedSignersFile needs to be configured`: create the file above.
+- "Unverified" online: the commit email must match the key and the account.
 
 ## Related skills
 
@@ -46,5 +68,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-configuration` - Git Configuration
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 242-245, CC BY-NC-SA 3.0._
