@@ -677,5 +677,10 @@
     "Our Android CI run failed. Here are the build log, test results and logcat; find the cause and draft a bug ticket.",
     "Triage last night's head unit test failures and tell me where to start.",
     "Record how long this failure took to triage by hand and with the tool, and report the savings."
+  ],
+  "code-documentation": [
+    "Add proper doc comments to every function and class in this file without changing the code.",
+    "Which public functions in this repo have no documentation? Fix the most important ones first.",
+    "Document this repository so a new developer can understand and extend it."
   ]
 }

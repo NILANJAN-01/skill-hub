@@ -417,7 +417,8 @@
       "category": "code-quality-tools",
       "skills": [
         "lint-checker",
-        "coding-standards"
+        "coding-standards",
+        "code-documentation"
       ]
     },
     {
@@ -519,7 +520,7 @@
     {
       "name": "code-quality-tools",
       "title": "Code quality: linting for any language",
-      "count": 2
+      "count": 3
     },
     {
       "name": "playwright-tools",
@@ -681,6 +682,7 @@
         {
           "name": "code-quality",
           "skills": [
+            "code-documentation",
             "coding-standards",
             "lint-checker"
           ]
@@ -1456,6 +1458,29 @@
       "files": [
         "references/capturing-dumps.md",
         "references/output-format.md"
+      ]
+    },
+    {
+      "name": "code-documentation",
+      "title": "Code documentation: comments, docstrings and repo docs",
+      "category": "code-quality-tools",
+      "area": "development",
+      "group": "code-quality",
+      "description": "Document code and repos: doc comments for functions and classes (Python, Kotlin, Java, TypeScript), a checker for missing or stale docs, README and architecture notes. Use when asked to add comments, document code or a repo, or explain it.",
+      "plugins": [
+        "code-quality-tools"
+      ],
+      "path": "skills/development/code-quality/code-documentation",
+      "license": "MIT",
+      "compatibility": "The checker needs Python 3.8+ (standard library only).",
+      "examples": [
+        "Add proper doc comments to every function and class in this file without changing the code.",
+        "Which public functions in this repo have no documentation? Fix the most important ones first.",
+        "Document this repository so a new developer can understand and extend it."
+      ],
+      "files": [
+        "references/doc-formats.md",
+        "references/repo-docs.md"
       ]
     },
     {
