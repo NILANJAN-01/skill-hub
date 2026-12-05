@@ -11,20 +11,60 @@ metadata:
 
 # GitWeb
 
-Git comes with a CGI script called GitWeb that is sometimes used for this.
+GitWeb is the simple web viewer that ships with git. For anything permanent a hosted service or cgit is usually better.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Quick local view
 
-## Safety rules for the agent
+Needs a web server (lighttpd, apache2 or webrick) and Perl CGI; run in the repository:
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```sh
+git instaweb --httpd=lighttpd --local
+git instaweb --browser=firefox
+git instaweb --httpd=lighttpd --stop
+```
 
-## Commands
+It listens on port 1234; `--local` binds to 127.0.0.1 only.
 
-- `git instaweb --httpd`: `git instaweb --httpd=webrick`
-- `git instaweb --httpd --stop`: `git instaweb --httpd=webrick --stop`
-- `git clone`: `git clone https://git.kernel.org/pub/scm/git/git.git`
-- `make`: `make GITWEB_PROJECTROOT="/srv/git" prefix=/usr gitweb`
+## Server install
+
+```sh
+sudo apt-get install gitweb
+```
+
+In `/etc/gitweb.conf`:
+
+```perl
+$projectroot = "/srv/git";
+```
+
+Apache virtual host:
+
+```text
+Alias /gitweb /usr/share/gitweb
+<Directory /usr/share/gitweb>
+    Options +ExecCGI +FollowSymLinks
+    AddHandler cgi-script .cgi
+    DirectoryIndex gitweb.cgi
+</Directory>
+```
+
+## Without a server
+
+```bash
+git log --oneline --graph --all -20
+git show --stat HEAD
+```
+
+## Safety rules
+
+- Everything under `$projectroot` becomes readable: serve only what may be public, or add authentication.
+- Installing packages and opening ports need approval.
+
+## Fixes
+
+- `lighttpd not found`: install it or pass another `--httpd`. Git for Windows has no web server for instaweb.
+- Page downloads `gitweb.cgi` instead of running it: enable the CGI module.
+- `404 - No projects found`: wrong `$projectroot` or file permissions.
 
 ## Related skills
 
@@ -32,5 +72,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-installing-git` - Installing Git
 - `git-getting-git-on-a-server` - Getting Git on a Server
 - `git-setting-up-the-server` - Setting Up the Server
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 125-127, CC BY-NC-SA 3.0._
