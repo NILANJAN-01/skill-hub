@@ -11,38 +11,58 @@ metadata:
 
 # Rerere
 
-The `git rerere` functionality is a bit of a hidden feature.
+"Reuse recorded resolution": git remembers how you solved a conflict and applies it when the same one returns. Useful for long-lived branches and repeated rebases.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Enable and use
 
-## Safety rules for the agent
+```bash
+git config rerere.enabled true
+git merge topic    # conflicts
+git rerere status
+printf '# Demo\n\nHello from both\n' > README.md
+git rerere diff
+git add README.md
+git commit --no-edit
+git reset --hard HEAD~1
+git merge topic    # conflicts
+cat README.md
+git add README.md
+git commit --no-edit
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git reset --hard HEAD^`
-  - `git rebase master`
-  - `git rebase --continue`
+The second merge prints `Resolved 'README.md' using previous resolution`. The file is fixed but still unmerged: check it, then add. To stage automatically: `git config rerere.autoUpdate true`.
 
 ## Commands
 
-- `git rerere`
-- `git add`: `git add hello.rb`
-- `git config --global`: `git config --global rerere.enabled true`
-- `git merge`: `git merge i18n-world`
-- `git status`
-- `git ls-files -u`
-- `git commit`
-- `git reset --hard`: `git reset --hard HEAD^`
-- `git checkout`: `git checkout i18n-world`
-- `git rebase`: `git rebase master`
-- `git diff`
-- `git checkout --conflict`: `git checkout --conflict=merge hello.rb`
-
-## Troubleshooting
-
-| Symptom / message | What the source says next |
+| Command | Purpose |
 |---|---|
-| `CONFLICT (content): Merge conflict in hello.rb` | You should notice the new line `Recorded preimage for FILE` in there. |
+| `git rerere status` | files being recorded |
+| `git rerere diff` | resolution so far |
+| `git rerere forget PATH` | drop a wrong resolution |
+| `git rerere gc` | prune old records |
+| `git checkout --conflict=merge PATH` | bring the markers back |
+
+## A wrong resolution
+
+```bash
+git config rerere.enabled true
+git merge topic    # conflicts
+echo "wrong" > README.md
+git add README.md
+git commit --no-edit
+git reset --hard HEAD~1
+git merge topic    # conflicts
+git rerere forget README.md
+git checkout --conflict=merge README.md
+grep -c '^<<<<<<<' README.md
+```
+
+## Rules and fixes
+
+- Review every reused resolution and run the tests: the surrounding code may have changed.
+- Records live in `.git/rr-cache` and are not pushed.
+- Nothing recorded: enable it **before** the conflicting merge.
+- `reset --hard` in the examples discards work: confirm first on a real repository.
 
 ## Related skills
 
@@ -50,5 +70,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-rebasing` - Rebasing
 - `git-basic-branching-and-merging` - Basic Branching and Merging
 - `git-reset-demystified` - Reset Demystified
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 294-301, CC BY-NC-SA 3.0._
