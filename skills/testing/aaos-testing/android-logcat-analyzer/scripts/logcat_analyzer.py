@@ -1387,6 +1387,7 @@ def main(argv=None):
         if args.adb:
             text = capture_adb(args.serial, args.buffers, adb=args.adb_path)
             if args.save:
+                os.makedirs(os.path.dirname(os.path.abspath(args.save)), exist_ok=True)
                 with io.open(args.save, "w", encoding="utf-8", newline="\n") as f:
                     f.write(text)
             sources.append(("adb logcat" + (" (%s)" % args.serial if args.serial else ""), text))
@@ -1426,6 +1427,7 @@ def main(argv=None):
     else:
         text = render_text(result, show=args.show)
     if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with io.open(args.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         sys.stderr.write("report written to %s (%s)\n" % (args.out, verdict(result)))

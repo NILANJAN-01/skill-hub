@@ -399,5 +399,23 @@ class FilterAndCliTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class OutputFolders(unittest.TestCase):
+    """An output path in a folder that does not exist yet must work."""
+
+    def test_missing_output_folder_is_created(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as tmp:
+            pass
+            out = os.path.join(tmp, "new", "folder", "report.md")
+            run = subprocess.run([sys.executable, os.path.join(here, "logcat_analyzer.py"), os.path.join(here, "fixtures", "app_crash.txt"), "--out", out],
+                                 cwd=tmp, capture_output=True, text=True)
+            self.assertNotIn("Traceback", run.stderr)
+            self.assertTrue(os.path.isfile(out), run.stdout + run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
