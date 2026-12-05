@@ -11,32 +11,60 @@ metadata:
 
 # Basic Branching and Merging
 
-However, before you do that, note that if your working directory or staging area has uncommitted changes that conflict with the branch you’re checking out, Git won’t let you switch branches.
+## Branch, work, merge, delete
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git switch -c fix-login
+echo "fixed" > login.txt
+git add login.txt
+git commit -m "Fix login"
+git switch main
+git merge fix-login
+git branch -d fix-login
+```
 
-## Safety rules for the agent
+`Fast-forward` means main simply moved. If both sides advanced, git makes a merge commit:
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```bash
+git merge --no-edit feature
+git log --oneline --graph -6
+```
 
-## Commands
+## Resolve a conflict
 
-- `git checkout`: `git checkout iss53`
-- `git commit -a -m`: `git commit -a -m 'Fix broken email address'`
-- `git merge`: `git merge iss53`
-- `git checkout -b`: `git checkout -b iss53`
-- `git branch -d`: `git branch -d iss53`
-- `git status`
-- `git branch`: `git branch iss53`
-- `git mergetool`
+```bash
+git merge topic    # conflicts
+git status
+grep -n '^[<=>]' README.md
+printf '# Demo\n\nHello from main and topic\n' > README.md
+git add README.md
+git commit --no-edit
+```
 
-## Troubleshooting
+Between `<<<<<<<` and `=======` is the current branch; between `=======` and `>>>>>>>` is the incoming one. Edit to the wanted result and remove all three marker lines.
 
-| Symptom / message | What the source says next |
-|---|---|
-| `CONFLICT (content): Merge conflict in index.html` | It has paused the process while you resolve the conflict. |
+## Switching with uncommitted work
 
-- **Note:** If you need more advanced tools for resolving tricky merge conflicts, we cover more on merging in Advanced Merging.
+```bash
+echo "wip" >> app.py
+git stash push -m wip
+git switch feature
+git switch main
+git stash pop
+```
+
+## Safety rules
+
+- `git status` first; merge with a clean tree.
+- `git branch -d` refuses to delete unmerged work. Use `-D` only after the user agrees.
+
+## Fixes
+
+- `Your local changes ... would be overwritten`: commit or stash them.
+- Give up on a merge: `git merge --abort`.
+- `not something we can merge`: wrong name, or fetch first and use `origin/NAME`.
+- Merged into the wrong branch (not pushed): `git reset --hard ORIG_HEAD`, after confirming.
+- Harder cases: `git-advanced-merging`.
 
 ## Related skills
 
@@ -44,5 +72,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-branches-in-a-nutshell` - Branches in a Nutshell
 - `git-rebasing` - Rebasing
 - `git-remote-branches` - Remote Branches
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 76-85, CC BY-NC-SA 3.0._
