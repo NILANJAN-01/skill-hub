@@ -1,0 +1,12 @@
+[
+  {"path": "skills/development/ai-agents/llm-app-security/references/threats.md", "rule": "override-instructions",
+   "reason": "Quotes an injection attack to explain the threat."},
+  {"path": "skills/development/ai-agents/llm-app-security/scripts/llm_sec.py", "rule": "override-instructions",
+   "reason": "Attack string the probe sends to the user's own prompt."},
+  {"path": "skills/development/security/secrets-dependency-audit/SKILL.md", "rule": "download-and-run",
+   "reason": "Names curl | sh as a risk the audit reports."},
+  {"path": "skills/generic/hub/url-to-skill/scripts/url_to_skill.py", "rule": "override-instructions",
+   "reason": "Detection pattern for suspicious fetched pages."},
+  {"path": "skills/generic/hub/url-to-skill/SKILL.md", "rule": "download-and-run",
+   "reason": "Warns the agent about risky commands in fetched pages."}
+]

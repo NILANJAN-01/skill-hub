@@ -224,6 +224,16 @@ class CheckPlanning(unittest.TestCase):
         self.assertNotIn("mcp-server tests", labels)
         self.assertNotIn("python 3.8 compatibility", labels)
 
+    def test_skill_gates_run_for_the_changes_they_cover(self):
+        labels, _ = self.labels(None)
+        self.assertIn("skill security gate", labels)
+        self.assertIn("git skill examples", labels)
+        labels, _ = self.labels(["skills/development/code-quality/lint-checker/SKILL.md"])
+        self.assertIn("skill security gate", labels)
+        self.assertNotIn("git skill examples", labels)
+        labels, _ = self.labels(["skills/development/git-branching/git-rebasing/SKILL.md"])
+        self.assertIn("git skill examples", labels)
+
     def test_python38_check_runs_for_skills_and_installer(self):
         for path in ("skills/generic/hub/skill-router/scripts/route.py", "tools/install.py"):
             with self.subTest(path=path):

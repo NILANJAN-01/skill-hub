@@ -20,6 +20,10 @@ jobs:
         run: python tools/validate_skills.py
       - name: Check generated files are up to date
         run: python tools/build_catalog.py --check
+      - name: Security gate for skills
+        run: python tools/skill_security.py
+      - name: Run the shell examples in the git skills
+        run: python tools/verify_examples.py
       - name: Byte-compile tools and every skill script
         run: python -m compileall -q tools skills mcp-server skill-hub-mcp
       - name: Skill tests (every skill with tests, standard library only)

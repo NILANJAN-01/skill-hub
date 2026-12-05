@@ -141,6 +141,11 @@ def plan_checks(root: Path, changed: list[str] | None, build: bool = True) -> tu
     def wanted(prefixes) -> bool:
         return changed is None or any(p.startswith(prefixes) for p in changed)
 
+    if wanted(("skills/", "tools/skill_security")):
+        steps.append(Step("skill security gate", ["tools/skill_security.py"]))
+    if wanted(("skills/development/git-", "tools/verify_examples.py")):
+        steps.append(Step("git skill examples", ["tools/verify_examples.py"]))
+
     if wanted(SUITE_TRIGGERS["tools"]):  # one step per file, so the files run in parallel
         for test in sorted((root / "tools").glob("test_*.py")):
             steps.append(Step(f"tools tests: {test.name}",
