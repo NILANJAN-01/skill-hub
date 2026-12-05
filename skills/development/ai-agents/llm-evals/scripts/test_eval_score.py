@@ -61,5 +61,26 @@ class EvalScoreTests(unittest.TestCase):
         self.assertEqual(eval_score.main([CASES, os.path.join(self.tmp, "missing.jsonl")]), 2)
 
 
+class OutputFolders(unittest.TestCase):
+    """An output path in a folder that does not exist yet must work."""
+
+    def test_missing_output_folder_is_created(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "cases.jsonl"), "w") as fh:
+                fh.write('{"id": "1", "input": "2+2", "expected": "4", "check": "exact"}\n')
+            with open(os.path.join(tmp, "outputs.jsonl"), "w") as fh:
+                fh.write('{"id": "1", "output": "4"}\n')
+            out = os.path.join(tmp, "new", "folder", "report.json")
+            run = subprocess.run([sys.executable, os.path.join(here, "eval_score.py"), "cases.jsonl", "outputs.jsonl", "--report", out],
+                                 cwd=tmp, capture_output=True, text=True)
+            self.assertNotIn("Traceback", run.stderr)
+            self.assertTrue(os.path.isfile(out), run.stdout + run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

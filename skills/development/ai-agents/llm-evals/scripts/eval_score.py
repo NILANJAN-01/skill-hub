@@ -13,6 +13,7 @@ with --no-regressions, 2 unreadable input.
 """
 import argparse
 import json
+import os
 import re
 import sys
 from collections import OrderedDict, defaultdict
@@ -254,6 +255,7 @@ def main(argv=None):
     results, extra = score(cases, outputs)
     summary = summarize(results, extra, baseline)
     if opts.report:
+        os.makedirs(os.path.dirname(os.path.abspath(opts.report)), exist_ok=True)
         with open(opts.report, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
     print(json.dumps(summary, indent=2) if opts.json else format_text(summary))
