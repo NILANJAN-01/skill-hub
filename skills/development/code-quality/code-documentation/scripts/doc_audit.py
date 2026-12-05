@@ -166,6 +166,7 @@ DECLARATIONS = {
 DECLARATIONS["js"] = DECLARATIONS["ts"]
 KEYWORDS = {"if", "for", "while", "switch", "catch", "return", "new", "super", "this", "else", "do", "try", "when",
             "constructor", "function", "synchronized", "throw"}
+OVERRIDES = re.compile(r"@Override\b(?:\s*@[\w.]+(?:\([^()]*\))?)*\s*$")
 TYPE_HEAD = re.compile(r"\b(class|interface|object|enum|record|namespace)\b")
 
 
@@ -248,8 +249,10 @@ def audit_braces(path: str, source: str, language: str, report: Report) -> None:
                 if kind == "method" and not stack:
                     continue
                 found = re.match(pattern, text)
-                if not found or found.group("name") in KEYWORDS:
+                if not found or found.group("name") in KEYWORDS or text.startswith(("new ", "return ")):
                     continue
+                if language == "java" and OVERRIDES.search(masked[max(0, start - 500):start]):
+                    continue  # an override inherits the documentation of what it overrides
                 name, mods = found.group("name"), found.group("mods") or ""
                 public = is_public(language, mods, stack, kind) and "hidden" not in stack
                 if TYPE_HEAD.search(text[:found.end()]) and kind == "type":
@@ -274,6 +277,8 @@ def audit_braces(path: str, source: str, language: str, report: Report) -> None:
                     real = None
                     if kind != "type":
                         real = parameters(masked, start + found.end() - 1, language)
+                    if language == "kotlin" and real and doc:  # KDoc may describe a parameter in the text
+                        real = [p for p in real if p in listed or "[%s]" % p not in body]
                     report.check(path, number, "type" if kind == "type" else "function", name, doc, real, listed)
                 break
         for c in line:

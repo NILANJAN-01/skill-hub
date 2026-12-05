@@ -51,6 +51,29 @@ class Languages(unittest.TestCase):
             report, _ = d.audit([p])
         self.assertEqual([f["name"] for f in report.findings], ["make"])
 
+    def names(self, filename, source):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp, filename)
+            p.write_text(source, encoding="utf-8")
+            report, _ = d.audit([p])
+        return [(f["rule"], f["name"]) for f in report.findings]
+
+    def test_java_overrides_inherit_documentation(self):
+        source = ("/** Holds. */\npublic class H {\n    @Override\n    public String toString() { return \"\"; }\n\n"
+                  "    @Override @SuppressWarnings(\"x\")\n    public int hashCode() { return 1; }\n\n"
+                  "    public void after() {}\n}\n")
+        self.assertEqual(self.names("H.java", source), [("missing", "after")])
+
+    def test_java_anonymous_class_is_not_a_method(self):
+        source = ("/** Decides which classes are read. */\npublic interface Filter {\n    /** Blocks. */\n    Filter BLOCK =\n"
+                  "        new Filter() {\n        };\n}\n")
+        self.assertEqual(self.names("Filter.java", source), [])
+
+    def test_kdoc_parameter_described_in_the_text(self):
+        source = ("/**\n * Returns [count] bytes.\n *\n * @param strict true to fail.\n */\n"
+                  "fun limit(count: Long, strict: Boolean, other: Int) = 1\n")
+        self.assertEqual(self.names("L.kt", source), [("missing-param", "limit")])
+
     def test_typescript(self):
         findings, report = found("cart.ts")
         self.assertEqual(findings, [("missing", "clear", ""), ("missing", "formatPrice", ""),
