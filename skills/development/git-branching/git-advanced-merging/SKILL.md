@@ -11,39 +11,76 @@ metadata:
 
 # Advanced Merging
 
-When you invoke a merge into `HEAD` (`git merge topic`), the new commit has two parents: the first one is `HEAD` (`C6`), and the second is the tip of the branch being merged in (`C4`).
+For conflicts that a normal edit-and-commit does not solve. The sample branch `topic` conflicts with `main` in `README.md`.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## First: look, or get out
 
-## Safety rules for the agent
+```bash
+git merge topic    # conflicts
+git status
+git diff --name-only --diff-filter=U
+git ls-files -u
+git log --oneline --left-right --merge
+git merge --abort
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- These commands can rewrite history or discard work. Ask the user to confirm first and create a safety net (backup branch, stash or copy) before running them:
-  - `git clean -f`
-- The downside of this approach is that it’s rewriting history, which can be problematic with a shared repository.
-- This approach also won’t work if any other commits have been created since the merge; moving the refs would effectively lose those changes.
+## Compare the three versions
 
-## Commands
+Stage 1 is the common base, 2 is ours (current branch), 3 is theirs.
 
-- `git merge`: `git merge mundo`
-- `git checkout`: `git checkout master`
-- `git diff`
-- `git commit -am`: `git commit -am 'Convert hello.rb to DOS'`
-- `git show`: `git show :2:hello.rb > hello.ours.rb`
-- `git checkout -b`: `git checkout -b whitespace`
-- `git diff -b`
-- `git status -sb`
-- `git log --oneline --left-right`: `git log --oneline --left-right --merge`
-- `git diff-tree -p`: `git diff-tree -p rack_branch`
-- `unix2dos`: `unix2dos hello.rb`
-- `git merge --abort`
+```bash
+git merge topic    # conflicts
+git show :1:README.md
+git show :2:README.md
+git show :3:README.md
+git checkout --conflict=diff3 -- README.md
+cat README.md
+```
 
-## Troubleshooting
+## Take one side
 
-| Symptom / message | What the source says next |
-|---|---|
-| `CONFLICT (content): Merge conflict in hello.rb` | First, let’s cover how to get out of this situation. |
-| `warning: no common commits` | Now we have the root of the Rack project in our `rack_branch` branch and our own project in the `master` branch. |
+```bash
+git merge topic    # conflicts
+git checkout --theirs -- README.md
+git add README.md
+git commit --no-edit
+```
+
+| Goal | Command | Note |
+|---|---|---|
+| Prefer one side only in conflicting hunks | `git merge -X ours BRANCH` or `-X theirs` | other changes still merge |
+| Record a merge but keep our content entirely | `git merge -s ours BRANCH` | discards all their changes |
+| Whitespace-only conflicts | `git merge -X ignore-space-change BRANCH` | |
+| Line-ending conflicts | `git merge -X renormalize BRANCH` | |
+| Better markers always | `git config merge.conflictStyle zdiff3` | |
+
+```bash
+git merge -X theirs --no-edit topic
+git log --oneline -3
+```
+
+## Undo a finished merge
+
+```bash
+git merge --no-edit feature
+git reset --hard ORIG_HEAD
+git merge --no-edit feature
+git revert -m 1 --no-edit HEAD
+```
+
+`reset` only if the merge was not pushed; otherwise `revert -m 1`. After a revert, merging that branch again brings nothing: revert the revert first.
+
+## Safety rules
+
+- Commit or stash before merging; `merge --abort` may not restore uncommitted edits.
+- Ask before `reset --hard`, `-s ours` or taking one side of a whole file.
+- Before committing, check that no `<<<<<<<` markers remain: `git diff --check`.
+
+## Fixes
+
+- `refusing to merge unrelated histories`: only if intended, `--allow-unrelated-histories`.
+- `You have not concluded your merge`: resolve and `git commit`, or `git merge --abort`.
+- Resolved a file wrongly: `git checkout -m -- FILE` restores the markers.
 
 ## Related skills
 
@@ -51,5 +88,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-rerere` - Rerere
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-rebasing` - Rebasing
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 277-294, CC BY-NC-SA 3.0._
