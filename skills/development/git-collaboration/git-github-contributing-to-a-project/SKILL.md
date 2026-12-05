@@ -11,39 +11,66 @@ metadata:
 
 # Contributing to a Project
 
-This is the basic workflow that most GitHub projects use.
+Fork, branch, pull request, keep in sync. `gh` commands need the GitHub CLI and a signed-in user.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+## Fork and clone
 
-## Safety rules for the agent
+```sh
+gh repo fork OWNER/REPO --clone
+cd REPO && git remote -v          # origin = your fork, upstream = original
+```
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
-- If you absolutely wish to rebase the branch to clean it up, you can certainly do so, but it is highly encouraged to not force push over the branch that the Pull Request is already opened on.
-- But your GitHub repository will never be automatically updated by GitHub; this is something that you must do yourself.
+By hand: fork in the web page, then `git clone` your fork and `git remote add upstream https://github.com/OWNER/REPO.git`.
 
-## Commands
+## Branch and open a pull request
 
-- `git push`: `git push ③`
-- `git remote`: `git remote add upstream https://github.com/schacon/blink ①`
-- `git fetch`: `git fetch progit ②`
-- `git checkout`: `git checkout master ①`
-- `git pull`: `git pull ②`
-- `git clone`: `git clone https://github.com/tonychacon/blink ①`
-- `git checkout -b`: `git checkout -b slow-blink ②`
-- `sed -i`: `sed -i '' 's/1000/3000/' blink.ino (macOS) ③`
-- `git diff --word-diff`: `git diff --word-diff ④`
-- `git commit -a -m`: `git commit -a -m 'Change delay to 3 seconds' ⑤`
-- `git merge`: `git merge upstream/master ③`
-- `git add`: `git add blink.ino`
+```bash
+git switch -c fix-typo origin/main
+echo "fix" >> README.md
+git commit -am "Fix typo in readme"
+git push -u origin fix-typo
+```
 
-## Troubleshooting
+```sh
+gh pr create --fill --base main
+gh pr status
+gh pr checks --watch
+```
 
-| Symptom / message | What the source says next |
-|---|---|
-| `CONFLICT (content): Merge conflict in blink.ino` | `①`Add the original repository as a remote named `upstream`. |
+More commits pushed to the same branch update the pull request.
 
-- **Note:** Historically, the term “fork” has been somewhat negative in context, meaning that someone took an open source project in a different direction, sometimes creating a competing project and splitting the contributors. In GitHub, a “fork” is simply the same project in your own namespace, allowing you to make changes to a project publicly as a way to contribute in a more open manner.
-- **Tip:** You can use the official GitHub CLI tool instead of the GitHub web interface for most things. The tool can be used on Windows, macOS, and Linux systems. Go to the GitHub CLI homepage for installation instructions and the manual.
+## Stay in sync
+
+```bash
+git remote add upstream ../origin.git
+git fetch upstream
+git switch main
+git merge --ff-only upstream/main
+git push origin main
+git switch feature
+git rebase upstream/main
+git push --force-with-lease origin feature
+```
+
+## Review someone's pull request
+
+```sh
+gh pr checkout 123
+git fetch upstream pull/123/head:pr-123
+gh pr review 123 --comment --body "..."
+```
+
+## Safety rules
+
+- Creating pull requests, comments and pushes are public: show the user the text and branch first.
+- Never plain `--force`; never push secrets (forks are public).
+- Read the repository's contributing guide and PR template.
+
+## Fixes
+
+- `fatal: Not possible to fast-forward`: your main has own commits; move them to a branch.
+- Conflicts shown on the PR: merge or rebase `upstream/main`, resolve, push.
+- Wrong base branch: `gh pr edit --base BRANCH`.
 
 ## Related skills
 
@@ -51,5 +78,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-distributed-git-contributing-to-a-project` - Contributing to a Project
 - `git-distributed-git-maintaining-a-project` - Maintaining a Project
 - `git-scripting-github` - Scripting GitHub
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 177-197, CC BY-NC-SA 3.0._
