@@ -11,32 +11,56 @@ metadata:
 
 # Installing Git
 
-You can either install it as a package or via another installer, or download the source code and compile it yourself.
+Check first: `git --version`. Install or upgrade only if it is missing or too old.
 
-This page is the short version: the safety rules, the commands and the fixes. Open [references/playbook.md](references/playbook.md) for the concepts, step-by-step procedures and decision guide, and [references/source-text.md](references/source-text.md) for the book text, only when a step needs more than this page.
+```bash
+git --version
+git --exec-path
+```
 
-## Safety rules for the agent
+## Linux
 
-- Inspect the current state before changing anything (`git status`, current branch, uncommitted work, whether commits were already pushed) and tell the user what you are about to do.
+```sh
+sudo apt-get update && sudo apt-get install -y git     # Debian, Ubuntu
+sudo dnf install -y git                                # Fedora, RHEL
+sudo pacman -S git                                     # Arch
+sudo apk add git                                       # Alpine
+```
 
-## Commands
+Newest version on Ubuntu: `sudo add-apt-repository ppa:git-core/ppa`, then update and install.
 
-- `dnf install`: `sudo dnf install getopt`
-- `apt-get install`: `sudo apt-get install install-info`
-- `apt install`: `sudo apt install git-all`
-- `git --version`
-- `ln -s`: `sudo ln -s /usr/bin/db2x_docbook2texi /usr/bin/docbook2x-texi`
-- `tar -zxf`: `tar -zxf git-2.8.0.tar.gz`
-- `make configure`
-- `./configure --prefix`: `./configure --prefix=/usr`
-- `make all`: `make all doc info`
-- `make install`: `sudo make install install-doc install-html install-info`
-- `git clone`: `git clone https://git.kernel.org/pub/scm/git/git.git`
+## macOS
 
-## Troubleshooting
+```sh
+xcode-select --install      # Apple's command line tools
+brew install git            # newer version, with Homebrew
+```
 
-- **Note:** This book was written using Git version 2. Since Git is quite excellent at preserving backwards compatibility, any recent version should work just fine. Though most of the commands we use should work even in ancient versions of Git, some of them might not or might act slightly differently.
-- **Note:** Users of RHEL and RHEL-derivatives like CentOS and Scientific Linux will have to enable the EPEL repository to download the `docbook2X` package.
+## Windows
+
+```sh
+winget install --id Git.Git -e
+winget upgrade --id Git.Git -e
+```
+
+Or the installer from https://git-scm.com/download/win.
+
+## From source
+
+Only when packages are too old. Needs a compiler and the curl, expat, openssl and zlib development packages.
+
+```sh
+git clone https://github.com/git/git.git && cd git
+make prefix=/usr/local all
+sudo make prefix=/usr/local install
+```
+
+## Rules and fixes
+
+- Installing needs administrator rights and changes the system: tell the user the command and get a yes first.
+- `git: command not found` after installing: open a new terminal; check PATH (`which git`, or `where.exe git` on Windows).
+- Still the old version: another `git` comes first on PATH; `which -a git` lists them all.
+- After installing, set your identity (see `git-first-time-git-setup`).
 
 ## Related skills
 
@@ -44,5 +68,7 @@ This page is the short version: the safety rules, the commands and the fixes. Op
 - `git-in-powershell` - Git in PowerShell
 - `git-as-a-client` - Git as a Client
 - `git-jgit` - JGit
+
+More detail, only when this page is not enough: [references/playbook.md](references/playbook.md) (concepts and walk-throughs from the book) and [references/source-text.md](references/source-text.md).
 
 _Source: "Pro Git" by Scott Chacon and Ben Straub, pages 24-27, CC BY-NC-SA 3.0._
