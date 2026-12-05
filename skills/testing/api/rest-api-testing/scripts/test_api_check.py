@@ -399,6 +399,14 @@ class Plan(unittest.TestCase):
         self.assertNotIn("Authorization", suite["tests"][0]["request"].get("headers", {}))  # security: []
         self.assertEqual([f for f in ac.lint_suite(suite) if f[0] == "ERROR"], [])
 
+    def test_outputs_create_missing_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp, "tests", "api", "suite.json")
+            self.assertEqual(quiet_main(["plan", str(FIXTURES / "openapi.json"), "--out", str(plan)]), 0)
+            example = Path(tmp, "new", "folder", "example.json")
+            self.assertEqual(quiet_main(["example", "--out", str(example)]), 0)
+            self.assertTrue(plan.is_file() and example.is_file())
+
     def test_plan_from_yaml_openapi_matches_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             suites = []

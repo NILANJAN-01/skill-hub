@@ -1352,6 +1352,7 @@ def main(argv=None):
             if args.report:
                 write_markdown(args.report, name, results, seconds)
             if args.json_out:
+                Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.json_out).write_text(json.dumps({"suite": name, "seconds": seconds, "summary": counts,
                                                            "results": results}, indent=2), encoding="utf-8")
             if not results:
@@ -1377,6 +1378,7 @@ def main(argv=None):
             suite = plan_from_openapi(load_structured(spec_path), ref)
             text = json.dumps(suite, indent=2, ensure_ascii=False) + "\n"
             if out:
+                out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(text, encoding="utf-8")
                 print("wrote %s with %d tests; review the TODOs, then: python api_check.py lint %s"
                       % (out, len(suite["tests"]), out))
@@ -1388,6 +1390,7 @@ def main(argv=None):
             if args.out:
                 if Path(args.out).exists():
                     raise SuiteError("%s already exists; not overwriting" % args.out)
+                Path(args.out).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.out).write_text(text, encoding="utf-8")
                 print("wrote %s" % args.out)
             else:
