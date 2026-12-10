@@ -698,5 +698,9 @@
   "pytest-run-debug": [
     "pytest failed in CI; here is the junit XML. Group the failures and tell me where to start.",
     "Set up pytest in GitHub Actions with coverage and parallel runs."
+  ],
+  "readable-code-review": [
+    "Review my uncommitted changes for readability and fix the missing docs before I open the PR.",
+    "The agent wrote this whole feature branch; make it human readable and tell me who calls each changed function."
   ]
 }

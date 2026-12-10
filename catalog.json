@@ -418,7 +418,8 @@
       "skills": [
         "lint-checker",
         "coding-standards",
-        "code-documentation"
+        "code-documentation",
+        "readable-code-review"
       ]
     },
     {
@@ -538,7 +539,7 @@
     {
       "name": "code-quality-tools",
       "title": "Code quality: linting for any language",
-      "count": 3
+      "count": 4
     },
     {
       "name": "playwright-tools",
@@ -726,7 +727,8 @@
           "skills": [
             "code-documentation",
             "coding-standards",
-            "lint-checker"
+            "lint-checker",
+            "readable-code-review"
           ]
         },
         {
@@ -4120,6 +4122,28 @@
       "files": [
         "references/rag-design.md",
         "scripts/fixtures/docs/security.md"
+      ]
+    },
+    {
+      "name": "readable-code-review",
+      "title": "Readable code review: review, fix and explain changed code",
+      "category": "code-quality-tools",
+      "area": "development",
+      "group": "code-quality",
+      "description": "Review code (often AI-written) so a human can read and review it: flags missing or useless doc comments, vague names, long or deeply nested functions, flag parameters and magic numbers in changed lines, maps who calls each changed function, applies safe doc fixes, asks before risky ones, verifies with tests and writes a reviewer guide. Use when asked to review code for readability, make AI-written code human readable, or prepare a diff or PR for human review.",
+      "plugins": [
+        "code-quality-tools"
+      ],
+      "path": "skills/development/code-quality/readable-code-review",
+      "license": "MIT",
+      "compatibility": "The checker needs Python 3.8+ (standard library only); git for reviewing changes (named files work without it). Works with any agent that can run Python. Python is parsed fully; Kotlin, Java, TypeScript and JavaScript are read by pattern.",
+      "examples": [
+        "Review my uncommitted changes for readability and fix the missing docs before I open the PR.",
+        "The agent wrote this whole feature branch; make it human readable and tell me who calls each changed function."
+      ],
+      "files": [
+        "assets/reviewer-agent.md",
+        "references/rules.md"
       ]
     },
     {

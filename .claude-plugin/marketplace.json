@@ -486,7 +486,8 @@
       "skills": [
         "./skills/development/code-quality/lint-checker",
         "./skills/development/code-quality/coding-standards",
-        "./skills/development/code-quality/code-documentation"
+        "./skills/development/code-quality/code-documentation",
+        "./skills/development/code-quality/readable-code-review"
       ]
     },
     {

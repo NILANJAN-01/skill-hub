@@ -828,6 +828,25 @@
         "should it throw"
       ]
     },
+    "readable-code-review": {
+      "keywords": [
+        "readability",
+        "readable",
+        "reviewer",
+        "callers"
+      ],
+      "phrases": [
+        "human readable",
+        "review for readability",
+        "readable code",
+        "ai-written code",
+        "ai written code",
+        "who calls",
+        "where is it called",
+        "reviewer guide",
+        "easy to review"
+      ]
+    },
     "code-documentation": {
       "keywords": [
         "documentation",
