@@ -42,13 +42,13 @@ Before each one, show the user the fix and its callers (from the call map). Appl
 Blank lines, comments and the docstring are not counted. Fix by extracting a step a reader can understand without the rest, with its own name and doc. Do not split into pieces that must always be called in a fixed order. If the function is a long but flat sequence (a table, a mapping, a CLI parser), skip the finding and say why.
 
 ### deep-nesting (default: deeper than 3)
-Python counts `if`/`for`/`while`/`with`/`try`/`match` blocks (an `elif` stays at its `if`'s depth). Other languages count braces, so lambdas count too. Fix with guard clauses (`if not x: return`), early `continue`, or extracting the inner loop into a named function.
+Python counts `if`/`for`/`while`/`with`/`try`/`match` blocks (an `elif` stays at its `if`'s depth). Other languages count braces that open a control block (`if`, `for`, `while`, `when`, `switch`, `try`, `catch`, `else`); lambdas and object literals do not count. Fix with guard clauses (`if not x: return`), early `continue`, or extracting the inner loop into a named function.
 
 ### many-params (default: more than 5)
 Group parameters that travel together into a value object, or give rarely changed ones defaults. Update every call site.
 
 ### flag-param
-A boolean parameter (`total(true)`) hides what the call does. Fix with two well-named functions, an enum, or a keyword-only/named argument (`total(include_tax=True)`). In a public API this changes callers, so it is often a deliberate skip.
+A boolean parameter (`total(true)`) hides what the call does. Fix with two well-named functions, an enum, or a keyword-only/named argument (`total(include_tax=True)`). In Python it is reported only when some caller passes a bare `True`/`False`; passing it by keyword reads well. A setter's single boolean (`set_enabled(on)`) is never reported. In a public API the fix changes callers, so it is often a deliberate skip.
 
 ### vague-name
 A function, parameter or variable is named `data`, `tmp`, `process`, `handle`, `helper`, `info`, `obj`, or the same with a number on the end. Rename it after what it holds or does (`prices_above(floor)`), and update every reference. Search for the old name in strings, config and other repositories before renaming anything public.

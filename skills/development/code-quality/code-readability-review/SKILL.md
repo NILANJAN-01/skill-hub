@@ -44,7 +44,7 @@ Make a change easy for a human to review: every changed function and class has a
    python scripts/review_check.py scan --base main      # whole branch since main, plus uncommitted
    python scripts/review_check.py scan src/billing/     # whole files or folders, no git needed
    ```
-   Only functions and classes that overlap changed lines are reviewed. Test files are never reviewed, but they count as callers.
+   Only functions that overlap changed or deleted lines are reviewed; a class only when its header or doc changed. Test files count as callers and are reviewed only when you name them.
 2. **Read the findings and the call map.** Use `--format json` if you need to parse the result. Each finding is `safe` or `risky`. The call map lists, for each changed item, who calls it and which project functions it calls. `exact` means Python with one definition of that name. Anything `best effort` must be checked with a text search before you rely on it.
 3. **Read the code.** Read each changed item, its callers and its tests. The doc comments you write depend on what callers expect.
 4. **Apply the safe fixes.** Follow [references/rules.md](references/rules.md) for each rule: add missing docs, replace docs that only repeat the name, fix stale or missing parameter entries, and delete comments that repeat the code (or rewrite them to say *why*). Use the project's doc style.
@@ -86,7 +86,7 @@ python scripts/review_check.py scan --base origin/main --fail-on safe   # CI on 
 |---|---|
 | `not inside a git repository` | Name the files or folders to review, or run inside the repo |
 | `merge-base ... failed` in CI | Fetch the base branch, or check out with full history |
-| Callers missing (Kotlin, Java, TS, JS) | Read by pattern: check with a text search; calls inside string templates or trailing lambdas are missed |
+| Callers missing (Kotlin, Java, TS, JS) | Read by pattern: check with a text search; calls written as a trailing lambda without parentheses are missed |
 | A caller list full of unrelated calls | The name is common (`get`, `add`, `run`); the confidence says so. Check the call sites by hand |
 | `not read: ...` | The file has a syntax error or is too large; review it by hand |
 | Too many findings on old code | Review the diff, not whole files; raise limits in `.readability-review.json` |

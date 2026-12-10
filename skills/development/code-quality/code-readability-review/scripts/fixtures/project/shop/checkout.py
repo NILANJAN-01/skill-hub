@@ -9,7 +9,7 @@ def place_order(prices):
     for price in prices:
         cart.add(price)
     apply_coupon(cart, "WELCOME", 10, 500, False, "EU", "EUR")
-    return cart.total(include_tax=True)
+    return cart.total(True)
 
 
 def preview(prices):

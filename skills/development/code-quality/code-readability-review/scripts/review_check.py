@@ -77,6 +77,11 @@ COMMON_NAMES = set(dir(builtins)) | \
      "setOf", "mapOf", "require", "check", "assertEquals", "assertTrue", "log", "then", "catch", "resolve"}
 
 
+# Comments that are instructions to tools, never prose for a reader.
+PRAGMA = re.compile(r"(noqa|type:|pylint:|pyright:|mypy:|fmt:|isort:|nosec|pragma|region|endregion|eslint|prettier|"
+                    r"@ts-|ts-|NOSONAR|noinspection|language=|-\*-|!|todo|fixme|hack|xxx)", re.I)
+
+
 class ReviewError(Exception):
     """A problem the user must fix before a review can run (bad path, git failure, bad config)."""
 
@@ -96,6 +101,8 @@ def repeats_name(summary: str, name: str) -> bool:
 
 def repeats_code(comment: str, code: str) -> bool:
     """True when a line comment only restates the identifiers of the code line under it."""
+    if PRAGMA.match(comment):
+        return False
     said = set(words(comment)) - set(FILLER)
     return bool(said) and len(said) <= 4 and said <= set(words(code))
 
@@ -124,6 +131,8 @@ class Item:
     nesting: int = 0
     numbers: list = field(default_factory=list)    # (text, line) of unexplained number literals
     local_names: list = field(default_factory=list)
+    head_end: int = 0          # classes: last line of the header and doc; a change below it is in a member
+    positions: dict = field(default_factory=dict)  # Python: positional index of each parameter, self excluded
 
     @property
     def short(self) -> str:
@@ -140,6 +149,7 @@ class FileInfo:
     calls: list = field(default_factory=list)      # (called name, line)
     comments: list = field(default_factory=list)   # (line, comment text, code line under it)
     is_test: bool = False
+    bare_bools: list = field(default_factory=list)  # Python: (called name, position) of each bare True/False
 
 
 # ---------------------------------------------------------------- Python
@@ -217,7 +227,9 @@ def py_function(child, item: Item, lines: list[str], allowed: set) -> None:
         real = real[1:]
     item.params = real + [x.arg for x in (a.vararg, a.kwarg) if x]
     defaults = [None] * (len(positional) - len(a.defaults)) + list(a.defaults)
-    for arg, default in zip(positional, defaults):
+    skip_self = 1 if positional[:1] and positional[0].arg in ("self", "cls") and "." in item.name else 0
+    for place, (arg, default) in enumerate(zip(positional, defaults)):
+        item.positions[arg.arg] = place - skip_self
         note = arg.annotation
         typed_bool = (isinstance(note, ast.Name) and note.id == "bool") or \
             (isinstance(note, ast.Constant) and note.value == "bool")
@@ -256,6 +268,9 @@ def read_python(path: str, source: str, allowed: set) -> FileInfo:
             name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
             if name:
                 info.calls.append((name, node.lineno))
+                for place, arg in enumerate(node.args):
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, bool):
+                        info.bare_bools.append((name, place))
 
     def visit(body, prefix, hidden):
         for child in body:
@@ -269,7 +284,12 @@ def read_python(path: str, source: str, allowed: set) -> FileInfo:
                 and not decorators & {"overload", "setter", "deleter", "override"}
             item = Item(path, "python", "class" if is_class else "function", name, child.lineno, start,
                         child.end_lineno, public, ast.get_docstring(child))
-            if not is_class:
+            if is_class:
+                first = child.body[0]
+                has_doc = isinstance(first, ast.Expr) and isinstance(getattr(first, "value", None), ast.Constant) \
+                    and isinstance(first.value.value, str)
+                item.head_end = first.end_lineno if has_doc else max(child.lineno, first.lineno - 1)
+            else:
                 item.listed = google_params(item.doc or "")
                 py_function(child, item, lines, allowed)
             info.items.append(item)
@@ -300,6 +320,8 @@ DECLARATIONS = {
            ("function", r"^(?P<mods>" + MODIFIERS + r")function\s*\*?\s*(?P<name>\w+)\s*(?:<[^(]*>)?\("),
            ("function", r"^(?P<mods>" + MODIFIERS + r")(?:const|let)\s+(?P<name>\w+)\s*(?::[^=]+)?=\s*(?:async\s*)?"
                         r"(?:<[^(]*>)?(?=\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?::[^={]+)?=>)\("),
+           ("method", r"^(?P<mods>" + MODIFIERS + r")(?P<name>\w+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:<[^(]*>)?"
+                      r"(?=\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?::[^={]+)?=>)\("),
            ("method", r"^(?P<mods>" + MODIFIERS + r")(?:(?:get|set)\s+)?(?P<name>\w+)\s*(?:<[^(]*>)?\(")],
 }
 DECLARATIONS["js"] = DECLARATIONS["ts"]
@@ -313,6 +335,28 @@ CONSTANT_LINE = re.compile(r"\b(const|final|static)\b|\b[A-Z][A-Z0-9_]+\s*(:[^=]
 LOCALS = re.compile(r"\b(?:val|var|let|const|int|long|double|float|boolean|String|auto)\s+(\w+)\s*[:=;]")
 
 
+CONTROL = re.compile(r"\b(if|else|for|foreach|while|do|when|switch|try|catch|finally|synchronized)\b")
+
+
+def blank_string(text: str) -> str:
+    """Blank a string literal but keep the code inside ${...} templates, so calls there are seen."""
+    out, i = [], 0
+    while i < len(text):
+        if text.startswith("${", i):
+            depth, j = 0, i + 1
+            while j < len(text):
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                if depth == 0:
+                    break
+                j += 1
+            out.append("  " + text[i + 2:j] + (" " if j < len(text) else ""))
+            i = j + 1
+            continue
+        out.append("\n" if text[i] == "\n" else " ")
+        i += 1
+    return "".join(out)[:len(text)]
+
+
 def mask(source: str) -> tuple[str, list[tuple[int, int, str]]]:
     """Blank out strings and comments, keeping offsets; return the doc comments as (start, end, text)."""
     docs = []
@@ -321,6 +365,8 @@ def mask(source: str) -> tuple[str, list[tuple[int, int, str]]]:
         text = match.group(0)
         if text.startswith("/**") and len(text) > 4:
             docs.append((match.start(), match.end(), text))
+        if text[:1] in "\"`" and "${" in text:
+            return blank_string(text)
         return re.sub(r"[^\n]", " ", text)
 
     return TOKEN.sub(blank, source), docs
@@ -434,15 +480,26 @@ def expression_end(masked: str, i: int) -> int:
 
 
 def brace_measures(item: Item, body: str, first_line: int, allowed: set) -> None:
-    """Fill in nesting, unexplained numbers and local names from a function body (masked text)."""
+    """Fill in nesting, unexplained numbers and local names from a function body (masked text).
+
+    Nesting counts only control blocks (if, for, while, when, try ...), not lambdas or object literals.
+    """
+    opened: list[bool] = []  # one entry per open brace: is it a control block?
     depth = deepest = 0
-    for c in body:
-        if c == "{":
-            depth += 1
+    line_start = 0
+    for i, c in enumerate(body):
+        if c == "\n":
+            line_start = i + 1
+        elif c == "{":
+            before = re.split(r"[{};]", body[line_start:i])[-1]
+            own_body = not opened and body.lstrip().startswith("{")  # the function's own brace never counts
+            control = not own_body and CONTROL.search(before) is not None
+            opened.append(control)
+            depth += control
             deepest = max(deepest, depth)
-        elif c == "}":
-            depth -= 1
-    item.nesting = max(0, deepest - 1) if body.lstrip().startswith("{") else deepest
+        elif c == "}" and opened:
+            depth -= opened.pop()
+    item.nesting = deepest
     seen = set()
     for offset, text in enumerate(body.split("\n")):
         if CONSTANT_LINE.search(text):
@@ -528,6 +585,7 @@ def read_braces(path: str, source: str, language: str, allowed: set) -> FileInfo
                         sig += 1
                 end, body_open, body_close = find_extent(masked, sig)
                 item.end = line_of(end)
+                item.head_end = line_of(body_open) if body_open is not None else item.end
                 if kind != "type":
                     item.code_lines = sum(1 for ln in masked[starts[number - 1]:end + 1].split("\n") if ln.strip())
                     body_text = masked[body_open:body_close + 1] if body_open is not None else masked[sig:end + 1]
@@ -547,7 +605,7 @@ def read_braces(path: str, source: str, language: str, allowed: set) -> FileInfo
                 stack.pop()
             elif c == ";" and parens == 0:
                 pending = None
-    for found in re.finditer(r"\b([A-Za-z_$][\w$]*)\s*\(", masked):
+    for found in re.finditer(r"(?<!function )(?<!fun )\b([A-Za-z_$][\w$]*)\s*\(", masked):
         name, number = found.group(1), line_of(found.start())
         if name not in KEYWORDS and (number, name) not in declared:
             info.calls.append((name, number))
@@ -596,8 +654,26 @@ def git_root(where: Path) -> Path | None:
         return None
 
 
+@dataclass
+class Change:
+    """What changed in one file: added or edited line numbers (None: the whole file is new), and the
+    lines after which something was only deleted."""
+    lines: set | None
+    deleted_after: set = field(default_factory=set)
+
+    def touches(self, first: int, last: int) -> bool:
+        """Whether the change touches lines first..last (a deletion counts when it is inside them)."""
+        if self.lines is None:
+            return True
+        return any(first <= n <= last for n in self.lines) or any(first <= n < last for n in self.deleted_after)
+
+    def covers(self, first: int, last: int) -> bool:
+        """Whether every line first..last is new or edited, so the item is new rather than changed."""
+        return self.lines is None or all(n in self.lines for n in range(first, last + 1))
+
+
 def changed_lines(root: Path, base: str | None, staged: bool) -> dict:
-    """Map each changed file (relative to root) to its changed line numbers, or None for a new file."""
+    """Map each changed source file under root (path relative to root) to its Change."""
     if staged:
         against = ["--cached"]
     else:
@@ -607,8 +683,9 @@ def changed_lines(root: Path, base: str | None, staged: bool) -> dict:
             against = [git(root, "merge-base", base, "HEAD").strip()]
         else:
             against = ["HEAD" if has_head else EMPTY_TREE]
-    out = git(root, "diff", *against, "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/",
-              "--diff-filter=AMR")
+    # --relative keeps paths relative to root and limits the diff to it, so root may be a subfolder.
+    out = git(root, "diff", *against, "--relative", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/",
+              "--dst-prefix=b/", "--diff-filter=AMR")
     changes: dict = {}
     current = None
     for line in out.splitlines():
@@ -616,16 +693,19 @@ def changed_lines(root: Path, base: str | None, staged: bool) -> dict:
             target = line[4:].strip().strip('"')
             current = None if target == "/dev/null" else target[2:]
             if current:
-                changes.setdefault(current, set())
+                changes.setdefault(current, Change(set()))
         elif line.startswith("@@") and current:
             found = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
             if found:
                 first, count = int(found.group(1)), int(found.group(2) or 1)
-                changes[current].update(range(first, first + count))
+                if count:
+                    changes[current].lines.update(range(first, first + count))
+                else:  # lines were only removed, after line first
+                    changes[current].deleted_after.add(first)
     if not staged:
         for path in git(root, "ls-files", "--others", "--exclude-standard").splitlines():
-            changes[path] = None
-    return {p: lines for p, lines in changes.items() if (Path(p).suffix in PYTHON or Path(p).suffix in BRACE)
+            changes[path] = Change(None)
+    return {p: change for p, change in changes.items() if (Path(p).suffix in PYTHON or Path(p).suffix in BRACE)
             and not SKIP_DIRS & set(Path(p).parts[:-1])}
 
 
@@ -635,15 +715,25 @@ def is_test_path(rel: str) -> bool:
     return bool(TEST_FILE.search(parts[-1])) or bool(TEST_DIRS & set(parts[:-1]))
 
 
-def project_files(root: Path, in_git: bool) -> list[str]:
-    """Every source file of the project, relative to root, without builds or dependencies."""
+def walk_sources(folder: Path, skip: set = SKIP_DIRS):
+    """Yield the source files under folder, never entering build, dependency or skipped folders."""
+    for here, dirs, files in os.walk(str(folder)):
+        dirs[:] = sorted(d for d in dirs if d not in skip and not d.startswith("."))
+        for name in sorted(files):
+            if Path(name).suffix in PYTHON or Path(name).suffix in BRACE:
+                yield Path(here) / name
+
+
+def project_files(root: Path, in_git: bool) -> tuple[list[str], bool]:
+    """Every source file of the project, relative to root, without builds or dependencies; and whether the
+    list was cut at MAX_FILES."""
     if in_git:
         listed = git(root, "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
     else:
-        listed = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
-    files = [p for p in listed if (Path(p).suffix in PYTHON or Path(p).suffix in BRACE)
-             and not SKIP_DIRS & set(Path(p).parts[:-1])]
-    return sorted(files)[:MAX_FILES]
+        listed = [p.relative_to(root).as_posix() for p in walk_sources(root)]
+    files = sorted(p for p in listed if (Path(p).suffix in PYTHON or Path(p).suffix in BRACE)
+                   and not SKIP_DIRS & set(Path(p).parts[:-1]))
+    return files[:MAX_FILES], len(files) > MAX_FILES
 
 
 def read_file(root: Path, rel: str, allowed: set, unread: list) -> FileInfo | None:
@@ -677,9 +767,28 @@ def load_config(root: Path, explicit: str | None) -> dict:
         given = json.loads(path.read_text(encoding="utf-8-sig"))
     except ValueError as exc:
         raise ReviewError("%s is not valid JSON: %s" % (path, exc))
+    if not isinstance(given, dict):
+        raise ReviewError("%s must hold a JSON object" % path)
     unknown = set(given) - set(DEFAULTS) - {"extra_vague_names"}
     if unknown:
         raise ReviewError("%s: unknown setting(s): %s" % (path, ", ".join(sorted(unknown))))
+    for key, value in given.items():
+        if key.startswith("max_"):
+            ok = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+            want = "a whole number of 0 or more"
+        elif key == "allowed_numbers":
+            ok = isinstance(value, list) and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                                 for v in value)
+            want = "a list of numbers"
+        else:
+            ok = isinstance(value, list) and all(isinstance(v, str) for v in value)
+            want = "a list of strings"
+        if not ok:
+            raise ReviewError("%s: %s must be %s" % (path, key, want))
+    bad_rules = set(given.get("disabled_rules", [])) - set(SAFE_RULES + RISKY_RULES)
+    if bad_rules:
+        raise ReviewError("%s: unknown rule(s) in disabled_rules: %s (rules: %s)"
+                          % (path, ", ".join(sorted(bad_rules)), ", ".join(SAFE_RULES + RISKY_RULES)))
     config.update({k: v for k, v in given.items() if k != "extra_vague_names"})
     config["vague_names"] = list(config["vague_names"]) + list(given.get("extra_vague_names", []))
     return config
@@ -712,7 +821,8 @@ def review_item(item: Item, config: dict, add) -> None:
         add("deep-nesting", item, "nested %d deep; limit %d" % (item.nesting, config["max_nesting"]))
     if item.params is not None and len(item.params) > config["max_params"]:
         add("many-params", item, "%d parameters; limit %d" % (len(item.params), config["max_params"]))
-    for flag in item.flags:
+    setter = re.match(r"(set|enable|disable|toggle|with|use)([A-Z_]|$)", item.short) and len(item.params or []) == 1
+    for flag in [] if setter else item.flags:  # a setter's one boolean is its value, not a mode switch
         add("flag-param", item, "boolean parameter '%s' switches behaviour; callers pass a bare true/false" % flag)
     poor = [n for n in item.local_names if normal(n) in vague and n != item.short]
     if poor:
@@ -761,41 +871,53 @@ def run_scan(opts) -> tuple[dict, int]:
     missing = [str(t) for t in targets if not t.exists()]
     if missing:
         raise ReviewError("not found: %s" % ", ".join(missing))
-    where = Path(opts.root) if opts.root else (targets[0] if targets else Path.cwd())
-    where = where if where.is_dir() else where.parent
-    root = git_root(where.resolve())
-    if opts.root:  # an explicit project folder wins; git lists its files only when it is the git top folder
-        explicit = Path(opts.root).resolve()
-        in_git = root is not None and explicit == root.resolve()
-        root = explicit
+    if opts.root:
+        root = Path(opts.root).resolve()
+        if not root.is_dir():
+            raise ReviewError("--root is not a folder: %s" % opts.root)
     else:
-        in_git = root is not None
-    if targets:
-        root = root or Path(os.path.commonpath([str(t.resolve()) for t in targets]))
+        where = targets[0].resolve() if targets else Path.cwd()
+        top = git_root(where if where.is_dir() else where.parent)
+        root = top or Path(os.path.commonpath([str(t.resolve()) for t in targets] or [str(Path.cwd())]))
         root = root if root.is_dir() else root.parent
+    in_git = git_root(root) is not None  # git commands run in root, so a subfolder of a repo works too
+    explicit = set()
+    if targets:
         scope = "whole files: " + ", ".join(opts.paths)
         changes = {}
         for target in targets:
-            found = [target] if target.is_file() else [
-                p for p in sorted(target.rglob("*")) if p.is_file()
-                and (p.suffix in PYTHON or p.suffix in BRACE)
-                and not (SKIP_DIRS | TEST_DIRS) & set(p.relative_to(target).parts[:-1])
-                and not TEST_FILE.search(p.name)]
+            if target.is_file():
+                found = [target]
+            else:
+                found = [p for p in walk_sources(target, SKIP_DIRS | TEST_DIRS) if not TEST_FILE.search(p.name)]
             for path in found:
-                rel = Path(os.path.relpath(str(path.resolve()), str(root))).as_posix()
-                changes[rel] = None
+                try:
+                    rel = Path(os.path.relpath(str(path.resolve()), str(root))).as_posix()
+                except ValueError:  # another drive on Windows
+                    raise ReviewError("%s is outside the project folder %s; pass --root" % (path, root))
+                changes[rel] = Change(None)
+                if target.is_file():
+                    explicit.add(rel)  # a test file named on purpose is reviewed too
     else:
         if not in_git:
             raise ReviewError("not inside a git repository; name the files or folders to review")
         changes = changed_lines(root, opts.base, opts.staged)
-        scope = "staged changes" if opts.staged else \
-            ("changes since %s, plus uncommitted" % opts.base if opts.base else "uncommitted changes")
+        if opts.staged:
+            scope = "staged changes"
+        elif opts.base:
+            scope = "changes since %s, plus uncommitted" % opts.base
+        else:
+            scope = "uncommitted changes"
     config = load_config(root, opts.config)
     allowed = {float(n) for n in config["allowed_numbers"]}
     disabled = set(config["disabled_rules"])
     unread: list = []
+    listed, cut = project_files(root, in_git)
+    if cut:
+        unread.append("project has over %d source files: only the first %d were searched for callers"
+                      % (MAX_FILES, MAX_FILES))
     index = {}
-    for rel in dict.fromkeys(project_files(root, in_git) + [r for r in changes if not r.startswith("..")]):
+    for rel in dict.fromkeys(listed + [r for r in changes if not r.startswith("..")]):
         if (root / rel).is_file():
             info = read_file(root, rel, allowed, unread)
             if info:
@@ -812,23 +934,28 @@ def run_scan(opts) -> tuple[dict, int]:
             findings.append({"path": item.path, "line": item.line, "rule": rule,
                              "fix": "safe" if rule in SAFE_RULES else "risky", "name": item.name, "detail": detail})
 
-    for rel, lines in changes.items():
+    for rel, change in changes.items():
         info = index.get(rel)
-        if info is None or info.is_test:
+        if info is None or (info.is_test and rel not in explicit):
             continue
         for item in info.items:
-            span = set(range(item.start, item.end + 1))
-            if lines is not None and not span & lines:
+            # A class counts as changed only when its header or doc changed, not when one of its methods did.
+            last = item.head_end if item.kind == "class" and item.head_end else item.end
+            if not change.touches(item.start, last):
                 continue
+            if item.language == "python" and item.flags:
+                # A Python flag is a problem only where a caller passes a bare True/False; by keyword it reads well.
+                bare = {place for other in index.values() for name, place in other.bare_bools if name == item.short}
+                item.flags = [f for f in item.flags if item.positions.get(f) in bare]
             review_item(item, config, add)
             entry = {"path": rel, "line": item.line, "name": item.name, "kind": item.kind,
-                     "status": "new" if lines is None or span <= lines else "changed",
-                     "summary": (item.doc or "").strip().splitlines()[0] if item.doc and item.doc.strip() else ""}
+                     "status": "new" if change.covers(item.start, item.end) else "changed",
+                     "summary": item.doc.strip().splitlines()[0] if item.doc and item.doc.strip() else ""}
             if not item.short.startswith("__"):
                 entry.update(call_map(item, index, definitions))
             reviewed.append(entry)
         for number, text, code in info.comments:
-            if (lines is None or number in lines) and repeats_code(text, code):
+            if change.touches(number, number) and repeats_code(text, code):
                 findings.append({"path": rel, "line": number, "rule": "comment-repeats-code", "fix": "safe",
                                  "name": "", "detail": "comment repeats the code under it: %s" % text[:60]})
     findings = [f for f in findings if f["rule"] not in disabled]
@@ -946,7 +1073,7 @@ def detect_tests(root: Path) -> list[dict]:
     if pytest_marks:
         found.append({"command": "python -m pytest", "why": "pytest configuration"})
     else:
-        tests = [p for p in root.rglob("*.py") if TEST_FILE.search(p.name) and not SKIP_DIRS & set(p.parts)]
+        tests = [p for p in walk_sources(root) if p.suffix == ".py" and TEST_FILE.search(p.name)]
         if tests:
             folder = os.path.relpath(str(tests[0].parent), str(root))
             found.append({"command": 'python -m unittest discover -s "%s" -p "test_*.py"' % Path(folder).as_posix(),
@@ -1010,7 +1137,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(format_text(result))
     if opts.out:
-        Path(opts.out).write_text(format_markdown(result) + "\n", encoding="utf-8")
+        try:
+            Path(opts.out).write_text(format_markdown(result) + "\n", encoding="utf-8")
+        except OSError as exc:
+            print("error: cannot write %s: %s" % (opts.out, exc), file=sys.stderr)
+            return 2
     return code
 
 

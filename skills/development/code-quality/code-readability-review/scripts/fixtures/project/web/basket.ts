@@ -15,6 +15,10 @@ export class BasketView {
   line(name: string, cents: number): string {
     return name + ": " + formatPrice(cents);
   }
+
+  refresh = (cents: number): string => {
+    return formatPrice(cents);
+  };
 }
 
 function internalOnly(): number {

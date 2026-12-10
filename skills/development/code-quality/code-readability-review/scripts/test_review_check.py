@@ -88,6 +88,13 @@ class FixtureProject(unittest.TestCase):
         self.assertIn("missing-doc", rules_at(self.result, "web/basket.ts", "BasketView"))
         self.assertNotIn("missing-doc", rules_at(self.result, "web/basket.ts", "internalOnly"))  # not exported
 
+    def test_typescript_class_field_arrow_function(self):
+        self.assertIn("missing-doc", rules_at(self.result, "web/basket.ts", "BasketView.refresh"))
+
+    def test_calls_inside_string_templates_are_found(self):
+        callers = self.items[("jvm/Basket.kt", "Basket.total")]["callers"]
+        self.assertIn("Basket.describe", {c["in"] for c in callers})
+
     def test_tests_are_callers_but_not_reviewed(self):
         self.assertFalse([e for e in self.result["items"] if e["path"].startswith("tests/")])
         callers = self.items[("shop/cart.py", "Cart.total")]["callers"]
@@ -106,9 +113,9 @@ class FixtureProject(unittest.TestCase):
     def test_pattern_call_map_is_best_effort(self):
         total = self.items[("jvm/Basket.kt", "Basket.total")]
         self.assertTrue(total["confidence"].startswith("best effort"))
-        self.assertEqual([(c["path"], c["in"]) for c in total["callers"]], [("jvm/Invoice.java", "Invoice.render")])
+        self.assertIn(("jvm/Invoice.java", "Invoice.render"), {(c["path"], c["in"]) for c in total["callers"]})
         fmt = self.items[("web/basket.ts", "formatPrice")]
-        self.assertEqual([c["in"] for c in fmt["callers"]], ["BasketView.line"])
+        self.assertEqual([c["in"] for c in fmt["callers"]], ["BasketView.line", "BasketView.refresh"])
 
     def test_no_callers_is_reported(self):
         self.assertEqual(self.items[("shop/cart.py", "process")]["callers"], [])
@@ -176,6 +183,60 @@ class Rules(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("unknown setting", err)
 
+    def test_lambdas_are_not_nesting(self):
+        source = '''/** Totals of the positive prices, per group. */
+fun totals(groups: List<List<Int>>): List<Int> {
+    if (groups.isNotEmpty()) {
+        return groups.map { group -> group.filter { it > 0 }.map { it }.sum() }
+    }
+    return emptyList()
+}
+'''
+        result = self.scan_source("Totals.kt", source)
+        self.assertNotIn("deep-nesting", {f["rule"] for f in result["findings"]})
+        nested = source.replace("return groups.map", "for (g in groups) { if (g.isEmpty()) { while (true) "
+                                "{ break } } }\n        return groups.map")
+        result = self.scan_source("Totals.kt", nested)
+        self.assertIn("deep-nesting", {f["rule"] for f in result["findings"]})
+
+    def test_setter_bool_is_not_a_flag(self):
+        source = ('class Light:\n    """A lamp."""\n\n'
+                  '    def set_on(self, on: bool):\n        """Switch the lamp on or off."""\n        self.on = on\n')
+        self.assertEqual(self.scan_source("light.py", source)["findings"], [])
+
+    def test_python_flag_passed_by_keyword_is_fine(self):
+        source = ('def export(rows, compress=False):\n    """Write rows to the export folder."""\n    return rows\n\n\n'
+                  'def run():\n    """Export nothing, compressed."""\n    return export([], compress=True)\n')
+        self.assertEqual(self.scan_source("export.py", source)["findings"], [])
+        bare = source.replace("compress=True", "True")
+        self.assertIn("flag-param", {f["rule"] for f in self.scan_source("export.py", bare)["findings"]})
+
+    def test_tool_pragmas_are_not_repeating_comments(self):
+        source = ('def count_items(items):\n    """Number of items."""\n'
+                  '    # noqa: items\n    return len(items)\n')
+        self.assertEqual(self.scan_source("count.py", source)["findings"], [])
+
+    def test_config_types_are_checked(self):
+        for bad, message in (({"max_params": "5"}, "whole number"), ({"allowed_numbers": ["x"]}, "numbers"),
+                             ({"disabled_rules": ["no-such-rule"]}, "unknown rule")):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "a.py").write_text("x = 1\n", encoding="utf-8")
+                (root / ".readability-review.json").write_text(json.dumps(bad), encoding="utf-8")
+                code, _, err = run("scan", root / "a.py", "--root", root)
+            self.assertEqual(code, 2, bad)
+            self.assertIn(message, err)
+
+    def test_test_file_named_on_purpose_is_reviewed(self):
+        code, result = scan_json(PROJECT / "tests" / "test_cart.py", "--root", PROJECT)
+        self.assertIn("test_total_is_zero_for_empty_cart", {e["name"] for e in result["items"]})
+
+    def test_unwritable_out_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, err = run("scan", PROJECT / "shop", "--root", PROJECT, "--out", Path(tmp) / "no" / "r.md")
+        self.assertEqual(code, 2)
+        self.assertIn("cannot write", err)
+
     def test_syntax_error_is_reported_not_fatal(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -241,6 +302,33 @@ class GitDiff(unittest.TestCase):
         self.assertEqual(self.scan("--staged")["items"], [])
         self.git("add", "extra.py")
         self.assertEqual([e["name"] for e in self.scan("--staged")["items"]], ["helper"])
+
+    def test_deleted_lines_mark_the_function_changed(self):
+        path = self.root / "calc.py"
+        path.write_text('def double(n):\n    return n * 2\n\n\ndef triple(n):\n    """Three times n."""\n'
+                        '    n = n\n    return n * 3\n', encoding="utf-8")
+        self.git("commit", "-q", "-am", "longer triple")
+        path.write_text(path.read_text(encoding="utf-8").replace("    n = n\n", ""), encoding="utf-8")
+        self.assertEqual([e["name"] for e in self.scan()["items"]], ["triple"])
+
+    def test_class_is_not_reviewed_for_a_method_change(self):
+        path = self.root / "shapes.py"
+        path.write_text('class Square:\n    def __init__(self, side):\n        self.side = side\n\n'
+                        '    def area(self):\n        """Area in square units."""\n        return self.side ** 2\n',
+                        encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "shapes")
+        path.write_text(path.read_text(encoding="utf-8").replace("** 2", "* self.side"), encoding="utf-8")
+        self.assertEqual([e["name"] for e in self.scan()["items"]], ["Square.area"])
+
+    def test_root_may_be_a_subfolder(self):
+        (self.root / "pkg").mkdir()
+        (self.root / "pkg" / "mod.py").write_text("def helper(x):\n    return x\n", encoding="utf-8")
+        (self.root / "other.py").write_text("def tmp(x):\n    return x\n", encoding="utf-8")
+        code, out, err = run("scan", "--root", self.root / "pkg", "--format", "json")
+        self.assertEqual(code, 0, err)
+        result = json.loads(out)
+        self.assertEqual([(e["path"], e["name"]) for e in result["items"]], [("mod.py", "helper")])
 
     def test_base_branch(self):
         self.git("checkout", "-q", "-b", "feature")
