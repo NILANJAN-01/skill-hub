@@ -101,7 +101,7 @@ def repeats_name(summary: str, name: str) -> bool:
 
 def repeats_code(comment: str, code: str) -> bool:
     """True when a line comment only restates the identifiers of the code line under it."""
-    if PRAGMA.match(comment):
+    if PRAGMA.match(comment) or re.match(r"[-=*#~_+]{3,}", comment):  # tool pragmas and section separators
         return False
     said = set(words(comment)) - set(FILLER)
     return bool(said) and len(said) <= 4 and said <= set(words(code))
@@ -934,10 +934,11 @@ def run_scan(opts) -> tuple[dict, int]:
             findings.append({"path": item.path, "line": item.line, "rule": rule,
                              "fix": "safe" if rule in SAFE_RULES else "risky", "name": item.name, "detail": detail})
 
+    myself = Path(__file__).resolve()
     for rel, change in changes.items():
         info = index.get(rel)
-        if info is None or (info.is_test and rel not in explicit):
-            continue
+        if info is None or (info.is_test and rel not in explicit) or (root / rel).resolve() == myself:
+            continue  # tests unless named, and this checker when it is copied into the project
         for item in info.items:
             # A class counts as changed only when its header or doc changed, not when one of its methods did.
             last = item.head_end if item.kind == "class" and item.head_end else item.end
@@ -963,6 +964,8 @@ def run_scan(opts) -> tuple[dict, int]:
     findings.sort(key=lambda f: (f["path"], f["line"], order.index(f["rule"])))
     result = {"scope": scope, "root": root.as_posix(), "files": sorted({e["path"] for e in reviewed}),
               "items": reviewed, "findings": findings, "unread": unread, "config": config}
+    if opts.only:  # the other kind is left out of the report and of --fail-on
+        result["findings"] = findings = [f for f in findings if f["fix"] == opts.only]
     fail = {"any": {"safe", "risky"}, "safe": {"safe"}, "risky": {"risky"}}.get(opts.fail_on, set())
     return result, (1 if any(f["fix"] in fail for f in findings) else 0)
 
@@ -979,16 +982,16 @@ def caller_text(entry: dict, limit: int = 8) -> str:
     return "; ".join(shown) + more
 
 
-def format_text(result: dict) -> str:
-    """The compact report printed by default."""
+def format_text(result: dict, call_map_shown: bool = True) -> str:
+    """The compact report printed by default; without the call map for hooks."""
     safe = sum(1 for f in result["findings"] if f["fix"] == "safe")
     out = ["code-readability-review: %s; %d file(s), %d changed function(s) and class(es); %d safe, %d risky finding(s)"
            % (result["scope"], len(result["files"]), len(result["items"]), safe, len(result["findings"]) - safe)]
     for f in result["findings"]:
         out.append("%-5s %-20s %s:%d  %s" % (f["fix"], f["rule"], f["path"], f["line"], f["detail"]))
-    if result["items"]:
+    if result["items"] and call_map_shown:
         out.append("call map:")
-    for e in result["items"]:
+    for e in result["items"] if call_map_shown else []:
         if "callers" not in e:
             continue
         out.append("  %s %s (%s:%d, %s) [%s]" % (e["kind"], e["name"], e["path"], e["line"], e["status"],
@@ -1100,6 +1103,8 @@ def main(argv: list[str] | None = None) -> int:
     scan.add_argument("--config", help="limits file (default: %s at the project root)" % CONFIG_FILE)
     scan.add_argument("--format", choices=["text", "md", "json"], default="text")
     scan.add_argument("--out", help="also write the Markdown report to this file")
+    scan.add_argument("--only", choices=["safe", "risky"], help="report only findings of this kind")
+    scan.add_argument("--no-call-map", action="store_true", help="leave the call map out of the text report")
     scan.add_argument("--fail-on", choices=["any", "safe", "risky"], help="exit 1 when a finding of this kind exists")
     sub.add_parser("config", help="print the default limits (save as %s to change them)" % CONFIG_FILE)
     tests = sub.add_parser("detect-tests", help="guess the project's test and build commands")
@@ -1135,7 +1140,7 @@ def main(argv: list[str] | None = None) -> int:
     elif opts.format == "md":
         print(format_markdown(result))
     else:
-        print(format_text(result))
+        print(format_text(result, not opts.no_call_map))
     if opts.out:
         try:
             Path(opts.out).write_text(format_markdown(result) + "\n", encoding="utf-8")

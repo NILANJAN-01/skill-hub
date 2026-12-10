@@ -844,7 +844,12 @@
         "who calls",
         "where is it called",
         "reviewer guide",
-        "easy to review"
+        "easy to review",
+        "writes code without docs",
+        "always document",
+        "enforce documentation",
+        "every code change",
+        "agent writes code"
       ]
     },
     "code-documentation": {

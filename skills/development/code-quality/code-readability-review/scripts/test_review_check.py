@@ -216,6 +216,27 @@ fun totals(groups: List<List<Int>>): List<Int> {
                   '    # noqa: items\n    return len(items)\n')
         self.assertEqual(self.scan_source("count.py", source)["findings"], [])
 
+    def test_section_separator_is_not_a_repeating_comment(self):
+        source = '# ---------------- review\ndef review(x):\n    """Check x."""\n    return x\n'
+        self.assertEqual(self.scan_source("sep.py", source)["findings"], [])
+
+    def test_checker_copied_into_a_project_skips_itself(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tools").mkdir()
+            shutil.copy(HERE / "review_check.py", root / "tools" / "review_check.py")
+            done = subprocess.run([sys.executable, str(root / "tools" / "review_check.py"), "scan", "tools",
+                                   "--root", str(root), "--format", "json"], cwd=str(root), capture_output=True,
+                                  text=True)
+        self.assertEqual(json.loads(done.stdout)["items"], [], done.stderr)
+
+    def test_only_and_no_call_map(self):
+        code, out, _ = run("scan", PROJECT / "shop", "--root", PROJECT, "--only", "safe", "--no-call-map")
+        self.assertNotIn("risky", out.split("\n", 1)[1])
+        self.assertNotIn("call map:", out)
+        self.assertEqual(run("scan", PROJECT / "shop" / "checkout.py", "--root", PROJECT, "--only", "safe",
+                             "--fail-on", "any")[0], 0)
+
     def test_config_types_are_checked(self):
         for bad, message in (({"max_params": "5"}, "whole number"), ({"allowed_numbers": ["x"]}, "numbers"),
                              ({"disabled_rules": ["no-such-rule"]}, "unknown rule")):

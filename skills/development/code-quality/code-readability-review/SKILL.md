@@ -19,6 +19,7 @@ Make a change easy for a human to review: every changed function and class has a
 - "Review this for readability", "make this code human readable", "clean up what the agent wrote".
 - Before a pull request or a human review of AI-written code: produce the reviewer guide.
 - As a gate: fail a pre-commit hook or CI job when changed code has readability findings.
+- "The AI writes code without docs": make every agent follow the rules on every change (see below).
 
 ## When NOT to use
 
@@ -63,6 +64,19 @@ Make a change easy for a human to review: every changed function and class has a
 
 The checker finds the problems a script can see. It does not judge whether a doc is true or a name is apt. Read the code, and never write filler to clear a finding.
 
+## Make agents follow the rules while they write code
+
+A skill loads only when a request matches it, so "build a login page" does not load this one, and the agent writes code by its own habits. To make every agent in a project follow the rules on **every** change, put them in the instruction files agents read at the start of each session:
+
+```bash
+python scripts/install_rules.py install --project <project folder>           # dry run: prints the plan
+python scripts/install_rules.py install --project <project folder> --hook --yes
+```
+
+It writes a marked rules block ([assets/rules-block.md](assets/rules-block.md)) into `AGENTS.md` (created if missing) and into the other agent instruction files the project already has (`GEMINI.md`, `.github/copilot-instructions.md`, and others), unless a file just points at `AGENTS.md`. Name more files with `--also`. It also copies the checker to `tools/review_check.py` (`--vendor` changes the folder). `--hook` adds a git pre-commit hook that blocks commits whose staged changes lack docs or have stale docs. That hook is the one check an agent cannot skip. Running it again updates everything in place. `status` shows what is installed, and `remove --hook --yes` takes it all out. Without `--yes` nothing is written. A hook or checker the script did not write is never replaced.
+
+Ask the user before running it with `--yes`: it changes their project's files. Agents read these files when a session starts, so open sessions must be reloaded.
+
 ## As a sub-agent
 
 [assets/reviewer-agent.md](assets/reviewer-agent.md) is a ready brief for a separate reviewer agent, so a long review does not fill the main conversation. If your agent supports custom sub-agents or modes, create one from it, adapting the header to the format your agent uses. Otherwise follow the procedure above directly.
@@ -70,7 +84,7 @@ The checker finds the problems a script can see. It does not judge whether a doc
 ## As a gate in hooks and CI
 
 ```bash
-python scripts/review_check.py scan --staged --fail-on safe        # pre-commit: block undocumented changes
+python scripts/review_check.py scan --staged --only safe --no-call-map --fail-on safe   # pre-commit
 python scripts/review_check.py scan --base origin/main --fail-on safe   # CI on a pull request
 ```
 
