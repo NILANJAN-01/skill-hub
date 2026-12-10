@@ -120,7 +120,7 @@ class FixtureProject(unittest.TestCase):
             target = Path(tmp) / "review.md"
             code, _, _ = run("scan", PROJECT, "--root", PROJECT, "--out", target)
             text = target.read_text(encoding="utf-8")
-        for heading in ("# Readable code review", "## Reviewer guide", "## Findings", "## Verification"):
+        for heading in ("# Code readability review", "## Reviewer guide", "## Findings", "## Verification"):
             self.assertIn(heading, text)
         self.assertIn("| `shop/cart.py:12` | missing-doc | safe | open |", text)
 
@@ -133,7 +133,7 @@ class Rules(unittest.TestCase):
             root = Path(tmp)
             (root / name).write_text(source, encoding="utf-8")
             if config is not None:
-                (root / ".readable-review.json").write_text(json.dumps(config), encoding="utf-8")
+                (root / ".readability-review.json").write_text(json.dumps(config), encoding="utf-8")
             return scan_json(root / name, "--root", root)[1]
 
     def test_elif_chain_is_not_nesting(self):
@@ -171,7 +171,7 @@ class Rules(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "a.py").write_text("x = 1\n", encoding="utf-8")
-            (root / ".readable-review.json").write_text('{"max_lines": 10}', encoding="utf-8")
+            (root / ".readability-review.json").write_text('{"max_lines": 10}', encoding="utf-8")
             code, _, err = run("scan", root / "a.py", "--root", root)
         self.assertEqual(code, 2)
         self.assertIn("unknown setting", err)

@@ -828,7 +828,7 @@
         "should it throw"
       ]
     },
-    "readable-code-review": {
+    "code-readability-review": {
       "keywords": [
         "readability",
         "readable",

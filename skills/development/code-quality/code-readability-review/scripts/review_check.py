@@ -16,7 +16,7 @@ changed lines are reviewed, so old code does not bury the change.
 
 Python is read with its own parser. Kotlin, Java, TypeScript and JavaScript are read by pattern: their
 findings and call map are best effort. A call map entry is "exact" only for Python when the project has
-a single definition with that name. Limits come from .readable-review.json at the project root, if any.
+a single definition with that name. Limits come from .readability-review.json at the project root, if any.
 It only reads files, except the report file named by --out. Standard library only, Python 3.8+.
 The doc checks follow the same rules as code-documentation's doc_audit.py; keep the two in step.
 """
@@ -46,7 +46,7 @@ TEST_DIRS = {"test", "tests", "androidTest", "__tests__"}
 TEST_FILE = re.compile(r"^test_.*\.py$|_test\.py$|(Test|Tests|IT)\.(java|kt)$|\.(test|spec)\.[tj]sx?$|\.d\.ts$")
 MAX_BYTES = 2_000_000
 MAX_FILES = 5000
-CONFIG_FILE = ".readable-review.json"
+CONFIG_FILE = ".readability-review.json"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 DEFAULTS = {
@@ -855,7 +855,7 @@ def caller_text(entry: dict, limit: int = 8) -> str:
 def format_text(result: dict) -> str:
     """The compact report printed by default."""
     safe = sum(1 for f in result["findings"] if f["fix"] == "safe")
-    out = ["readable-code-review: %s; %d file(s), %d changed function(s) and class(es); %d safe, %d risky finding(s)"
+    out = ["code-readability-review: %s; %d file(s), %d changed function(s) and class(es); %d safe, %d risky finding(s)"
            % (result["scope"], len(result["files"]), len(result["items"]), safe, len(result["findings"]) - safe)]
     for f in result["findings"]:
         out.append("%-5s %-20s %s:%d  %s" % (f["fix"], f["rule"], f["path"], f["line"], f["detail"]))
@@ -878,7 +878,7 @@ def format_markdown(result: dict) -> str:
     """The reviewer report: summary, reviewer guide with call map, findings table and verification."""
     safe = sum(1 for f in result["findings"] if f["fix"] == "safe")
     risky = len(result["findings"]) - safe
-    out = ["# Readable code review", "",
+    out = ["# Code readability review", "",
            "**Scope:** %s  " % result["scope"],
            "**Reviewed:** %d file(s), %d function(s) and class(es)  " % (len(result["files"]), len(result["items"])),
            "**Findings:** %d safe, %d risky" % (safe, risky), "",

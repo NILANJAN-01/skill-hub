@@ -1,14 +1,14 @@
 ---
-name: readable-code-review
+name: code-readability-review
 description: "Review code (often AI-written) so a human can read and review it: flags missing or useless doc comments, vague names, long or deeply nested functions, flag parameters and magic numbers in changed lines, maps who calls each changed function, applies safe doc fixes, asks before risky ones, verifies with tests and writes a reviewer guide. Use when asked to review code for readability, make AI-written code human readable, or prepare a diff or PR for human review."
 license: MIT
 compatibility: The checker needs Python 3.8+ (standard library only); git for reviewing changes (named files work without it). Works with any agent that can run Python. Python is parsed fully; Kotlin, Java, TypeScript and JavaScript are read by pattern.
 metadata:
-  title: "Readable code review: review, fix and explain changed code"
+  title: "Code readability review: review, fix and explain changed code"
   category: code-quality-tools
 ---
 
-# Readable code review
+# Code readability review
 
 Make a change easy for a human to review: every changed function and class has a true doc comment, plain names and a shape a reader can follow, and the reviewer gets a guide that says what changed, why, and who calls it.
 
@@ -57,7 +57,7 @@ Make a change easy for a human to review: every changed function and class has a
    Run the tests or build, then run `scan` again. If a fix breaks something, undo that fix and mark it `reverted` with the error. If no command is found, ask the user for one. Without one, keep only the safe fixes, mark the report **not verified by tests**, and apply no risky fix.
 8. **Write the report.**
    ```bash
-   python scripts/review_check.py scan --format md --out <temp folder>/readable-review.md
+   python scripts/review_check.py scan --format md --out <temp folder>/readability-review.md
    ```
    The report has a summary, a reviewer guide with the call map, a findings table and a verification section. Fill in what only you know: for each file, one or two sentences on what it does now and **why** it changed. Set each finding's Status to `applied`, `waiting`, `skipped` (with reason) or `reverted`. List the commands you ran and their results. Show it to the user. It can go straight into a PR description.
 
@@ -78,7 +78,7 @@ python scripts/review_check.py scan --base origin/main --fail-on safe   # CI on 
 
 ## Limits per project
 
-`python scripts/review_check.py config` prints the defaults: 40 code lines per function, nesting 3, 5 parameters, numbers 0, 1 and 2 allowed, and a list of vague names. Save changes as `.readable-review.json` at the project root. Keys: `max_function_lines`, `max_nesting`, `max_params`, `allowed_numbers`, `vague_names`, `extra_vague_names`, `disabled_rules`.
+`python scripts/review_check.py config` prints the defaults: 40 code lines per function, nesting 3, 5 parameters, numbers 0, 1 and 2 allowed, and a list of vague names. Save changes as `.readability-review.json` at the project root. Keys: `max_function_lines`, `max_nesting`, `max_params`, `allowed_numbers`, `vague_names`, `extra_vague_names`, `disabled_rules`.
 
 ## Troubleshooting
 
@@ -89,7 +89,7 @@ python scripts/review_check.py scan --base origin/main --fail-on safe   # CI on 
 | Callers missing (Kotlin, Java, TS, JS) | Read by pattern: check with a text search; calls inside string templates or trailing lambdas are missed |
 | A caller list full of unrelated calls | The name is common (`get`, `add`, `run`); the confidence says so. Check the call sites by hand |
 | `not read: ...` | The file has a syntax error or is too large; review it by hand |
-| Too many findings on old code | Review the diff, not whole files; raise limits in `.readable-review.json` |
+| Too many findings on old code | Review the diff, not whole files; raise limits in `.readability-review.json` |
 
 ## References
 

@@ -494,6 +494,13 @@ Install the whole category: `--plugin code-quality-tools`
 - “Which public functions in this repo have no documentation? Fix the most important ones first.”
 - “Document this repository so a new developer can understand and extend it.”
 
+### Code readability review: review, fix and explain changed code
+
+[`code-readability-review`](../skills/development/code-quality/code-readability-review/SKILL.md) · install: `--skill code-readability-review`
+
+- “Review my uncommitted changes for readability and fix the missing docs before I open the PR.”
+- “The agent wrote this whole feature branch; make it human readable and tell me who calls each changed function.”
+
 ### Coding standards: Python, Kotlin, Java, TypeScript
 
 [`coding-standards`](../skills/development/code-quality/coding-standards/SKILL.md) · install: `--skill coding-standards`
@@ -512,13 +519,6 @@ Install the whole category: `--plugin code-quality-tools`
 - “CI's lint job is failing; find and fix the lint errors.”
 - “Check my Java and Kotlin code for lint issues with Checkstyle, detekt and ktlint.”
 - “Set up linting for this Go and TypeScript repo.”
-
-### Readable code review: review, fix and explain changed code
-
-[`readable-code-review`](../skills/development/code-quality/readable-code-review/SKILL.md) · install: `--skill readable-code-review`
-
-- “Review my uncommitted changes for readability and fix the missing docs before I open the PR.”
-- “The agent wrote this whole feature branch; make it human readable and tell me who calls each changed function.”
 
 ## Playwright: E2E tests, debugging, CI & browser agent
 
