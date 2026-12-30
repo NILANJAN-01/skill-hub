@@ -38,6 +38,34 @@ def by_skill(result: dict) -> dict:
     return {t["skill"]: t for t in result["tasks"] if t["skill"]}
 
 
+class HookNoise(unittest.TestCase):
+    """The hook must add nothing for messages nobody typed, and little for long ones."""
+
+    def test_messages_from_agents_and_tools_are_not_routed(self):
+        for text in ('Another session sent a message:\n<agent-message from="a1">analyse the crash log</agent-message>',
+                     "<task-notification>report written</task-notification>",
+                     "[Subagent hand-back] write a report"):
+            self.assertEqual(d.typed_request(text), "", text)
+
+    def test_pasted_blocks_and_code_are_left_out(self):
+        text = 'explain this\n<pasted_content id="1">write a report</pasted_content>\n```\nrebase main\n```'
+        self.assertEqual(d.typed_request(text), "explain this")
+        self.assertEqual(d.typed_request("is a < b and c > d here"), "is a < b and c > d here")
+
+    @unittest.skipIf(ROUTER is None, "skill-router is not installed next to skill-dispatcher")
+    def test_long_text_gives_at_most_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            story = "\n".join(["Rebase the feature branch onto main."] + ["Then we had lunch and talked."] * 12)
+            out = d.hook_text(run(story, fixture_skills(tmp)), True)
+            self.assertLessEqual(len(out.splitlines()), 1)
+
+    @unittest.skipIf(ROUTER is None, "skill-router is not installed next to skill-dispatcher")
+    def test_output_stays_under_the_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = "; also ".join(["analyse the crash log " + "x" * 700, "rebase my feature branch onto main " + "y" * 700])
+            self.assertLessEqual(len(d.hook_text(run(text, fixture_skills(tmp)), True)), d.HOOK_MAX_CHARS)
+
+
 @unittest.skipIf(ROUTER is None, "skill-router is not installed next to skill-dispatcher")
 class Waves(unittest.TestCase):
     def test_independent_parts_share_the_first_wave(self):

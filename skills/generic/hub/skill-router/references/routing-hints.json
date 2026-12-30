@@ -1,5 +1,5 @@
 {
-  "_about": "Extra words and phrases people use for a skill, and inputs it needs. Edit freely; skills not listed are matched on name and description only. needs kinds: url, file, image, video, python-file, repo, device.",
+  "_about": "Extra words and phrases people use for a skill, and inputs it needs. Edit freely; skills not listed are matched on name and description only. needs kinds: url, file, image, video, python-file, repo, device. requires: the request must contain one of these word beginnings, or the match is only a weak guess.",
   "skills": {
     "coding-standards": {
       "keywords": [
@@ -72,6 +72,22 @@
       ],
       "needs": [
         "image"
+      ],
+      "requires": [
+        "image",
+        "screenshot",
+        "screen shot",
+        "picture",
+        "photo",
+        "pixel",
+        "icon",
+        "palette",
+        "ocr",
+        ".png",
+        ".jpg",
+        "png",
+        "jpg",
+        "webp"
       ]
     },
     "video-inspector": {
@@ -89,6 +105,15 @@
       ],
       "needs": [
         "video"
+      ],
+      "requires": [
+        "video",
+        "recording",
+        "frame",
+        "clip",
+        ".mp4",
+        "mp4",
+        "mov"
       ]
     },
     "python-unit-test": {
@@ -106,6 +131,12 @@
       ],
       "needs": [
         "python-file"
+      ],
+      "requires": [
+        "test",
+        "coverage",
+        "pytest",
+        "unittest"
       ]
     },
     "kotlin-unit-test": {
@@ -118,7 +149,12 @@
         "unit test",
         "kotlin test"
       ],
-      "needs": []
+      "needs": [],
+      "requires": [
+        "test",
+        "coverage",
+        "junit"
+      ]
     },
     "python-tutor": {
       "keywords": [
@@ -203,7 +239,21 @@
         "write-up",
         "incident report"
       ],
-      "needs": []
+      "needs": [],
+      "requires": [
+        "blog",
+        "cv",
+        "resume",
+        "résumé",
+        "letter",
+        "article",
+        "document",
+        "readme",
+        "report",
+        "post",
+        "writ",
+        "ticket"
+      ]
     },
     "url-to-skill": {
       "keywords": [
@@ -233,6 +283,13 @@
       ],
       "needs": [
         "file"
+      ],
+      "requires": [
+        "pdf",
+        "book",
+        "skill",
+        "manual",
+        "handbook"
       ]
     },
     "gitlab-ci-debugging": {
@@ -290,7 +347,10 @@
         "is there a skill",
         "find a skill"
       ],
-      "needs": []
+      "needs": [],
+      "requires": [
+        "skill"
+      ]
     },
     "skill-orchestrator": {
       "keywords": [
@@ -319,8 +379,7 @@
       "phrases": [
         "write playwright",
         "playwright tests for",
-        "page object",
-        "end to end test"
+        "page object"
       ]
     },
     "playwright-debugging": {
@@ -449,13 +508,14 @@
         "failed",
         "slow",
         "rerun",
-        "log.html"
+        "log.html",
+        "fail",
+        "failing"
       ],
       "phrases": [
         "robot run failed",
         "robot tests failed",
-        "robot framework failed",
-        "why did"
+        "robot framework failed"
       ]
     },
     "robotframework-ci": {
@@ -517,7 +577,10 @@
         "androidjunitrunner",
         "elementnotfoundexception",
         "staleobjectexception",
-        "shard"
+        "shard",
+        "flaky",
+        "fail",
+        "failing"
       ],
       "phrases": [
         "am instrument",
@@ -583,7 +646,9 @@
         "flaky",
         "report",
         "consolelauncher",
-        "rerun"
+        "rerun",
+        "fail",
+        "failing"
       ],
       "phrases": [
         "junit results",
@@ -631,6 +696,15 @@
         "contract test",
         "status code",
         "web application api"
+      ],
+      "requires": [
+        "test",
+        "check",
+        "verif",
+        "valid",
+        "contract",
+        "postman",
+        "assur"
       ]
     },
     "context-handoff": {
@@ -819,7 +893,8 @@
         "document my code",
         "no docstring",
         "missing docstrings",
-        "explain this code"
+        "explain this code",
+        "docstring"
       ]
     },
     "cypress-test-authoring": {
@@ -834,7 +909,10 @@
     },
     "cypress-run-debug": {
       "keywords": [
-        "cypress"
+        "cypress",
+        "flaky",
+        "fail",
+        "failing"
       ],
       "phrases": [
         "cypress run failed",
@@ -857,7 +935,10 @@
     },
     "pytest-run-debug": {
       "keywords": [
-        "junitxml"
+        "junitxml",
+        "flaky",
+        "fail",
+        "failing"
       ],
       "phrases": [
         "pytest failed",
@@ -1133,7 +1214,18 @@
         "llm security",
         "ai generated code"
       ],
-      "needs": []
+      "needs": [],
+      "requires": [
+        "llm",
+        "prompt",
+        "chatbot",
+        "ai ",
+        "agent",
+        "model",
+        "inject",
+        "gpt",
+        "claude"
+      ]
     },
     "git-getting-started": {
       "keywords": [
@@ -1185,6 +1277,178 @@
         "change a commit message"
       ]
     },
+    "bug-diagnosis": {
+      "keywords": [
+        "broken",
+        "diagnose",
+        "root",
+        "cause",
+        "hang",
+        "slow",
+        "incorrect",
+        "flaky",
+        "regression"
+      ],
+      "phrases": [
+        "fix a bug",
+        "fix the bug",
+        "fix this bug",
+        "a bug in",
+        "find out why",
+        "find the cause",
+        "used to work",
+        "stopped working",
+        "root cause",
+        "throws an error",
+        "debug this",
+        "hangs",
+        "freezes",
+        "times out",
+        "under load",
+        "intermittent"
+      ]
+    },
+    "change-review": {
+      "keywords": [
+        "reviewer",
+        "diff"
+      ],
+      "phrases": [
+        "review my pull request",
+        "review this pr",
+        "review my pr",
+        "review this branch",
+        "review the diff",
+        "review my code",
+        "review this code",
+        "review my changes",
+        "code review",
+        "merge request"
+      ]
+    },
+    "spec-implement": {
+      "keywords": [
+        "implement",
+        "endpoint",
+        "tdd"
+      ],
+      "phrases": [
+        "test first",
+        "write a rest api",
+        "build an endpoint",
+        "implement the",
+        "implement this",
+        "implement task"
+      ]
+    },
+    "clarify-requirements": {
+      "keywords": [
+        "grill",
+        "idea",
+        "vague"
+      ],
+      "phrases": [
+        "grill me",
+        "challenge my plan",
+        "before coding",
+        "before we build",
+        "add login",
+        "thought it through"
+      ]
+    },
+    "spec-writing": {
+      "keywords": [
+        "spec",
+        "prd",
+        "requirement",
+        "acceptance"
+      ],
+      "phrases": [
+        "write a spec",
+        "acceptance criteria",
+        "into requirements",
+        "write requirements"
+      ]
+    },
+    "spec-to-tasks": {
+      "keywords": [
+        "ticket",
+        "slice",
+        "backlog"
+      ],
+      "phrases": [
+        "into tickets",
+        "into tasks",
+        "break this",
+        "user stories"
+      ]
+    },
+    "ship-change": {
+      "keywords": [
+        "rollback",
+        "changelog"
+      ],
+      "phrases": [
+        "pr description",
+        "pull request description",
+        "release notes",
+        "ready to release",
+        "ready to ship",
+        "open a pr"
+      ]
+    },
+    "ai-project-setup": {
+      "keywords": [
+        "agents.md"
+      ],
+      "phrases": [
+        "ai coding agents",
+        "ai-driven development",
+        "ai driven",
+        "write an agents.md"
+      ]
+    },
+    "test-strategy": {
+      "phrases": [
+        "test plan",
+        "test strategy",
+        "what to test",
+        "test cases for",
+        "regression scope"
+      ]
+    },
+    "domain-profiles": {
+      "keywords": [
+        "compliance",
+        "automotive",
+        "banking",
+        "payments",
+        "iso",
+        "aaos"
+      ],
+      "phrases": [
+        "qa team",
+        "compliance evidence"
+      ]
+    },
+    "aosp-platform": {
+      "keywords": [
+        "sepolicy",
+        "avc",
+        "vhal",
+        "hal",
+        "aosp",
+        "soong",
+        "lunch"
+      ],
+      "phrases": [
+        "avc: denied",
+        "vehicle hal",
+        "vendor property",
+        "vendor service",
+        "build aosp"
+      ]
+    },
     "git-collaboration": {
       "keywords": [
         "password",
@@ -1194,6 +1458,18 @@
       "phrases": [
         "asks for my password",
         "permission denied (publickey)"
+      ]
+    },
+    "contribute-skill": {
+      "requires": [
+        "skill"
+      ]
+    },
+    "lint-checker": {
+      "keywords": [
+        "linter",
+        "eslint",
+        "ruff"
       ]
     }
   }

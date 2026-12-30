@@ -4,6 +4,8 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- Improved: `skill-router` uses the project's stack, ignores words that fit any request, and suggests nothing when unsure. `evals/routing.json` measures it, and CI fails if accuracy drops.
+- Fixed: the `skill-dispatcher` hook answered messages sent by other agents and tools, and could add over 10 KB to a prompt. It now ignores them, leaves out pasted text and code, and stays under 3,000 characters.
 - New skills for spec-driven development with AI (`spec-driven-tools`): `ai-project-setup`, `clarify-requirements`, `spec-writing`, `spec-to-tasks`, `spec-implement`, `bug-diagnosis`, `change-review`, `ship-change`, `test-strategy` and `domain-profiles` (automotive, Android Automotive and AOSP, banking, web, desktop, QA).
 - New skill: `aosp-platform` (new `aosp-tools` plugin). Checked against the official documentation; its commands were not run in an AOSP source tree.
 - New `skill-orchestrator` workflow: `spec-driven-feature`.

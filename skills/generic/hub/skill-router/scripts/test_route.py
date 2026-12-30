@@ -127,6 +127,57 @@ class CypressAndPytestRouting(unittest.TestCase):
                 self.assertEqual(r.route(prompt, reg, hints)["parts"][0]["skill"], skill)
 
 
+class Stack(unittest.TestCase):
+    """The project's own tools decide between rival skills."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def write(self, rel, text=""):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def test_detects_from_names_and_manifests(self):
+        self.write("package.json", '{"devDependencies": {"@playwright/test": "1"}}')
+        self.write("app/build.gradle.kts", 'plugins { id("com.android.application") }')
+        self.write("app/src/Main.kt")
+        self.assertEqual(r.detect_stack(self.root), {"web", "playwright", "gradle", "android", "kotlin"})
+
+    def test_ignores_dependencies_and_hidden_folders(self):
+        self.write("node_modules/x/cypress.config.js")
+        self.write(".venv/lib/conftest.py")
+        self.assertEqual(r.detect_stack(self.root), set())
+
+    def test_stack_picks_between_rivals_and_a_named_tool_wins(self):
+        skills = self.root / "installed"
+        make_skill(skills, "cypress-test-authoring", "Write and review Cypress end-to-end tests")
+        make_skill(skills, "playwright-test-authoring", "Write and review Playwright end-to-end tests")
+        reg = r.scan([str(skills)], defaults=False)
+        ask = "write end-to-end tests for the login page"
+        for stack in ("cypress", "playwright"):
+            part = r.route(ask, reg, {}, stack={stack})["parts"][0]
+            self.assertEqual((part["skill"], part["confidence"] != "low"), (stack + "-test-authoring", True))
+        self.assertEqual(r.route(ask, reg, {})["parts"][0]["confidence"], "low")
+        part = r.route("write a cypress test", reg, {}, stack={"playwright"})["parts"][0]
+        self.assertEqual(part["skill"], "cypress-test-authoring")
+
+    def test_requires_words(self):
+        skills = self.root / "installed"
+        make_skill(skills, "rest-api-testing", "Test the REST API of a web application")
+        reg = r.scan([str(skills)], defaults=False)
+        hints = {"rest-api-testing": {"requires": ["test"]}}
+        self.assertEqual(r.route("write a rest api", reg, hints)["parts"][0]["confidence"], "low")
+        self.assertNotEqual(r.route("test the rest api", reg, hints)["parts"][0]["confidence"], "low")
+
+    def test_stacks_file_is_consistent(self):
+        data = r.load_stacks()
+        for skill, needs in data["gated"].items():
+            self.assertTrue(set(needs) <= set(data["stacks"]), skill)
+
+
 class Split(unittest.TestCase):
     def test_splits_sentences_bullets_and_actions(self):
         parts = r.split_request("Analyse this logcat and write a report.\n- tailor my cv\n2) check the screenshot")
