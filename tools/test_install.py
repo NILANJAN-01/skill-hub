@@ -692,6 +692,35 @@ class GuidedMenuTests(Sandbox):
         self.assertEqual(sorted(themed), sorted(install.load_plugins(hub)))
         self.assertEqual(len(themed), len(set(themed)))
 
+    def test_one_time_setup_offers_to_update_old_skills(self):
+        folder, asked = self.home / ".claude" / "skills", []
+        args = mock.Mock(project=self.project)
+
+        def setup(update):
+            def yes_no(prompt, default=False):
+                asked.append((prompt.strip().split()[0], default))
+                return update if prompt.startswith("Update") else True
+            with mock.patch.object(install, "detect_agents", return_value={"claude-code": ["x"]}), \
+                    mock.patch.object(install, "core_skills", return_value=["demo"]), \
+                    mock.patch.object(install, "yes_no", yes_no):
+                return self.answer(install.guided, ["1"], self.root, args)
+        setup(True)
+        self.assertNotIn("Update", [a for a, _ in asked])                 # nothing old: no question
+        self.make_stale()
+        install.copy_skill(self.root, "extra", folder)                    # not a core skill, installed earlier
+        (folder / "extra" / "SKILL.md").write_text("old", encoding="utf-8")
+        for f in (folder, self.home / ".agents" / "skills"):
+            install.record(f, "demo", "0.0.1")
+        install.record(folder, "extra", "0.0.1")
+        setup(True)
+        self.assertIn(("Update", True), asked)                            # an older version: yes by default
+        self.assertTrue(install.same_skill(install.skill_src(self.root, "demo"), folder / "demo"))
+        self.assertTrue(install.same_skill(install.skill_src(self.root, "extra"), folder / "extra"))
+        (folder / "demo" / "SKILL.md").write_text("mine", encoding="utf-8")
+        setup(False)
+        self.assertIn(("Update", False), asked)                           # edited here: no by default
+        self.assertEqual((folder / "demo" / "SKILL.md").read_text(encoding="utf-8"), "mine")
+
     def test_one_time_setup_covers_tools_added_later(self):
         args = mock.Mock(project=self.project)
         with mock.patch.object(install, "detect_agents", return_value={"claude-code": ["x"]}), \

@@ -15,7 +15,7 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 - Improved: `skill-router` uses the project's stack, ignores words that fit any request, and suggests nothing when unsure. `evals/routing.json` measures it, and CI fails if accuracy drops.
 - Fixed: the `skill-dispatcher` hook answered messages sent by other agents and tools, and could add over 10 KB to a prompt. It now ignores them, leaves out pasted text and code, and stays under 3,000 characters.
 - New: one line to install, for PowerShell (`install.ps1`) and macOS or Linux (`install.sh`). It saves nothing in the current folder, so it also works from a window in `C:\Windows\System32`.
-- New: the installer's menu is in colour, shows what the hub offers by theme, and leads through a one-time setup. `NO_COLOR` turns colours off.
+- New: the installer's menu is in colour, shows what the hub offers by theme, and leads through a one-time setup. It offers to update skills from an older version. `NO_COLOR` turns colours off.
 - New: OpenCode (skills and MCP), Kilo Code, Roo Code, Cline, JetBrains Junie, Kiro and Zed (skills). The shared `.agents/skills` folder is always set up, for any other tool.
 - Fixed: the installer stopped halfway when one file was locked or read-only. It now replaces read-only files, carries on past a locked folder and says what to do.
 - New `skill-orchestrator` workflow: `spec-driven-feature`.

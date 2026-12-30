@@ -1927,7 +1927,7 @@ def guided(root: Path, args) -> int:
         if choice == "1":
             print("\nThis sets up your own user account, once. Nothing goes into your projects.")
         code = execute(root, agents, names, True, project, mcp=True, remove=choice == "8",
-                       uninstall=choice == "8", tidy=True, hook=True)
+                       uninstall=choice == "8", tidy=True, hook=True, offer_update=True)
         con = _console()
         if choice == "1" and code == EXIT_OK and con and con.isatty() and not not_a_project(project, True) and yes_no(
                 f"\nAlso set up the project in {project}?", False):
@@ -2368,10 +2368,37 @@ def summary(done: str, dry: bool) -> int:
     return EXIT_PARTIAL
 
 
+def add_other_outdated(root: Path, plan: dict, names: list, folders: list) -> None:
+    """Add to the plan the skills this installer put here earlier that are not in `names` and differ from the hub,
+    so that setting up again refreshes everything, not only the core set."""
+    known = set(all_skills(root)) - set(names)
+    for f in folders:
+        for s in sorted(known & set(read_manifest(f)["skills"])):
+            if (f / s / "SKILL.md").is_file() and not same_skill(skill_src(root, s), f / s):
+                plan["outdated"].setdefault(f, []).append(s)
+
+
+def ask_update(root: Path, outdated: dict) -> bool:
+    """Offer to replace installed skills that differ from the hub. Copies from another hub version are most likely
+    just old (default yes); copies of this same version were edited by someone (default no)."""
+    now, old, edited = hub_version(root), set(), set()
+    for f, skills in outdated.items():
+        ours = read_manifest(f)["skills"]
+        for s in skills:
+            (old if s in ours and ours[s].get("version") != now else edited).add(s)
+    print()
+    if old:
+        print(f"From another version of skill-hub: {', '.join(sorted(old))}")
+    if edited:
+        print(f"Changed on this computer: {', '.join(sorted(edited))}")
+    return yes_no("Update them to this version? Your own changes in them would be lost.", not edited)
+
+
 def execute(root: Path, agents: list, names: list, use_global: bool, project: Path, mcp: bool = False,
             allow_install: bool = False, force: bool = False, tidy: bool = False, drop_merged: bool = False, each: bool = False,
             yes: bool = False, dry: bool = False, remove: bool = False, uninstall: bool = False,
-            ask_options: bool = False, hook: bool = False, token_hook: bool = False) -> int:
+            ask_options: bool = False, hook: bool = False, token_hook: bool = False,
+            offer_update: bool = False) -> int:
     """Plan everything (skills + MCP server + prompt hook + token hooks), show it, confirm once, then apply.
     Returns the exit code (EXIT_*)."""
     ATTENTION.clear()                            # one run's items only (tests and importers call this repeatedly)
@@ -2381,6 +2408,9 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
     plan = make_plan(root, names, agents, use_global, project, each=each) if names else None
     skill_work, old_copies, drop_old = 0, [], False
     if plan:
+        if offer_update:
+            add_other_outdated(root, plan, names,
+                               list(dict.fromkeys(f for a in agents for f in reads(a, use_global, project))))
         show_plan(plan, agents)
         note = license_note(root, list(dict.fromkeys(s for skills in plan["install"].values() for s in skills)))
         if note:
@@ -2390,7 +2420,9 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
                 force or yes_no("\nReplace the skills that differ with the hub version?", False))
             tidy = bool(plan["redundant"]) and yes_no("Remove the redundant identical copies?", True)
         else:
-            if plan["outdated"] and not force:
+            if offer_update and plan["outdated"] and not (force or yes or dry):
+                force = ask_update(root, plan["outdated"])
+            elif plan["outdated"] and not force:
                 print("  (use --update to replace the skills that differ)")
             if plan["redundant"] and not tidy:
                 print("  (use --tidy to remove the redundant copies)")
@@ -2866,7 +2898,7 @@ def main() -> None:
     sys.exit(execute(root, agents, names, args.use_global, project, mcp=args.mcp,
                      allow_install=args.mcp_allow_install, force=args.force or args.update, tidy=args.tidy, drop_merged=drop_merged,
                      each=args.each, yes=args.yes, dry=args.dry_run, remove=args.remove, uninstall=args.uninstall,
-                     hook=args.prompt_hook, token_hook=args.token_hooks))
+                     hook=args.prompt_hook, token_hook=args.token_hooks, offer_update=args.setup))
 
 
 def run() -> None:
