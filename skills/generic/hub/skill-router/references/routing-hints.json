@@ -2010,6 +2010,178 @@
         "mcp",
         "model context protocol"
       ]
+    },
+    "android-cli": {
+      "keywords": [
+        "emulator",
+        "avd",
+        "android-cli"
+      ],
+      "phrases": [
+        "android cli",
+        "android-cli",
+        "android run",
+        "android emulator",
+        "android layout",
+        "virtual phone",
+        "virtual device",
+        "without android studio",
+        "compose preview",
+        "start an emulator",
+        "create an emulator"
+      ],
+      "requires": [
+        "cli",
+        "command line",
+        "terminal",
+        "emulator",
+        "avd",
+        "virtual phone",
+        "virtual device",
+        "without android studio",
+        "android run",
+        "android layout",
+        "preview"
+      ]
+    },
+    "android-app-development": {
+      "keywords": [
+        "compose",
+        "viewmodel",
+        "jetpack",
+        "fragment",
+        "recomposition",
+        "room",
+        "hilt",
+        "workmanager",
+        "rotation"
+      ],
+      "phrases": [
+        "jetpack compose",
+        "compose screen",
+        "compose form",
+        "android app",
+        "android screen",
+        "android code",
+        "phone turns",
+        "on rotation",
+        "runtime permission",
+        "foreground service",
+        "process death"
+      ],
+      "requires": [
+        "android",
+        "compose",
+        "viewmodel",
+        "jetpack",
+        "fragment",
+        "workmanager"
+      ]
+    },
+    "android-app-testing": {
+      "keywords": [
+        "espresso",
+        "robolectric",
+        "androidtest",
+        "compose",
+        "viewmodel",
+        "turbine",
+        "roborazzi"
+      ],
+      "phrases": [
+        "compose test",
+        "compose ui test",
+        "espresso test",
+        "android test",
+        "test this compose",
+        "managed device",
+        "instrumented test",
+        "tests of our android",
+        "screenshot test"
+      ],
+      "requires": [
+        "test",
+        "tests",
+        "testing",
+        "espresso",
+        "robolectric"
+      ]
+    },
+    "aaos-app-development": {
+      "keywords": [
+        "carpropertymanager",
+        "carappservice",
+        "aaos",
+        "automotive",
+        "car",
+        "volvo",
+        "polestar",
+        "infotainment",
+        "vehicle"
+      ],
+      "phrases": [
+        "car app",
+        "android automotive",
+        "android auto",
+        "car app library",
+        "for cars",
+        "in cars",
+        "in a car",
+        "in the car",
+        "run in a volvo",
+        "vehicle speed",
+        "vehicle data",
+        "electric car",
+        "app for the car"
+      ],
+      "requires": [
+        "app",
+        "apps",
+        "carpropertymanager",
+        "carappservice"
+      ]
+    },
+    "aaos-app-testing": {
+      "keywords": [
+        "aaos",
+        "driving",
+        "emulator",
+        "infotainment",
+        "distraction",
+        "car",
+        "vehicle"
+      ],
+      "phrases": [
+        "simulate driving",
+        "while driving",
+        "vehicle is moving",
+        "car is moving",
+        "driving state",
+        "driver distraction",
+        "ux restrictions",
+        "car emulator",
+        "aaos emulator",
+        "test our car app",
+        "aaos test",
+        "infotainment app",
+        "head unit app",
+        "vehicle speed on"
+      ],
+      "requires": [
+        "car",
+        "cars",
+        "aaos",
+        "automotive",
+        "vehicle",
+        "infotainment",
+        "head unit",
+        "driving",
+        "driver",
+        "volvo",
+        "polestar",
+        "carpropertymanager",
+        "carappservice"
+      ]
     }
   }
 }

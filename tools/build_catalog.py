@@ -180,6 +180,7 @@ CATEGORY_TITLES = {
     "database-tools": "Databases: safe schema changes",
     "web-tools": "Web: accessibility",
     "productivity-tools": "Productivity: plan, decide, report",
+    "android-app-tools": "Android and Android Automotive apps",
     "git-getting-started": "Git: getting started",
     "git-branching": "Git: branching & merging",
     "git-collaboration": "Git: remotes & collaboration",

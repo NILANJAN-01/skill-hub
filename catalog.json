@@ -431,6 +431,18 @@
         "csv-analysis",
         "task-automation"
       ]
+    },
+    {
+      "name": "android-app-tools",
+      "description": "Build and test Android apps and Android Automotive OS (AAOS) car apps: Android CLI, app code, tests, car app rules and driving-state tests.",
+      "category": "android-app-tools",
+      "skills": [
+        "android-cli",
+        "android-app-development",
+        "android-app-testing",
+        "aaos-app-development",
+        "aaos-app-testing"
+      ]
     }
   ],
   "categories": [
@@ -595,6 +607,11 @@
       "count": 10
     },
     {
+      "name": "android-app-tools",
+      "title": "Android and Android Automotive apps",
+      "count": 5
+    },
+    {
       "name": "git-getting-started",
       "title": "Git: getting started",
       "count": 1
@@ -643,9 +660,16 @@
         {
           "name": "aaos-testing",
           "skills": [
+            "aaos-app-testing",
             "android-failure-triage",
             "android-logcat-analyzer",
             "android-uiautomator-locators"
+          ]
+        },
+        {
+          "name": "android",
+          "skills": [
+            "android-app-testing"
           ]
         },
         {
@@ -739,6 +763,13 @@
             "mcp-server-builder",
             "prompt-engineering",
             "rag-pipeline"
+          ]
+        },
+        {
+          "name": "android",
+          "skills": [
+            "aaos-app-development",
+            "android-app-development"
           ]
         },
         {
@@ -920,6 +951,12 @@
             "adb-debug",
             "adb-device-control",
             "adb-tool"
+          ]
+        },
+        {
+          "name": "android-cli",
+          "skills": [
+            "android-cli"
           ]
         },
         {
@@ -1496,6 +1533,52 @@
   },
   "skills": [
     {
+      "name": "aaos-app-development",
+      "title": "Android Automotive OS app development",
+      "category": "android-app-tools",
+      "area": "development",
+      "group": "android",
+      "description": "Build apps for Android Automotive OS (AAOS) cars: choose the category (media, navigation, POI, video, games), set up the automotive module and manifest, CarAppService, Car App Library templates, UX restrictions, CarPropertyManager and vehicle data. A script audits the manifest. Use when making a car or infotainment app, porting a phone app to AAOS, reading vehicle speed or gear, or fixing an app rejected for cars.",
+      "plugins": [
+        "android-app-tools"
+      ],
+      "path": "skills/development/android/aaos-app-development",
+      "license": "MIT",
+      "compatibility": "The audit script needs Python 3.8+ (standard library only). Checked against developer.android.com and AOSP in December 2026; not tried on a car.",
+      "examples": [
+        "Make our Android app work on Android Automotive OS cars.",
+        "Read the vehicle speed with CarPropertyManager and handle a car that does not have it.",
+        "Check our car app's manifest before we send it to Google Play."
+      ],
+      "files": [
+        "references/manifests.md",
+        "references/vehicle-data.md"
+      ]
+    },
+    {
+      "name": "aaos-app-testing",
+      "title": "Android Automotive OS app testing",
+      "category": "android-app-tools",
+      "area": "testing",
+      "group": "aaos-testing",
+      "description": "Test apps on Android Automotive OS (AAOS): set up the car emulator, simulate driving and parking, check UX restrictions and driver distraction, inject vehicle properties (speed, gear), test Car App Library screens, displays, rotary input, user switching and sleep. Use when testing a car or infotainment app, faking vehicle speed or gear on an emulator, writing AAOS test cases, or preparing a car app for Play review.",
+      "plugins": [
+        "android-app-tools"
+      ],
+      "path": "skills/testing/aaos-testing/aaos-app-testing",
+      "license": "MIT",
+      "compatibility": "Needs adb and an Android Automotive emulator image without Google Play. Commands were checked in the AOSP source of Android 14 to 17, not run by the author.",
+      "examples": [
+        "Test that our car app is blocked while driving on the AAOS emulator.",
+        "Simulate driving on the AAOS emulator while a video plays.",
+        "Write AAOS test cases for our infotainment app: users, day and night, sleep, rotary knob."
+      ],
+      "files": [
+        "references/automation.md",
+        "references/car-commands.md"
+      ]
+    },
+    {
       "name": "adb-connect",
       "title": "adb setup, USB and wireless connection, troubleshooting",
       "category": "adb-tools",
@@ -1659,6 +1742,72 @@
       ],
       "files": [
         "references/tools.md"
+      ]
+    },
+    {
+      "name": "android-app-development",
+      "title": "Android app development",
+      "category": "android-app-tools",
+      "area": "development",
+      "group": "android",
+      "description": "Write and review Android app code in Kotlin: Jetpack Compose screens, ViewModel and UI state, repositories, coroutines and Flow, lifecycle, permissions, background work, manifest and exported components. A script finds common mistakes. Use when building or changing an Android screen or feature, fixing state lost on rotation, leaks or recomposition, or reviewing Android code.",
+      "plugins": [
+        "android-app-tools"
+      ],
+      "path": "skills/development/android/android-app-development",
+      "license": "MIT",
+      "compatibility": "The audit script needs Python 3.8+ (standard library only). Checked against developer.android.com in December 2026.",
+      "examples": [
+        "Build this Android screen in Kotlin and Compose with a ViewModel and repository.",
+        "My Compose form loses its input on rotation. Find the cause and fix it.",
+        "Audit this Android app for exported components, leaks and coroutine mistakes."
+      ],
+      "files": [
+        "references/patterns.md"
+      ]
+    },
+    {
+      "name": "android-app-testing",
+      "title": "Android app testing",
+      "category": "android-app-tools",
+      "area": "testing",
+      "group": "android",
+      "description": "Test Android apps: choose between local, Robolectric, Compose UI, Espresso and device tests, then write them for ViewModels, Flow, Room, Hilt and Compose screens, with fakes, runTest, screenshot tests and Gradle managed devices in CI. Use when adding tests to an Android app, testing a Compose screen or ViewModel, setting up androidTest, or fixing slow or flaky Android tests.",
+      "plugins": [
+        "android-app-tools"
+      ],
+      "path": "skills/testing/android/android-app-testing",
+      "license": "MIT",
+      "compatibility": "Needs the project's Gradle wrapper and a JDK; device tests need an emulator or device. Checked against developer.android.com in December 2026.",
+      "examples": [
+        "Write tests for this Compose screen and its ViewModel.",
+        "Our Espresso tests are flaky and slow. What should move to local tests?",
+        "Set up a Gradle managed device so our Android tests run in CI."
+      ],
+      "files": [
+        "references/recipes.md"
+      ]
+    },
+    {
+      "name": "android-cli",
+      "title": "Android CLI: build, run and drive apps from the terminal",
+      "category": "android-app-tools",
+      "area": "external-tools",
+      "group": "android-cli",
+      "description": "Use Google's Android CLI (the `android` command) to work without Android Studio: create a project, install SDK packages, create and start emulators, build, install and run an app, read the screen layout, tap and type, take screenshots, render Compose previews, search Android docs and inspect an APK. Use when the user mentions android-cli, `android run`, `android emulator`, `android layout`, or wants an agent to build and try an app.",
+      "plugins": [
+        "android-app-tools"
+      ],
+      "path": "skills/external-tools/android-cli/android-cli",
+      "license": "MIT",
+      "compatibility": "Needs the Android CLI installed, and a JDK for Gradle builds. Commands come from developer.android.com (December 2026) and were not run by the author; the tool changes often, so check with -h.",
+      "examples": [
+        "Use the android command line tool to create an emulator, run my app on it and take a screenshot.",
+        "Install the Android CLI and create a new Compose project with it.",
+        "Open my app with android-cli, tap Sign in, and tell me what the layout shows."
+      ],
+      "files": [
+        "references/commands.md"
       ]
     },
     {

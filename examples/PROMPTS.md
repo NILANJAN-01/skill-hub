@@ -2,9 +2,9 @@
 
 <!-- Generated from examples/prompts.json by tools/build_catalog.py - do not edit by hand. -->
 
-363 things you can say to your AI coding agent, for all 106 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
+378 things you can say to your AI coding agent, for all 111 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
 
-**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Build & deliver: GitHub Actions & Docker](#build--deliver-github-actions--docker) · [Databases: safe schema changes](#databases-safe-schema-changes) · [Web: accessibility](#web-accessibility) · [Productivity: plan, decide, report](#productivity-plan-decide-report) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Build & deliver: GitHub Actions & Docker](#build--deliver-github-actions--docker) · [Databases: safe schema changes](#databases-safe-schema-changes) · [Web: accessibility](#web-accessibility) · [Productivity: plan, decide, report](#productivity-plan-decide-report) · [Android and Android Automotive apps](#android-and-android-automotive-apps) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
 
 ## Spec-driven development: from idea to release
 
@@ -935,6 +935,50 @@ Install the whole category: `--plugin productivity-tools`
 
 - “I have 14 things to do this week. Help me plan it.”
 - “What should I do first today? Here is my to-do list.”
+
+## Android and Android Automotive apps
+
+Install the whole category: `--plugin android-app-tools`
+
+### Android app development
+
+[`android-app-development`](../skills/development/android/android-app-development/SKILL.md) · install: `--skill android-app-development`
+
+- “Build this Android screen in Kotlin and Compose with a ViewModel and repository.”
+- “My Compose form loses its input on rotation. Find the cause and fix it.”
+- “Audit this Android app for exported components, leaks and coroutine mistakes.”
+
+### Android app testing
+
+[`android-app-testing`](../skills/testing/android/android-app-testing/SKILL.md) · install: `--skill android-app-testing`
+
+- “Write tests for this Compose screen and its ViewModel.”
+- “Our Espresso tests are flaky and slow. What should move to local tests?”
+- “Set up a Gradle managed device so our Android tests run in CI.”
+
+### Android Automotive OS app development
+
+[`aaos-app-development`](../skills/development/android/aaos-app-development/SKILL.md) · install: `--skill aaos-app-development`
+
+- “Make our Android app work on Android Automotive OS cars.”
+- “Read the vehicle speed with CarPropertyManager and handle a car that does not have it.”
+- “Check our car app's manifest before we send it to Google Play.”
+
+### Android Automotive OS app testing
+
+[`aaos-app-testing`](../skills/testing/aaos-testing/aaos-app-testing/SKILL.md) · install: `--skill aaos-app-testing`
+
+- “Test that our car app is blocked while driving on the AAOS emulator.”
+- “Simulate driving on the AAOS emulator while a video plays.”
+- “Write AAOS test cases for our infotainment app: users, day and night, sleep, rotary knob.”
+
+### Android CLI: build, run and drive apps from the terminal
+
+[`android-cli`](../skills/external-tools/android-cli/android-cli/SKILL.md) · install: `--skill android-cli`
+
+- “Use the android command line tool to create an emulator, run my app on it and take a screenshot.”
+- “Install the Android CLI and create a new Compose project with it.”
+- “Open my app with android-cli, tap Sign in, and tell me what the layout shows.”
 
 ## Git: getting started
 

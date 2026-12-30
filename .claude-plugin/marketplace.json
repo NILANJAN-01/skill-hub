@@ -519,6 +519,20 @@
         "./skills/generic/productivity/csv-analysis",
         "./skills/generic/productivity/task-automation"
       ]
+    },
+    {
+      "name": "android-app-tools",
+      "description": "Build and test Android apps and Android Automotive OS (AAOS) car apps: Android CLI, app code, tests, car app rules and driving-state tests.",
+      "source": "./",
+      "strict": false,
+      "category": "android-app-tools",
+      "skills": [
+        "./skills/external-tools/android-cli/android-cli",
+        "./skills/development/android/android-app-development",
+        "./skills/testing/android/android-app-testing",
+        "./skills/development/android/aaos-app-development",
+        "./skills/testing/aaos-testing/aaos-app-testing"
+      ]
     }
   ]
 }

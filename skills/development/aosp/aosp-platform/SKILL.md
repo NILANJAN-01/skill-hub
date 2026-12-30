@@ -19,7 +19,7 @@ metadata:
 
 ## When NOT to use
 
-- An ordinary app built with Gradle: `gradle-android`.
+- An ordinary app: `android-app-development`. A car app: `aaos-app-development`. Its build: `gradle-android`.
 - Reading a crash log: `android-logcat-analyzer`. Device commands: `adb-tool`.
 
 ## Procedure

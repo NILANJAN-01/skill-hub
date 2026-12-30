@@ -1,6 +1,16 @@
 {
 "_about": "Generated from examples/prompts.json by tools/build_catalog.py. Do not edit.",
 "skills": {
+"aaos-app-development": [
+"Make our Android app work on Android Automotive OS cars.",
+"Read the vehicle speed with CarPropertyManager and handle a car that does not have it.",
+"Check our car app's manifest before we send it to Google Play."
+],
+"aaos-app-testing": [
+"Test that our car app is blocked while driving on the AAOS emulator.",
+"Simulate driving on the AAOS emulator while a video plays.",
+"Write AAOS test cases for our infotainment app: users, day and night, sleep, rotary knob."
+],
 "adb-connect": [
 "adb devices shows my phone as unauthorized. How do I fix it?",
 "Pair my Android 14 phone with adb over Wi-Fi.",
@@ -39,6 +49,21 @@
 "I keep hitting my AI usage limit. Audit this repo and tell me what to exclude.",
 "How do I reduce token usage and cost when coding with an AI IDE?",
 "My chat context is full and answers got worse. How do I restart without losing progress?"
+],
+"android-app-development": [
+"Build this Android screen in Kotlin and Compose with a ViewModel and repository.",
+"My Compose form loses its input on rotation. Find the cause and fix it.",
+"Audit this Android app for exported components, leaks and coroutine mistakes."
+],
+"android-app-testing": [
+"Write tests for this Compose screen and its ViewModel.",
+"Our Espresso tests are flaky and slow. What should move to local tests?",
+"Set up a Gradle managed device so our Android tests run in CI."
+],
+"android-cli": [
+"Use the android command line tool to create an emulator, run my app on it and take a screenshot.",
+"Install the Android CLI and create a new Compose project with it.",
+"Open my app with android-cli, tap Sign in, and tell me what the layout shows."
 ],
 "android-failure-triage": [
 "Our Android CI run failed. Here are the build log, test results and logcat; find the cause and draft a bug ticket.",
