@@ -88,6 +88,9 @@ jobs:
           python tools/install.py --init --yes --agent claude-code --project "$init"
           grep -q cypress-test-authoring "$init/skill-hub.json"
           test -f "$init/.claude/skills/cypress-test-authoring/SKILL.md"
+          python tools/install.py --init --check --project "$init"
+          echo edited >> "$init/.claude/skills/cypress-test-authoring/SKILL.md"
+          if python tools/install.py --init --check --project "$init"; then echo "an edited skill passed the check"; exit 1; fi
           python tools/install.py --zip "$RUNNER_TEMP/zips" --plugin hub-tools
           test -f "$RUNNER_TEMP/zips/find-skills.zip"
       - name: Guided mode with a sandboxed home

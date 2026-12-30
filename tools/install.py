@@ -515,6 +515,31 @@ def same_skill(src: Path, dst: Path) -> bool:
         return False
 
 
+def fingerprint(folder: Path) -> str:
+    """The content of a skill folder as a short hash: the same on every system and for every line ending."""
+    h = hashlib.sha256()
+    for name, path in sorted(skill_files(folder).items()):      # sorted as text: paths sort differently on Windows
+        data = path.read_bytes().replace(b"\r\n", b"\n")
+        h.update(f"{name}\0{len(data)}\0".encode("utf-8"))
+        h.update(data)
+    return h.hexdigest()[:20]
+
+
+def clone_ref(root: Path) -> str:
+    """The release tag a local clone is exactly at, or ''."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", str(root), "describe", "--tags", "--exact-match", "--match", "v*", "--dirty"],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True, timeout=20)
+        return out.stdout.strip() if out.returncode == 0 and "dirty" not in out.stdout else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def is_release(ref: str) -> bool:
+    return bool(re.fullmatch(r"v\d+(\.\d+)*", ref))
+
+
 def hub_version(root: Path) -> str:
     try:
         market = json.loads((root / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -1979,14 +2004,19 @@ def read_project_file(project: Path) -> dict | None:
         ref = data.get("ref", "")
         if not isinstance(ref, str) or not re.fullmatch(r"[\w./-]*", ref) or ".." in ref:
             raise ValueError("'ref' must be a branch or tag name")
+        if not isinstance(data.get("content", {}), dict):
+            raise ValueError("'content' must list a fingerprint per skill")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         fail(f"{fmt(path)} cannot be used: {exc}", EXIT_USAGE)
     return data
 
 
 def init_project(root: Path, agents: list, project: Path, ref: str, plugins_arg: list, skills_arg: list,
-                 yes: bool = False, dry: bool = False, update: bool = False) -> int:
-    """Install the project's agreed skills, or suggest and record a set when it has none. Returns the exit code."""
+                 yes: bool = False, dry: bool = False, update: bool = False, restore: bool = False) -> int:
+    """Install the project's agreed skills, or suggest and record a set when it has none. Returns the exit code.
+
+    skill-hub.json records the hub version and a fingerprint per skill, so everyone gets the same content.
+    restore: put back installed copies that were edited. update: move the project to the version in `root`."""
     current = read_project_file(project)
     if current is not None:
         print(f"\n{PROJECT_FILE} lists {len(current['skills'])} skill(s) for this project.")
@@ -1995,18 +2025,58 @@ def init_project(root: Path, agents: list, project: Path, ref: str, plugins_arg:
         found, names = suggest_skills(root, project)
         print("\nThis project uses: " + (", ".join(found) or "nothing this hub recognises"))
     names = with_requirements(root, list(dict.fromkeys(names + resolve(root, plugins_arg, skills_arg))))
-    print("Skills for this project:")
+    content = {s: fingerprint(skill_src(root, s)) for s in names}
+    agreed = (current or {}).get("content", {})
+    moved = [s for s in names if s in agreed and agreed[s] != content[s]]
+    if moved and not update:
+        fail(f"{ref} no longer has the content that {PROJECT_FILE} records for: {', '.join(moved)}.\n"
+             "Nothing was changed. To move the project to the current version: install.py --init --update", EXIT_USAGE)
+    print(f"Skills for this project, from {ref}:")
     for s in names:
-        print(f"  - {s}")
-    code = execute(root, agents, names, False, project, yes=yes, dry=dry, force=update)
+        print(f"  - {s}" + ("  (updated)" if s in moved else ""))
+    code = execute(root, agents, names, False, project, yes=yes, dry=dry, force=update or restore)
     if dry or code not in (EXIT_OK, EXIT_PARTIAL):
         return code
-    wanted = dict(current or {}, hub=REPO, ref=(current or {}).get("ref") or ref, skills=names)
+    wanted = dict(current or {}, hub=REPO, ref=ref, skills=names, content=content)
     if wanted != current:
         path = project / PROJECT_FILE
         path.write_text(json.dumps(wanted, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"Wrote {fmt(path)}. Commit it; teammates run `install.py --init` to get the same skills.")
+        if not is_release(ref):
+            print(f"  note: {ref} is not a release, so its content can change. To fix the version, use the installer of a "
+                  "release, or --ref <release tag>.")
     return code
+
+
+def check_project(project: Path, agents: list) -> int:
+    """Compare a project's installed skills with skill-hub.json: 0 when they match, else 1. Reads only; no network.
+
+    Without agents, a skill must be in at least one agent's project folder. With agents, each of them must see it."""
+    current = read_project_file(project)
+    if current is None:
+        print(f"No {PROJECT_FILE} in {fmt(project)}. Create it with: install.py --init")
+        return EXIT_ERROR
+    agreed = current.get("content", {})
+    folders = [f for f in dict.fromkeys(project / a["project"] for a in AGENTS.values()) if f.is_dir()]
+    problems = []
+    for s in current["skills"]:
+        copies = [f / s for f in folders if (f / s / "SKILL.md").is_file()]
+        if s not in agreed:
+            problems.append(f"{s}: no fingerprint recorded")
+        problems += [f"{s}: differs from {PROJECT_FILE}  ({fmt(c)})" for c in copies
+                     if s in agreed and fingerprint(c) != agreed[s]]
+        if not copies:
+            problems.append(f"{s}: not installed")
+        problems += [f"{s}: {AGENTS[a]['name']} cannot see it" for a in agents if copies
+                     and not any((f / s / "SKILL.md").is_file() for f in reads(a, False, project))]
+    if problems:
+        print(f"{len(problems)} problem(s) with this project's skills:")
+        for p in problems:
+            print(f"  - {p}")
+        print("Fix with: install.py --init (add --force to replace edited copies, --update to accept a new version)")
+        return EXIT_ERROR
+    print(f"OK: {len(current['skills'])} skill(s) match {PROJECT_FILE} ({current.get('ref', 'no version')}).")
+    return EXIT_OK
 
 
 def summary(done: str, dry: bool) -> int:
@@ -2272,6 +2342,9 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--init", action="store_true",
                    help="set up one project: install the skills in its skill-hub.json, or suggest a few that fit its "
                         "stack and record them there (add more with --skill or --plugin)")
+    g.add_argument("--check", action="store_true",
+                   help="with --init: change nothing; exit 1 if the project's skills are missing, edited or not the "
+                        "recorded version (for CI; needs no network)")
     g.add_argument("--doctor", action="store_true",
                    help="check what is set up: skills, MCP config, prompt hook, server self-check")
     g.add_argument("--uninstall", action="store_true",
@@ -2293,7 +2366,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--installed", action="store_true",
                    help="list the hub skills already installed, with their version (for --agent, default: detected)")
     g.add_argument("--force", action="store_true", help="replace installed skills that differ from the hub")
-    g.add_argument("--update", action="store_true", help="same as --force: refresh installed skills from the hub")
+    g.add_argument("--update", action="store_true", help="same as --force: refresh installed skills from the hub; with --init, also move "
+                                                            "skill-hub.json to this version")
     g.add_argument("--remove", action="store_true", help="uninstall the selected skills from the selected agents")
     g.add_argument("--tidy", action="store_true", help="remove redundant identical copies the plan finds")
 
@@ -2369,8 +2443,22 @@ def main() -> None:
         agreed = read_project_file(project) or {}
         if agreed.get("hub", REPO) != REPO:      # never fetch from an address only a project file names
             fail(f"{PROJECT_FILE} uses the hub {agreed['hub']!r}. If you trust it, add: --repo {agreed['hub']}", EXIT_USAGE)
-        if agreed.get("ref") and not any(a == "--ref" or a.startswith("--ref=") for a in sys.argv):
+        if args.check:
+            sys.exit(check_project(project, choose_agents(ap, args.agent) if args.agent else []))
+        asked_ref = any(a == "--ref" or a.startswith("--ref=") for a in sys.argv)
+        if agreed.get("ref") and not args.update:
+            if asked_ref and args.ref != agreed["ref"]:
+                ap.error(f"{PROJECT_FILE} is at {agreed['ref']}. To move the project to {args.ref}, add --update")
             args.ref = agreed["ref"]
+        if local:                                # a clone serves only the version it is at
+            at = clone_ref(local)
+            if args.ref == DEFAULT_REF and not asked_ref and (args.update or not agreed.get("ref")):
+                args.ref = at or args.ref
+            if args.ref not in (at, DEFAULT_REF):
+                local = None
+                SOURCE = ""
+    elif args.check:
+        ap.error("--check goes with --init")
     root = local or download_hub(args.ref)
     if args.list:
         print_list(root)
@@ -2383,7 +2471,7 @@ def main() -> None:
         names = [x.strip() for v in args.skill for x in v.split(",") if x.strip()]
         plugins = [x.strip() for v in args.plugin for x in v.split(",") if x.strip()]
         sys.exit(init_project(root, choose_agents(ap, args.agent or "detected"), project, args.ref, plugins, names,
-                              args.yes, args.dry_run, args.force or args.update))
+                              args.yes, args.dry_run, args.update, args.force))
     if args.setup or args.uninstall:             # one-shot modes: sensible defaults, all overridable
         args.agent = args.agent or "detected"
         args.mcp = True

@@ -504,6 +504,8 @@ ${table(["Script", "Skill", "What it does", "Usage"], scriptRows.map(({s, sc}) =
 // Installer
 const RECIPES = [
   ["Skills that fit one project (recommended for teams)", "python install.py --init"],
+  ["Check a project in CI", "python install.py --init --check"],
+  ["Move a project to this version", "python install.py --init --update"],
   ["Core skills for every agent", "python install.py --setup"],
   ["Every skill for every agent", "python install.py --setup --all"],
   ["Check the setup", "python install.py --doctor"],

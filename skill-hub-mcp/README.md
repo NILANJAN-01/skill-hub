@@ -39,7 +39,7 @@ From a clone of this repository:
 cd skill-hub-mcp
 python -m skill_hub_mcp --check                   # prints "N skills from local clone ... (read-only, 8 tools)"
 python -m skill_hub_mcp --allow-install --check   # 9 tools
-python -m skill_hub_mcp --remote --ref v1.3.0     # read a release from GitHub instead of the clone
+python -m skill_hub_mcp --remote --ref v2.0.0     # read a release from GitHub instead of the clone
 ```
 
 Options: `--root DIR` (a clone; also the `SKILLHUB_ROOT` variable), `--remote`, `--ref REF`, `--allow-install`, `--check`. Set `SKILLHUB_REPO=owner/name` for a fork.

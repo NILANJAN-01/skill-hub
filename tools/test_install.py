@@ -374,7 +374,7 @@ class ProjectInitTests(Sandbox):
         self.init("image-inspector", yes=True)
         self.assertIn("image-inspector", self.agreed()["skills"])
         self.assertEqual(edited.read_text(encoding="utf-8"), "our version")
-        self.init(yes=True, update=True)
+        self.init(yes=True, restore=True)
         self.assertNotEqual(edited.read_text(encoding="utf-8"), "our version")
 
     def test_dry_run_writes_nothing(self):
@@ -387,6 +387,68 @@ class ProjectInitTests(Sandbox):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.init(yes=True)
+
+    def check(self, *agents):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = install.check_project(self.project, list(agents))
+        return code, out.getvalue()
+
+    def test_check_finds_missing_edited_and_unseen_skills(self):
+        self.assertEqual(self.check()[0], install.EXIT_ERROR)             # no skill-hub.json yet
+        self.init(yes=True)
+        self.assertEqual(self.check()[0], install.EXIT_OK)
+        folder = self.project / ".claude" / "skills"
+        skill = folder / "bug-diagnosis" / "SKILL.md"
+        skill.write_bytes(skill.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(self.check()[0], install.EXIT_OK)                # line endings do not matter
+        code, out = self.check("gemini-cli")
+        self.assertEqual(code, install.EXIT_ERROR)
+        self.assertIn("Gemini CLI cannot see it", out)
+        with skill.open("a", encoding="utf-8") as f:
+            f.write("edited")
+        code, out = self.check()
+        self.assertEqual(code, install.EXIT_ERROR)
+        self.assertIn("bug-diagnosis: differs", out)
+        shutil.rmtree(folder / "bug-diagnosis")
+        self.assertIn("bug-diagnosis: not installed", self.check()[1])
+
+    def test_a_version_whose_content_moved_needs_update(self):
+        self.init(yes=True)
+        path = self.project / install.PROJECT_FILE
+        data = self.agreed()
+        good = dict(data["content"])
+        data["content"]["bug-diagnosis"] = "0" * 20                       # what main had when the file was written
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            self.init(yes=True)
+        self.init(yes=True, update=True)
+        self.assertEqual(self.agreed()["content"], good)
+
+    def test_fingerprint_does_not_depend_on_the_system(self):
+        folder = self.project / "s"
+        folder.mkdir()
+        (folder / "SKILL.md").write_bytes(b"x\r\n")
+        (folder / "a.md").write_bytes(b"y")
+        expected = hashlib.sha256(b"SKILL.md\x002\x00x\na.md\x001\x00y").hexdigest()[:20]
+        self.assertEqual(install.fingerprint(folder), expected)
+
+    def test_command_line_install_then_check(self):
+        """The whole path a team uses, through the real options."""
+        def cli(*options):
+            return subprocess.run([sys.executable, str(self.HUB / "tools" / "install.py"), "--init", "--agent",
+                                   "claude-code", "--project", str(self.project), *options],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for options in (["--yes"], ["--check"], ["--yes"], ["--yes", "--update"], ["--check"]):
+            done = cli(*options)
+            self.assertEqual(done.returncode, install.EXIT_OK, done.stdout + done.stderr)
+
+    def test_changing_the_version_needs_update(self):
+        (self.project / install.PROJECT_FILE).write_text('{"ref": "v1.0.0", "skills": []}', encoding="utf-8")
+        done = subprocess.run([sys.executable, str(self.HUB / "tools" / "install.py"), "--init", "--yes", "--agent",
+                               "claude-code", "--ref", "v1.1.0", "--project", str(self.project)],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, install.EXIT_USAGE)
+        self.assertIn("--update", done.stderr)
 
     def test_another_hub_is_not_followed(self):
         (self.project / install.PROJECT_FILE).write_text('{"hub": "someone/else", "skills": []}', encoding="utf-8")
