@@ -141,6 +141,8 @@ def plan_checks(root: Path, changed: list[str] | None, build: bool = True) -> tu
     def wanted(prefixes) -> bool:
         return changed is None or any(p.startswith(prefixes) for p in changed)
 
+    if wanted(("skills/", "evals/", "examples/", "tools/eval_routing")):
+        steps.append(Step("routing accuracy", ["tools/eval_routing.py", "--gate"]))
     if wanted(("skills/", "tools/skill_security")):
         steps.append(Step("skill security gate", ["tools/skill_security.py"]))
     if wanted(("skills/development/git/", "tools/verify_examples.py")):
@@ -421,7 +423,8 @@ def _fail(msg: str) -> int:
 
 # ============================================================================ hooks
 # Generated outputs (rule 01). The rebuild replaces any edit to them, so the agent is told.
-GENERATED_FILES = {"catalog.json", "skills/README.md", "examples/PROMPTS.md", "prompts.html", "user-guide.html"}
+GENERATED_FILES = {"catalog.json", "skills/README.md", "examples/PROMPTS.md", "prompts.html", "user-guide.html",
+                   "skills/generic/hub/skill-router/references/example-requests.json"}
 # What build_catalog.py reads: editing any of these makes the generated files stale.
 BUILD_SOURCES = ("skills/", "template/", ".claude-plugin/", "examples/prompts.json", "tools/build_catalog.py",
                  "tools/hublib.py", "tools/install.py", "tools/prompts_template.html",

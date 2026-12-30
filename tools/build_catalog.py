@@ -20,7 +20,7 @@ import sys
 import re
 
 import install
-from hublib import (AREAS, CATALOG, PROMPTS_HTML, PROMPTS_TEMPLATE, ROOT, SKILLS_DIR, SKILLS_README,
+from hublib import (AREAS, CATALOG, PROMPTS_HTML, PROMPTS_TEMPLATE, ROOT, ROUTER_EXAMPLES, SKILLS_DIR, SKILLS_README,
                     USER_GUIDE_HTML, USER_GUIDE_TEMPLATE, FrontmatterError, load_examples, load_marketplace,
                     load_renamed, parse_frontmatter, plugin_skill_names, skill_dirs, skill_location)
 from install import AGENTS
@@ -482,13 +482,20 @@ def build() -> tuple[str, str, str, str, dict]:
     return catalog_text, "\n".join(lines), prompts_html, prompts_markdown(skills, categories), catalog
 
 
+def router_examples(catalog: dict) -> str:
+    """The example requests in a file that ships with skill-router, which cannot see examples/ once installed."""
+    return json.dumps({"_about": "Generated from examples/prompts.json by tools/build_catalog.py. Do not edit.",
+                       "skills": {s["name"]: s["examples"] for s in catalog["skills"]}},
+                      indent=0, ensure_ascii=False) + "\n"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if generated files are stale")
     args = ap.parse_args()
     catalog_text, readme_text, prompts_html, prompts_md, catalog = build()
     targets = [(CATALOG, catalog_text), (SKILLS_README, readme_text), (PROMPTS_HTML, prompts_html),
-               (PROMPTS_MD, prompts_md),
+               (PROMPTS_MD, prompts_md), (ROUTER_EXAMPLES, router_examples(catalog)),
                (README, readme_with_agents(README.read_text(encoding="utf-8"), catalog)),
                (GUIDE, guide_text(GUIDE.read_text(encoding="utf-8"), catalog)),
                (USER_GUIDE_HTML, user_guide_html(catalog))]

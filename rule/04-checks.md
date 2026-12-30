@@ -24,4 +24,6 @@ python -m unittest discover -s tools -p "test_*.py" -v
 python -m unittest discover -s skills/<area>/<group>/<name>/scripts -p "test_*.py" -v
 ```
 
+`hub.py check` also runs `tools/eval_routing.py --gate` (are requests still sent to the right skill?). It uses no model.
+
 Skill tests need no Python packages. `video-inspector` frame tests need the ffmpeg program and are skipped without it; with Pillow or OpenCV installed, extra tests check the results against them.

@@ -11,8 +11,9 @@ matcher), works out which parts depend on others, and groups the parts into wave
 at the same time as its own sub-agent; a wave starts when the one before it is done. Each task gets a
 self-contained brief to hand to a sub-agent.
 
---hook mode never fails the prompt: it prints nothing for trivial prompts, slash commands or when no skill fits,
-and always exits 0. Set SKILL_DISPATCH=off to silence it. Hook output formats:
+--hook mode never fails the prompt: it prints nothing for trivial prompts, slash commands, messages written by other
+agents or tools, or when no skill fits, and always exits 0. Pasted blocks and code are not routed, and its output is
+kept under HOOK_MAX_CHARS. Set SKILL_DISPATCH=off to silence it. Hook output formats:
   text         plain text on stdout (agents that add a prompt hook's stdout to the context)
   json         {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ...}}
   injectsteps  {"injectSteps": [{"ephemeralMessage": ...}]}, for a hook that runs before every model call:
@@ -54,6 +55,14 @@ USES_EARLIER = re.compile(r"\b(the (?:results?|outputs?|findings|report|summary|
                           r"the above|with (?:the|those|these) (?:results|findings))\b", re.I)
 HOOK_PROMPT_KEYS = ("prompt", "user_prompt", "userPrompt", "lastUserInput", "input", "message", "text")
 HOOK_SESSION_KEYS = ("conversationId", "session_id", "sessionId")
+HOOK_MAX_CHARS = 3000          # the plan is added to every prompt it fires on, so it must stay small
+HOOK_MAX_TASKS = 6
+PART_SHOWN = 140               # characters of a part shown in the plan
+# Messages an agent's own machinery sends through the prompt hook. Nobody typed them, so nothing is routed.
+MACHINE_MESSAGE = re.compile(r"<(?:agent-message|teammate-message|task-notification|local-command-\w+|command-name)\b"
+                             r"|^\s*\[(?:Subagent|SYSTEM NOTIFICATION)\b", re.I | re.M)
+# Text the user did not write as a request: tagged blocks (<pasted_content>...</pasted_content>) and fenced code.
+QUOTED_BLOCK = re.compile(r"<([a-z]+[-_][\w-]*)\b[^>]*>.*?</\1>|```.*?(?:```|\Z)", re.S | re.I)
 HOOK_FORMATS = ("text", "json", "injectsteps", "session")
 
 
@@ -187,7 +196,8 @@ def render(result: dict, with_briefs: bool = True) -> str:
             t = tasks[i]
             who = (f"{t['skill']} ({t['confidence']})" if t["skill"] else "no skill, do directly"
                    + (f" (maybe {t['possible_skill']})" if t["possible_skill"] else ""))
-            lines.append(f"  [{i}] {who}: {t['part']}")
+            part = t["part"] if len(t["part"]) <= PART_SHOWN else t["part"][:PART_SHOWN - 3] + "..."
+            lines.append(f"  [{i}] {who}: {part}")
             if t["depends_on"]:
                 lines.append(f"      waits for {', '.join(map(str, t['depends_on']))}: {'; '.join(t['why'])}")
             if t["missing_tools"]:
@@ -206,6 +216,24 @@ def render(result: dict, with_briefs: bool = True) -> str:
         for t in result["tasks"]:
             lines += ["", "\n".join("  " + ln for ln in t["brief"].splitlines())]
     return "\n".join(lines)
+
+
+def typed_request(prompt: str) -> str:
+    """The part of a hook's prompt that a person typed as a request; '' for a message sent by a tool or agent."""
+    if MACHINE_MESSAGE.search(prompt):
+        return ""
+    return QUOTED_BLOCK.sub(" ", prompt).strip()
+
+
+def hook_text(result: dict, with_briefs: bool) -> str:
+    """The plan for a hook: '' when it would be long and vague, and without briefs when they do not fit."""
+    if len(result["tasks"]) > HOOK_MAX_TASKS:        # a story or a document, not a list of jobs
+        skills = list(dict.fromkeys(t["skill"] for t in result["tasks"] if t["skill"] and t["confidence"] == "high"))
+        return ("Skills that may fit this request (advisory): " + ", ".join(skills[:3])) if skills else ""
+    text = render(result, with_briefs)
+    if len(text) > HOOK_MAX_CHARS:
+        text = render(result, False)
+    return text if len(text) <= HOOK_MAX_CHARS else ""
 
 
 def worth_showing(result: dict) -> bool:
@@ -301,7 +329,8 @@ def promote_alternatives(routed: dict, router, reg: dict, hints: dict) -> dict:
 def dispatch(text: str, router, roots=(), defaults: bool = True, run_dir: str = "") -> dict:
     reg = {k: v for k, v in router.scan(list(roots), defaults).items() if k not in META_SKILLS}
     hints = router.load_hints()
-    routed = promote_alternatives(router.route(text, reg, hints), router, reg, hints)
+    stack = router.detect_stack(Path.cwd()) if defaults else set()      # the project decides between rival tools
+    routed = promote_alternatives(router.route(text, reg, hints, stack=stack), router, reg, hints)
     return attach_briefs(plan(text, routed, workflow_order()), run_dir, skill_paths(router, roots, defaults))
 
 
@@ -326,15 +355,15 @@ def run_hook(args, router) -> int:
             out = hook_output(session_guidance(), fmt)
         else:
             p = hook_payload(sys.stdin.read())
-            text = p["prompt"]
+            text = typed_request(p["prompt"])
             if text and not text.startswith("/") and len(text.split()) >= 3 and router is not None \
                     and (fmt != "injectsteps" or first_time_seen(p["session"], text)):
                 if p["cwd"] and Path(p["cwd"]).is_dir():
                     os.chdir(p["cwd"])
                 result = dispatch(text, router, args.root, not args.no_default_roots, args.run_dir)
                 if worth_showing(result):
-                    body = json.dumps(result, indent=2) if args.json else render(result, not args.no_briefs)
-                    out = hook_output(body, fmt)
+                    body = json.dumps(result, indent=2) if args.json else hook_text(result, not args.no_briefs)
+                    out = hook_output(body, fmt) if body else quiet
     except Exception:                                # a hook must never block the user's prompt
         out = quiet
     if out:
