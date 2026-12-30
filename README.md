@@ -115,16 +115,38 @@ See the full list in [`skills/README.md`](skills/README.md). The machine-readabl
 
 ## Install
 
-### For one project
+### The standard way: one file per project
+
+`skill-hub.json` in the project's root says which skills the project uses, from which hub version. One command creates it and installs from it.
 
 ```bash
-python install.py --init                       # suggest skills for this project, install and record them
+# get the installer of the latest release (Python 3.8+, no clone, no Node)
+curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -o install.py     # macOS / Linux / Windows cmd
+irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py      # Windows PowerShell
+
+# in the project folder
+python install.py --init                       # suggest skills for this stack, install and record them
 python install.py --init --skill playwright-ci # add one to the project's set
+python install.py --init --check               # change nothing; exit 1 if skills are missing, edited or another version
+python install.py --init --update              # move the project to this installer's version
 ```
 
-Run it in the project folder. It looks at file names and manifests (nothing leaves your machine), shows the plan and asks before it writes. Commit `skill-hub.json`. A teammate runs `python install.py --init` and gets the same skills. The file also records the hub version (`ref`); put a release tag there to stay on it. If the file names another hub, the installer stops and asks you to confirm it with `--repo`.
+It reads file names and manifests (nothing leaves your machine), shows the plan and asks before it writes.
 
-### Option 1: the hub installer: one command sets up everything
+**Rules for a team**
+
+1. **The project's skills are in `skill-hub.json`**, not only in someone's personal folder.
+2. **Commit `skill-hub.json` and the installed skill folders.** Fresh clones and cloud agents then work without an install step.
+3. **Do not edit installed copies.** Change the skill in the hub, then update. `--init --force` puts edited copies back.
+4. **Update in a pull request**, so that everyone sees what changed.
+5. **Check it in CI**:
+   ```bash
+   curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --init --check
+   ```
+
+The file records a release (`ref`) and a fingerprint of each skill's content, so everyone gets the same files. If a branch such as `main` has changed since, `--init` stops and says so instead of installing something else. If the file names another hub, the installer asks you to confirm it with `--repo`.
+
+### For yourself, in every project
 
 `tools/install.py` needs only Python 3.8+, with no clone and no Node. **`--setup` does everything in one go:** it detects which AI agents and IDEs are installed, installs the 14 core skills for them (`--all` installs every skill), and registers the **skill-hub MCP server** in each agent's MCP config, so agents can search the whole hub and load any other skill on demand. It also registers the **skill-dispatcher** hook, so what you type is routed to the right skills, with independent parts planned to run in parallel: on every prompt in Claude Code, Codex and Antigravity, and as a once-per-session instruction in GitHub Copilot, whose prompt hook can't add context (`--no-prompt-hook` skips it; Codex asks you to trust the new hook once in `/hooks`). It shows the exact plan and changes nothing until you say yes.
 
@@ -217,7 +239,11 @@ python install.py --zip dist --plugin git-branching               # one .zip per
 
 `--installed` lists the hub skills already installed and the hub version each came from (the installer records this in a small `.skill-hub.json` in each skills folder). `--update` (same as `--force`) refreshes installed skills that differ from the hub in any file, `--remove` uninstalls the selected skills (it asks first), `--tidy` removes redundant copies, and `--each` copies into every agent's own folder instead of shared ones.
 
-### Option 2: the `skills` CLI (Node)
+### Other ways to install
+
+These do not read `skill-hub.json`, so they cannot give a team the same set.
+
+#### The `skills` CLI (Node)
 
 The community [`skills`](https://skills.sh) CLI also installs from this repo into 40+ agents:
 
@@ -226,7 +252,7 @@ npx skills add NILANJAN-01/skill-hub --skill git-branching      # detects your a
 npx skills add NILANJAN-01/skill-hub --list
 ```
 
-### Option 3: Claude Code plugin marketplace
+#### Claude Code plugin marketplace
 
 ```
 /plugin marketplace add NILANJAN-01/skill-hub
@@ -235,7 +261,7 @@ npx skills add NILANJAN-01/skill-hub --list
 
 Plugins: <!-- plugin-names:start -->`core-skills`, `spec-driven-tools`, `git-skills`, `git-getting-started`, `git-branching`, `git-collaboration`, `git-power-tools`, `git-customization`, `git-internals`, `git-integrations`, `git-reference`, `android-automation`, `adb-tools`, `gradle-tools`, `repo-tools`, `image-tools`, `video-tools`, `hub-tools`, `testing-tools`, `gitlab-ci-tools`, `writing-tools`, `shell-tools`, `learning-tools`, `youtube-tools`, `ai-efficiency-tools`, `ai-agent-tools`, `playwright-tools`, `robotframework-tools`, `uiautomator-tools`, `junit-tools`, `api-testing-tools`, `context-management-tools`, `software-design-tools`, `code-quality-tools`, `security-tools`, `cypress-tools`, `pytest-tools`, `aosp-tools`<!-- plugin-names:end -->. On older Claude Code versions, add the marketplace first, then use `/plugin install <plugin>@skill-hub`.
 
-### Option 4: copy a folder or upload a zip
+#### Copy a folder or upload a zip
 
 Copy a skill's folder (`skills/<area>/<group>/<name>/`; [skills/README.md](skills/README.md) links every one) into a folder from the table below, keeping only the last part, `<name>/`. For web apps with an upload UI, such as Claude.ai (**Settings → Capabilities → Skills**) or the Devin web app, upload the zip that `install.py --zip` produces.
 

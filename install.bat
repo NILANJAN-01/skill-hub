@@ -2,7 +2,7 @@
 rem skill-hub one-shot installer for Windows.
 rem Checks the preconditions, shows which agents it found, then runs tools\install.py.
 rem
-rem   install.bat                      default (--setup): every skill + the skill-hub MCP server, every
+rem   install.bat                      default (--setup): the core skills + the skill-hub MCP server, every
 rem                                    detected agent, for your user (asks y/n first)
 rem   install.bat --check              only check the preconditions, change nothing
 rem   install.bat --yes                default install without the y/n question
@@ -12,7 +12,7 @@ rem                                    install.bat --agent claude-code --plugin 
 rem
 rem Needs: Python 3.8+. From a clone it uses tools\install.py; otherwise it downloads the installer of
 rem the latest release (it installs that release, checksum-verified). Set SKILLHUB_REF=main for the latest
-rem development version or SKILLHUB_REF=v1.3.0 for a given one, SKILLHUB_REPO=owner/name for a fork.
+rem development version or SKILLHUB_REF=v2.0.0 for a given one, SKILLHUB_REPO=owner/name for a fork.
 rem Exit codes: 0 done, 1 error, 2 bad options, 3 partly done (see the summary), 4 cancelled.
 rem Nothing is written without your yes (or --yes).
 setlocal EnableExtensions

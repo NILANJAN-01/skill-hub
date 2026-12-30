@@ -4,9 +4,11 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-30
+
 - **Breaking:** 60 `git-*` skills are now 7: `git-getting-started`, `git-branching`, `git-collaboration`, `git-power-tools`, `git-customization`, `git-internals` and `git-integrations`. All their content is kept, as guides inside the new skills. Old names still work in the installer and both MCP servers. `install.py --setup --tidy` offers to remove old copies it installed.
 - **Changed:** `install.py --setup` installs 14 core skills (`core-skills`) instead of every skill. Use `--setup --all` for the old behaviour.
-- New: `install.py --init` reads a project's stack, suggests up to 8 skills and records them in `skill-hub.json`, so a team shares one set.
+- New: `install.py --init` reads a project's stack, suggests up to 8 skills and records them in `skill-hub.json`, so a team shares one set. The file fixes the release and a fingerprint of each skill, so everyone gets the same content. `--init --check` fails in CI when skills are missing, edited or another version; `--init --update` moves to a newer version.
 - New skills for spec-driven development with AI (`spec-driven-tools`): `ai-project-setup`, `clarify-requirements`, `spec-writing`, `spec-to-tasks`, `spec-implement`, `bug-diagnosis`, `change-review`, `ship-change`, `test-strategy` and `domain-profiles` (automotive, Android Automotive and AOSP, banking, web, desktop, QA).
 - New skill: `aosp-platform` (new `aosp-tools` plugin). Checked against the official documentation; its commands were not run in an AOSP source tree.
 - New: `hub.py eval` measures an agent on the same task with and without a skill. The catalog shows the result. First pilot: five skills on small tasks, no gain shown (`evals/README.md`).

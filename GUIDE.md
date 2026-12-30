@@ -23,9 +23,9 @@ No Python? Install it from https://www.python.org/downloads/. On Windows, tick *
 
 ## Step 2: Run the installer. It finds your agents and asks you
 
-**For one project:** run `python install.py --init` in its folder. It reads the project's stack, suggests up to 8 skills, and records them in `skill-hub.json`. Commit that file, and teammates get the same skills with the same command.
+**For a project (the standard way):** run `python install.py --init` in its folder. It reads the project's stack, suggests up to 8 skills, and records them in `skill-hub.json`. Commit that file, and teammates get the same skills with the same command. The file fixes the hub version and the content of each skill. `--init --check` verifies them, for example in CI, and `--init --update` moves to a newer version. See the [team rules](README.md#the-standard-way-one-file-per-project).
 
-**For everything you do:** `--setup` installs the 14 core skills (add `--all` for every skill) and the skill-hub MCP server into every agent it finds, for your user. It also adds the skill-dispatcher hook, which routes what you ask to the right skills and plans independent parts to run in parallel: on every prompt in Claude Code, Codex and Antigravity, and once per session in GitHub Copilot (`--no-prompt-hook` skips it; Codex asks you to trust the hook once in `/hooks`). It shows the plan first; **nothing is written until you say yes.**
+**For yourself, in every project:** `--setup` installs the 14 core skills (add `--all` for every skill) and the skill-hub MCP server into every agent it finds, for your user. It also adds the skill-dispatcher hook, which routes what you ask to the right skills and plans independent parts to run in parallel: on every prompt in Claude Code, Codex and Antigravity, and once per session in GitHub Copilot (`--no-prompt-hook` skips it; Codex asks you to trust the hook once in `/hooks`). It shows the plan first; **nothing is written until you say yes.**
 
 ```bash
 curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --setup   # macOS / Linux
@@ -157,7 +157,7 @@ Everyone who clones the repo now gets the skills in their agent automatically.
 - **Merged skills:** in this version 60 `git-*` skills became 7. Old names still work in commands. `python install.py --setup --tidy` lists the old copies it installed and removes them after you agree.
 - **Update:** run the installer again, or add `--update`. It compares every file of a skill (not only `SKILL.md`), lists the skills that differ from the hub and asks before replacing them.
 - **Remove a skill:** `python install.py --agent <agent> --skill <name> --global --remove`. It lists the copies it found and asks first. Deleting the folder by hand also works.
-- **Stay on one version:** use the installer from a [release](https://github.com/NILANJAN-01/skill-hub/releases), or pass `--ref v1.3.0` (or set `SKILLHUB_REF`). Release downloads are checked against the release's `SHA256SUMS`.
+- **Stay on one version:** use the installer from a [release](https://github.com/NILANJAN-01/skill-hub/releases), or pass `--ref v2.0.0` (or set `SKILLHUB_REF`). Release downloads are checked against the release's `SHA256SUMS`.
 
 ---
 
@@ -169,6 +169,7 @@ Use options when you already know what you want, or for scripts, dotfiles and CI
 ... --setup --yes                                    # core skills + MCP server, every detected agent
 ... --setup --all --yes                              # the same with every skill
 ... --init --yes                                     # skills that fit the project in this folder
+... --init --check                                   # CI: do the project's skills match skill-hub.json?
 ... --agent detected --mcp --global                  # only the skill-hub MCP server
 ... --agent detected --prompt-hook --global          # only the skill-dispatcher hooks
 ... --agent claude-code --skill token-optimizer --token-hooks --global   # read guard + usage tracking (opt-in)
