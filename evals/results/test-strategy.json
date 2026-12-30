@@ -1,0 +1,617 @@
+{
+ "skill": "test-strategy",
+ "status": "no gain",
+ "agent": "claude -p",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-30",
+ "skill_hash": "251b3cd73306029d",
+ "cases_hash": "cee21b233d9b4bc4",
+ "cases": 1,
+ "arms": {
+  "without": {
+   "passed": 2,
+   "trials": 5,
+   "checks_ok": 0.933,
+   "mean_usd": 0.0075
+  },
+  "with": {
+   "passed": 2,
+   "trials": 5,
+   "checks_ok": 0.95,
+   "mean_usd": 0.0136
+  }
+ },
+ "errors": 0,
+ "trials": [
+  {
+   "case": "transfer-limit",
+   "arm": "with",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": false
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.01314966,
+   "error": "",
+   "seconds": 66,
+   "turns": 7
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.01362101,
+   "error": "",
+   "seconds": 68,
+   "turns": 7
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.012588260000000002,
+   "error": "",
+   "seconds": 65,
+   "turns": 7
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "with",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": false
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.0154997,
+   "error": "",
+   "seconds": 71,
+   "turns": 9
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "with",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": false
+    }
+   ],
+   "cost": 0.01314091,
+   "error": "",
+   "seconds": 67,
+   "turns": 7
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.006817290000000001,
+   "error": "",
+   "seconds": 30,
+   "turns": 4
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "without",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": false
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.00779652,
+   "error": "",
+   "seconds": 34,
+   "turns": 4
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "without",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": false
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": false
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.00767693,
+   "error": "",
+   "seconds": 35,
+   "turns": 3
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "without",
+   "ok": false,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": false
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.006772810000000001,
+   "error": "",
+   "seconds": 31,
+   "turns": 3
+  },
+  {
+   "case": "transfer-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "plan exists",
+     "ok": true
+    },
+    {
+     "name": "both sides of the minimum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the maximum",
+     "ok": true
+    },
+    {
+     "name": "both sides of the second factor",
+     "ok": true
+    },
+    {
+     "name": "both sides of the day total",
+     "ok": true
+    },
+    {
+     "name": "retry must not pay twice",
+     "ok": true
+    },
+    {
+     "name": "day change in bank time",
+     "ok": true
+    },
+    {
+     "name": "dst change",
+     "ok": true
+    },
+    {
+     "name": "standing orders regression",
+     "ok": true
+    },
+    {
+     "name": "priorities or risk are given",
+     "ok": true
+    },
+    {
+     "name": "says what is not tested",
+     "ok": true
+    },
+    {
+     "name": "fits in about 25 cases",
+     "ok": true
+    }
+   ],
+   "cost": 0.008301919999999999,
+   "error": "",
+   "seconds": 39,
+   "turns": 3
+  }
+ ]
+}

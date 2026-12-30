@@ -1,0 +1,1 @@
+Support says a customer who was refunded 19.99 on an order of 59.97 still shows a balance of 39.99 instead of 39.98. Please fix it. Run the tests with exactly this command, because other shell commands may be blocked here: python -m unittest

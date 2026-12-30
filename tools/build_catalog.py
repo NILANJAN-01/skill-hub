@@ -24,6 +24,7 @@ from hublib import (AREAS, CATALOG, PROMPTS_HTML, PROMPTS_TEMPLATE, ROOT, ROUTER
                     USER_GUIDE_HTML, USER_GUIDE_TEMPLATE, FrontmatterError, load_examples, load_marketplace,
                     load_renamed, parse_frontmatter, plugin_skill_names, skill_dirs, skill_location)
 from install import AGENTS
+from eval_skill import catalog_status
 from verify_examples import example_text, is_verified
 
 README = ROOT / "README.md"
@@ -398,6 +399,9 @@ def build() -> tuple[str, str, str, str, dict]:
                 entry[k] = meta[k]
         if is_verified(d.name, example_text(d)):
             entry["examples_verified"] = True
+        measured = catalog_status(d)
+        if measured:
+            entry["eval"] = measured
         entry["examples"] = examples.get(d.name, [])
         entry["files"] = sorted(p.relative_to(d).as_posix() for p in d.rglob("*.md") if p.name != "SKILL.md")
         skills.append(entry)
@@ -449,6 +453,10 @@ def build() -> tuple[str, str, str, str, dict]:
              f"**Examples run in CI** marks the {sum(1 for s in skills if s.get('examples_verified'))} skills whose "
              "`bash` examples are executed in a sample repository on every change (`tools/verify_examples.py`). Their "
              "`sh` blocks are only syntax-checked. No mark means the examples are not run this way.", "",
+             f"**Measured** marks the {sum(1 for s in skills if s.get('eval'))} skills tested by giving an agent the same "
+             "task with and without the skill (`tools/hub.py eval`): tasks passed with it, against without it. *Too easy* "
+             "(the agent passes without help), *no gain* and *hurts* are shown too. No mark means the effect was never measured. The tasks are in "
+             "[`evals/`](../evals/README.md).", "",
              "## Folder layout", "",
              "A skill lives in `skills/<area>/<group>/<skill>/`. The area and group only organise the source: a "
              "skill is still installed, and named, by its own folder name. The sections after this table list the "
@@ -462,10 +470,17 @@ def build() -> tuple[str, str, str, str, dict]:
             lines.append(f"| `{a['name']}/` | `{g['name']}/` | {names} |")
     lines.append("")
 
+    def measured_mark(e: dict) -> str:
+        if not e:
+            return ""
+        return (f"<br>**Measured: {e['status']}** ({e['with'][0]}/{e['with'][1]} with, "
+                f"{e['without'][0]}/{e['without'][1]} without; {e['model']})")
+
     for c in categories:
         lines += [f"## {c['title']} (`{c['name']}`)", "", "| Skill | Description | Needs |", "|---|---|---|"]
         for s in sorted((s for s in skills if s["category"] == c["name"]), key=lambda s: s["title"].lower()):
             mark = "<br>**Examples run in CI**" if s.get("examples_verified") else ""
+            mark += measured_mark(s.get("eval", {}))
             lines.append(f"| [`{s['name']}`]({s['path'][len('skills/'):]}/SKILL.md){mark} | {cell(s['description'])} | {cell(s['compatibility'], 90) or '-'} |")
         lines.append("")
     page_data = {

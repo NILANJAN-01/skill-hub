@@ -60,6 +60,8 @@ import sys
 import time
 from pathlib import Path
 
+import eval_skill
+
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Skill test suites that need packages outside the standard library (module names to import).
@@ -143,6 +145,8 @@ def plan_checks(root: Path, changed: list[str] | None, build: bool = True) -> tu
 
     if wanted(("skills/", "evals/", "examples/", "tools/eval_routing")):
         steps.append(Step("routing accuracy", ["tools/eval_routing.py", "--gate"]))
+    if wanted(("evals/", "tools/eval_skill")):
+        steps.append(Step("eval cases", ["tools/eval_skill.py", "--check-cases"]))
     if wanted(("skills/", "tools/skill_security")):
         steps.append(Step("skill security gate", ["tools/skill_security.py"]))
     if wanted(("skills/development/git/", "tools/verify_examples.py")):
@@ -725,6 +729,9 @@ def build_parser() -> argparse.ArgumentParser:
     n.add_argument("--no-build", action="store_true")
     n.add_argument("--dry-run", action="store_true")
 
+    e = sub.add_parser("eval", help="measure whether a skill helps: the same task with and without it")
+    eval_skill.add_arguments(e)
+
     h = sub.add_parser("hook", help="handlers called by agent hooks and git (read the event JSON on stdin)")
     h.add_argument("event", choices=["post-edit", "stop", "pre-commit"])
 
@@ -739,7 +746,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     return {"check": cmd_check, "new-skill": cmd_new_skill, "hook": cmd_hook,
-            "setup-hooks": cmd_setup_hooks}[args.command](args)
+            "setup-hooks": cmd_setup_hooks, "eval": eval_skill.run}[args.command](args)
 
 
 if __name__ == "__main__":

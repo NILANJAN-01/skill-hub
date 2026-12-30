@@ -288,6 +288,114 @@ class SetupFlowTests(Sandbox):
         self.assertFalse(install.snapshot_dir().exists())
 
 
+class RenamedSkillTests(Sandbox):
+    """A skill that moved into a larger one: old names still work, and old copies can be cleaned up."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / ".claude-plugin" / "renamed-skills.json").write_text(
+            json.dumps({"renamed": {"old-demo": "demo"}}), encoding="utf-8")
+        self.folder = self.home / ".cursor" / "skills"
+
+    def old_copy(self, name="old-demo", ours=True):
+        (self.folder / name).mkdir(parents=True)
+        (self.folder / name / "SKILL.md").write_text("old", encoding="utf-8")
+        if ours:
+            install.record(self.folder, name, "1.0.0")
+
+    def run_execute(self, **kwargs):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            install.execute(self.root, ["cursor"], ["demo"], True, self.project, yes=True, **kwargs)
+        return out.getvalue()
+
+    def test_old_name_installs_the_new_skill(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(install.resolve(self.root, [], ["old-demo"]), ["demo"])
+
+    def test_old_copy_is_reported_and_removed_only_with_tidy(self):
+        self.old_copy()
+        self.assertIn("use --tidy", self.run_execute())
+        self.assertTrue((self.folder / "old-demo").exists())
+        self.run_execute(tidy=True)                  # what --setup --yes does: nobody was asked, so nothing goes
+        self.assertTrue((self.folder / "old-demo").exists())
+        self.run_execute(tidy=True, drop_merged=True)
+        self.assertFalse((self.folder / "old-demo").exists())
+        self.assertNotIn("old-demo", install.read_manifest(self.folder)["skills"])
+
+    def test_setup_brings_the_new_home_of_an_old_skill(self):
+        with mock.patch.object(install, "core_skills", return_value=[]):
+            self.assertEqual(install.default_set(self.root, ["cursor"], True, self.project), [])
+            self.old_copy()
+            self.assertEqual(install.default_set(self.root, ["cursor"], True, self.project), ["demo"])
+
+    def test_a_folder_we_did_not_install_is_never_removed(self):
+        self.old_copy(ours=False)
+        self.run_execute(tidy=True, drop_merged=True)
+        self.assertTrue((self.folder / "old-demo" / "SKILL.md").exists())
+
+    def test_dry_run_removes_nothing(self):
+        self.old_copy()
+        self.run_execute(tidy=True, drop_merged=True, dry=True)
+        self.assertTrue((self.folder / "old-demo").exists())
+
+
+class ProjectInitTests(Sandbox):
+    """--init: suggest a set from the stack, record it, and give the next person the same set."""
+
+    HUB = Path(__file__).resolve().parent.parent
+
+    def init(self, *skills, **kwargs):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = install.init_project(self.HUB, ["claude-code"], self.project, "main", [], list(skills), **kwargs)
+        return code, out.getvalue()
+
+    def agreed(self):
+        return json.loads((self.project / install.PROJECT_FILE).read_text(encoding="utf-8"))
+
+    def test_suggests_by_stack_records_and_repeats(self):
+        (self.project / "package.json").write_text('{"devDependencies": {"cypress": "16"}}', encoding="utf-8")
+        code, out = self.init(yes=True)
+        self.assertEqual(code, install.EXIT_OK)
+        self.assertIn("cypress", out)
+        skills = self.agreed()["skills"]
+        self.assertIn("cypress-test-authoring", skills)
+        self.assertNotIn("playwright-test-authoring", skills)
+        self.assertLessEqual(len(skills), install.INIT_MAX)
+        folder = self.project / ".claude" / "skills"
+        self.assertEqual(sorted(p.name for p in folder.iterdir() if p.is_dir()), sorted(skills))
+        shutil.rmtree(folder)                                  # a teammate's fresh checkout
+        self.init(yes=True)
+        self.assertEqual(sorted(p.name for p in folder.iterdir() if p.is_dir()), sorted(skills))
+
+    def test_adds_a_skill_and_keeps_local_edits(self):
+        self.init(yes=True)
+        edited = self.project / ".claude" / "skills" / "bug-diagnosis" / "SKILL.md"
+        edited.write_text("our version", encoding="utf-8")
+        self.init("image-inspector", yes=True)
+        self.assertIn("image-inspector", self.agreed()["skills"])
+        self.assertEqual(edited.read_text(encoding="utf-8"), "our version")
+        self.init(yes=True, update=True)
+        self.assertNotEqual(edited.read_text(encoding="utf-8"), "our version")
+
+    def test_dry_run_writes_nothing(self):
+        self.init(dry=True)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_damaged_or_hostile_file_stops(self):
+        for bad in ("not json", '{"skills": "x"}', '{"skills": [], "ref": "../../evil"}'):
+            (self.project / install.PROJECT_FILE).write_text(bad, encoding="utf-8")
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.init(yes=True)
+
+    def test_another_hub_is_not_followed(self):
+        (self.project / install.PROJECT_FILE).write_text('{"hub": "someone/else", "skills": []}', encoding="utf-8")
+        done = subprocess.run([sys.executable, str(self.HUB / "tools" / "install.py"), "--init", "--yes", "--agent",
+                               "claude-code", "--project", str(self.project)], capture_output=True, text=True)
+        self.assertEqual(done.returncode, install.EXIT_USAGE)
+        self.assertIn("someone/else", done.stdout + done.stderr)
+
+
 class ProfessionalFinishTests(Sandbox):
     """Exit codes, the closing summary, quiet output, license note and leaving nothing behind."""
 

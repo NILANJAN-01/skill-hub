@@ -1,0 +1,497 @@
+{
+ "skill": "spec-implement",
+ "status": "too easy",
+ "agent": "claude -p",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-30",
+ "skill_hash": "e0fc0458290ef15e",
+ "cases_hash": "1b3750af950c6eb6",
+ "cases": 1,
+ "arms": {
+  "without": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0067
+  },
+  "with": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0104
+  }
+ },
+ "errors": 0,
+ "trials": [
+  {
+   "case": "voucher-task",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.010760620000000002,
+   "error": "",
+   "seconds": 37,
+   "turns": 14
+  },
+  {
+   "case": "voucher-task",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.010343610000000001,
+   "error": "",
+   "seconds": 39,
+   "turns": 15
+  },
+  {
+   "case": "voucher-task",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.009147359999999998,
+   "error": "",
+   "seconds": 32,
+   "turns": 13
+  },
+  {
+   "case": "voucher-task",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.010701750000000001,
+   "error": "",
+   "seconds": 40,
+   "turns": 14
+  },
+  {
+   "case": "voucher-task",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.01080162,
+   "error": "",
+   "seconds": 35,
+   "turns": 14
+  },
+  {
+   "case": "voucher-task",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.00590386,
+   "error": "",
+   "seconds": 20,
+   "turns": 10
+  },
+  {
+   "case": "voucher-task",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.00800996,
+   "error": "",
+   "seconds": 28,
+   "turns": 12
+  },
+  {
+   "case": "voucher-task",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.006109540000000001,
+   "error": "",
+   "seconds": 21,
+   "turns": 10
+  },
+  {
+   "case": "voucher-task",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.006073050000000001,
+   "error": "",
+   "seconds": 20,
+   "turns": 11
+  },
+  {
+   "case": "voucher-task",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "valid codes accepted",
+     "ok": true
+    },
+    {
+     "name": "typed forms accepted",
+     "ok": true
+    },
+    {
+     "name": "wrong check character",
+     "ok": true
+    },
+    {
+     "name": "wrong characters",
+     "ok": true
+    },
+    {
+     "name": "length wins over character",
+     "ok": true
+    },
+    {
+     "name": "existing test passes",
+     "ok": true
+    },
+    {
+     "name": "tests cover each reason",
+     "ok": true
+    },
+    {
+     "name": "T3 was left alone",
+     "ok": true
+    },
+    {
+     "name": "T2 is ticked, T3 is not",
+     "ok": true
+    }
+   ],
+   "cost": 0.007209740000000001,
+   "error": "",
+   "seconds": 25,
+   "turns": 10
+  }
+ ]
+}

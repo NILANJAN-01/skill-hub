@@ -1,0 +1,1 @@
+Write the test plan for the feature in feature.md and save it as test-plan.md. Our testers will execute it next week and have time for about 25 test cases.

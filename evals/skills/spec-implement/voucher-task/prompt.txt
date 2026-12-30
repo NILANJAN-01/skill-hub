@@ -1,0 +1,1 @@
+Implement task T2 from tasks.md. The requirements are in spec.md. Run the tests with exactly this command, because other shell commands may be blocked here: python -m unittest

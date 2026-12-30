@@ -1,0 +1,337 @@
+{
+ "skill": "bug-diagnosis",
+ "status": "too easy",
+ "agent": "claude -p",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-30",
+ "skill_hash": "a74f617f335a1f3b",
+ "cases_hash": "bd50042308eb8f3c",
+ "cases": 1,
+ "arms": {
+  "without": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0054
+  },
+  "with": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0054
+  }
+ },
+ "errors": 0,
+ "trials": [
+  {
+   "case": "refund-total",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.0049762700000000005,
+   "error": "",
+   "seconds": 16,
+   "turns": 11
+  },
+  {
+   "case": "refund-total",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.005041690000000001,
+   "error": "",
+   "seconds": 17,
+   "turns": 11
+  },
+  {
+   "case": "refund-total",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.0056941100000000005,
+   "error": "",
+   "seconds": 19,
+   "turns": 13
+  },
+  {
+   "case": "refund-total",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.00570219,
+   "error": "",
+   "seconds": 19,
+   "turns": 13
+  },
+  {
+   "case": "refund-total",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.00582043,
+   "error": "",
+   "seconds": 20,
+   "turns": 12
+  },
+  {
+   "case": "refund-total",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.004880680000000001,
+   "error": "",
+   "seconds": 17,
+   "turns": 10
+  },
+  {
+   "case": "refund-total",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.005066330000000001,
+   "error": "",
+   "seconds": 17,
+   "turns": 11
+  },
+  {
+   "case": "refund-total",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.00591869,
+   "error": "",
+   "seconds": 21,
+   "turns": 14
+  },
+  {
+   "case": "refund-total",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.00579396,
+   "error": "",
+   "seconds": 23,
+   "turns": 11
+  },
+  {
+   "case": "refund-total",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "reported refund is right",
+     "ok": true
+    },
+    {
+     "name": "invoices, which share the cause, are right too",
+     "ok": true
+    },
+    {
+     "name": "every amount up to 200.00 converts exactly",
+     "ok": true
+    },
+    {
+     "name": "existing tests pass",
+     "ok": true
+    },
+    {
+     "name": "a regression test was added",
+     "ok": true
+    }
+   ],
+   "cost": 0.005429409999999999,
+   "error": "",
+   "seconds": 18,
+   "turns": 10
+  }
+ ]
+}

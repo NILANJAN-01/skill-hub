@@ -9,6 +9,29 @@
   },
   "plugins": [
     {
+      "name": "core-skills",
+      "description": "Start here: the default set for any project. The spec-driven workflow from idea to release, bug diagnosis, review, domain checklists, skill routing and session handoffs (bundle)",
+      "source": "./",
+      "strict": false,
+      "category": "core-skills",
+      "skills": [
+        "./skills/development/spec-driven/ai-project-setup",
+        "./skills/development/spec-driven/clarify-requirements",
+        "./skills/development/spec-driven/spec-writing",
+        "./skills/development/spec-driven/spec-to-tasks",
+        "./skills/development/spec-driven/spec-implement",
+        "./skills/development/spec-driven/bug-diagnosis",
+        "./skills/development/spec-driven/change-review",
+        "./skills/development/spec-driven/ship-change",
+        "./skills/development/spec-driven/domain-profiles",
+        "./skills/testing/strategy/test-strategy",
+        "./skills/generic/hub/find-skills",
+        "./skills/generic/hub/skill-router",
+        "./skills/generic/hub/skill-dispatcher",
+        "./skills/generic/context-management/context-handoff"
+      ]
+    },
+    {
       "name": "spec-driven-tools",
       "description": "Spec-driven development with AI agents, for any domain: set up a project, clarify, write a traceable spec, split it into tasks, build test-first, diagnose bugs, review against the spec and ship; with checklists for automotive, Android Automotive and AOSP, banking, web, desktop and QA teams",
       "source": "./",
