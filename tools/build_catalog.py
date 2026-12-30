@@ -16,6 +16,8 @@ import argparse
 import ast
 import json
 import sys
+import tempfile
+from pathlib import Path
 
 import re
 
@@ -324,6 +326,32 @@ def tools_reference() -> list:
     return out
 
 
+# Small sample projects for the guide's opening: what `install.py --init` really suggests for each.
+SAMPLE_PROJECTS = (
+    ("Web app", {"package.json": '{"devDependencies": {"@playwright/test": "1.65.0"}}'}),
+    ("Android app", {"app/build.gradle.kts": 'plugins { id("com.android.application") }'}),
+    ("AOSP / automotive", {"Android.bp": ""}),
+    ("Python service", {"pyproject.toml": '[tool.pytest.ini_options]', "openapi.yaml": ""}),
+    ("Anything else", {}),
+)
+
+
+def sample_suggestions() -> list:
+    """Run the installer's own suggestion code on each sample project, so the guide cannot drift from it."""
+    out = []
+    for title, files in SAMPLE_PROJECTS:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            found, skills = install.suggest_skills(ROOT, Path(tmp))
+        out.append({"title": title, "files": list(files), "found": found,
+                    "base": [s for s in skills if s in install.INIT_BASE],
+                    "extra": [s for s in skills if s not in install.INIT_BASE]})
+    return out
+
+
 def user_guide_html(catalog: dict) -> str:
     skills = catalog["skills"]
     guide_skills = [{"name": s["name"], "title": s["title"], "category": s["category"], "plugins": s["plugins"],
@@ -344,6 +372,8 @@ def user_guide_html(catalog: dict) -> str:
         "plugins": [{"name": p["name"], "description": p["description"], "count": len(p["skills"])}
                     for p in catalog["plugins"]],
         "skills": guide_skills,
+        "samples": sample_suggestions(),
+        "init_max": install.INIT_MAX,
         "agents": agents_reference(),
         "installer": installer_reference(),
         "mcp_server": server,

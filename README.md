@@ -2,7 +2,7 @@
 
 [![Validate skills](https://github.com/NILANJAN-01/skill-hub/actions/workflows/validate.yml/badge.svg)](https://github.com/NILANJAN-01/skill-hub/actions/workflows/validate.yml)
 
-**Agent Skills chosen for your project, tested in the open, for every major AI coding agent:** Claude Code, Google Antigravity, Devin, GitHub Copilot, Cursor, Windsurf, OpenAI Codex and Gemini CLI.
+**One command. The right few skills for your project,** in the AI coding agent you use: Claude Code, Google Antigravity, Devin, GitHub Copilot, Cursor, Windsurf, OpenAI Codex and Gemini CLI.
 
 ```bash
 python install.py --init     # reads your project's stack, suggests a few skills, records them in skill-hub.json
@@ -241,7 +241,7 @@ python install.py --zip dist --plugin git-branching               # one .zip per
 
 ### Other ways to install
 
-These do not read `skill-hub.json`, so they cannot give a team the same set.
+These do not read `skill-hub.json`. The `skills` CLI has its own lock file (`skills-lock.json`) and check; use one or the other in a project, not both.
 
 #### The `skills` CLI (Node)
 

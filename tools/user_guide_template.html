@@ -159,7 +159,7 @@ details.skill summary .d { grid-column: 1 / -1; color: var(--muted); font-size: 
 details.skill[open] summary .d { display: none; }
 details.skill summary .meta { display: flex; gap: 6px; align-items: start; flex-wrap: wrap; justify-content: end; }
 .skillbody { padding: 0 16px 16px; border-top: 1px solid var(--border); }
-.skillbody h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+.skillbody h5, #fit h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
 .skillbody p { font-size: 14.5px; }
 .skillbody ul.prompts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .skillbody ul.prompts li { background: var(--surface-2); border-radius: 8px; padding: 7px 11px; font-size: 14px; }
@@ -212,6 +212,12 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: 1; text-decoration:
 section.doc h3, details, tr, .card, .stepcard, .callout { scroll-margin-top: 80px; }
 
 /* "I want to" tasks */
+.hero .code { max-width: 780px; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.cta .btn { background: var(--accent-ink); color: var(--bg); border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+#fit { min-height: 150px; margin-top: 10px; }
+.cards.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.fitlist { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; padding: 0; list-style: none; }
 .tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0 4px; }
 .tasks a { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text); box-shadow: var(--shadow); }
 .tasks a:hover { border-color: var(--accent); text-decoration: none; }
@@ -318,20 +324,35 @@ function section(id, title, nav, html, count) { sections.push({id, title, nav: n
 section("overview", "", "Overview", `
 <div class="hero">
   <div class="eyebrow">User guide · version ${esc(H.version)}</div>
-  <h1>Everything in <span>skill-hub</span>, in one place</h1>
-  <p>${esc(H.description)}. This guide shows how to install the skills and MCP servers, how to get the most out of them in your AI coding agent, and how to extend the hub. It is generated from the repository, so it always matches what is in it.</p>
-  <div class="stats">
-    <div class="stat"><b>${S.skills}</b><span>skills</span></div>
-    <div class="stat"><b>${S.plugins}</b><span>installable plugins</span></div>
-    <div class="stat"><b>${S.agents}</b><span>supported agents</span></div>
-    <div class="stat"><b>${S.scripts}</b><span>bundled scripts</span></div>
-    <div class="stat"><b>${S.mcp_tools}</b><span>MCP server tools</span></div>
-    <div class="stat"><b>${S.prompts}</b><span>example prompts</span></div>
-  </div>
+  <h1>One command. <span>The right few skills</span> for your project.</h1>
+  <p>A skill is a set of instructions your AI coding agent follows for one kind of task. There are thousands to choose from. skill-hub reads your project, suggests up to ${DATA.init_max} skills that fit it, and installs them for the AI agents you use. You approve the list first.</p>
+  ${code("python install.py --init")}
+  <p class="cta"><a class="btn" href="#quick-start">Get started</a><a href="#overview-see-what-your-project-would-get">See what your project would get</a></p>
 </div>
+<h3>See what your project would get</h3>
+<p>Pick the closest match. These lists come from the installer itself, run on a small sample project.</p>
+<div class="tabs" data-fit-tabs>${DATA.samples.map((s, i) => `<button class="tab${i ? "" : " on"}" type="button" aria-pressed="${!i}" data-fit="${i}">${esc(s.title)}</button>`).join("")}</div>
+<div id="fit" aria-live="polite"></div>
+<h3>What you get</h3>
+<div class="cards two">
+  <div class="card"><h4>${ic("router")}Skills that fit</h4><p>Chosen from the files in your project: Playwright skills for a Playwright project, platform skills for AOSP. Nothing from your project is uploaded.</p></div>
+  <div class="card"><h4>${ic("skill")}A way of working, not only tips</h4><p>Every project gets the same path: clarify, write a spec with numbered requirements, build in small tested steps, find real causes, review.</p></div>
+  <div class="card"><h4>${ic("agent")}Every agent you use</h4><p>${DATA.agents.filter(a => a.id !== "universal").map(a => esc(a.name.replace(/ \(.*/, ""))).join(", ")}. One skill, written once.</p></div>
+  <div class="card"><h4>${ic("plugin")}The same set for your team</h4><p>The choice is saved in <code>skill-hub.json</code>. Commit it, and teammates get the same version. <code>--init --check</code> verifies it in CI.</p></div>
+</div>
+<h3>How it works</h3>
+<div class="flow">
+  <div class="step"><b>1. Read</b><span><code>--init</code> looks at your project's files to see what it is built with</span></div><div class="arrow">→</div>
+  <div class="step"><b>2. Approve</b><span>you see the skills and folders before anything is written</span></div><div class="arrow">→</div>
+  <div class="step"><b>3. Ask</b><span>describe your task in plain words; the agent picks the skill</span></div><div class="arrow">→</div>
+  <div class="step"><b>4. Share</b><span>commit <code>skill-hub.json</code> so the team has the same set</span></div>
+</div>
+<div class="callout"><b>What we do not claim.</b> We have tested five skills by giving an agent the same small task with and without each one. <a href="evals/README.md">None showed a gain yet</a>: four tasks were too easy to tell, and one gave the same result both ways. We publish results either way, so try the skills on your own work and judge the result.</div>
+<div class="callout ok"><b>Is it for you?</b> Yes, if you want a sensible set for a project without browsing a directory. If you already know which skill you want, or need skills from many publishers, a directory such as <a href="https://www.skills.sh/">skills.sh</a> has a wider choice.</div>
 <h3>I want to…</h3>
 <div class="tasks">
-  <a href="#quick-start"><b>Install everything</b><span>One command for every agent you use</span></a>
+  <a href="#quick-start"><b>Set up my project</b><span>One command, you approve the list</span></a>
+  <a href="#professional-set-up-a-team"><b>Set up my team</b><span>One file, checked in CI</span></a>
   <a href="#installer-choose-agents-and-skills"><b>Install only some skills</b><span>Pick agents, plugins or single skills</span></a>
   <a href="#installer-update-and-remove"><b>Update or remove skills</b><span>Refresh after the hub changed, or undo</span></a>
   <a href="#skills"><b>Find a skill for a task</b><span>Browse or filter all ${S.skills} skills</span></a>
@@ -343,33 +364,35 @@ section("overview", "", "Overview", `
   <a href="#maintainers-common-tasks"><b>Add or change a skill</b><span>Steps and the checks to pass</span></a>
 </div>
 <p class="hint">Looking for something else? Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> to search every section, command and option in this guide.</p>
-<h3>How it fits together</h3>
-<div class="flow">
-  <div class="step"><b>You ask</b><span>in plain words, in your agent</span></div><div class="arrow">→</div>
-  <div class="step"><b>The agent picks a skill</b><span>from its description, or via the skill-hub MCP server</span></div><div class="arrow">→</div>
-  <div class="step"><b>The skill guides the work</b><span>steps, safety rules, troubleshooting</span></div><div class="arrow">→</div>
-  <div class="step"><b>Scripts do the heavy lifting</b><span>audits, reports, generators: Python, no installs</span></div>
+<h3>In the hub</h3>
+<div class="stats">
+  <div class="stat"><b>${S.skills}</b><span>skills</span></div>
+  <div class="stat"><b>${S.agents}</b><span>supported agents</span></div>
+  <div class="stat"><b>${S.scripts}</b><span>bundled scripts</span></div>
+  <div class="stat"><b>${S.prompts}</b><span>example prompts</span></div>
 </div>`);
 
 // Quick start
 const QS = {
-  "macOS / Linux": `# One command: every skill + the skill-hub MCP server, for every agent it finds
-curl -fsSL ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py | python3 - --setup`,
-  "Windows (PowerShell)": `irm ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py -OutFile install.py
-python install.py --setup`,
+  "macOS / Linux": `# in your project folder
+curl -fsSL ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py -o install.py
+python3 install.py --init`,
+  "Windows (PowerShell)": `# in your project folder
+irm ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py -OutFile install.py
+python install.py --init`,
   "From a clone": `git clone ${H.repository}.git
-cd skill-hub
-python tools/install.py --setup`,
+python skill-hub/tools/install.py --init --project path/to/your/project`,
 };
 section("quick-start", "Quick start", null, `
 <p class="lead">Three steps. Python 3.8+ is the only requirement; nothing is written until you confirm the plan.</p>
 <div class="steps">
-  <div class="stepcard"><h4>Install skills and the MCP server</h4><p>The installer detects your agents, shows the plan and asks once.</p>
+  <div class="stepcard"><h4>Set up your project</h4><p>The installer reads your project, finds your agents, shows the plan and asks once.</p>
     <div class="tabs" data-tabs="qs">${Object.keys(QS).map((k, i) => `<button class="tab${i ? "" : " on"}" type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
     <div data-panel="qs">${code(QS[Object.keys(QS)[0]])}</div></div>
-  <div class="stepcard"><h4>Restart your agents</h4><p>Agents read skills and MCP servers at start-up. Then check everything is in place:</p>${code("python install.py --doctor")}</div>
-  <div class="stepcard"><h4>Just ask</h4><p>Describe the task; the agent loads the matching skill. Examples: “Write Playwright tests for our login page”, “Migrate our JUnit 4 tests to JUnit 6”, “Write a UI Automator test in Kotlin that signs in”, “Write API tests for our orders endpoints from openapi.json”, “Our Robot run failed, here is output.xml”, “This session is getting long: write a handoff note so we can restart”, “Make every AI agent in this repo follow good software design rules”, “adb says unauthorized, fix the connection to my phone”, “Audit this repo for token waste”. For results you can ship, see <a href="#professional">Professional use</a>.</p></div>
+  <div class="stepcard"><h4>Restart your agents</h4><p>Agents read skills when they start. Then check that everything is in place:</p>${code("python install.py --init --check")}</div>
+  <div class="stepcard"><h4>Just ask</h4><p>Describe the task; the agent loads the matching skill. Start with “Ask me what is unclear about this feature, then write a spec”. More, for projects that use these tools: “Write Playwright tests for our login page”, “Migrate our JUnit 4 tests to JUnit 6”, “Write a UI Automator test in Kotlin that signs in”, “Write API tests for our orders endpoints from openapi.json”, “Our Robot run failed, here is output.xml”, “This session is getting long: write a handoff note so we can restart”, “Make every AI agent in this repo follow good software design rules”, “adb says unauthorized, fix the connection to my phone”, “Audit this repo for token waste”. For results you can ship, see <a href="#professional">Professional use</a>.</p></div>
 </div>
+<div class="callout"><b>Want skills in every project?</b> <code>python install.py --setup</code> installs the 14 core skills and the skill-hub MCP server for your user, in every agent it finds. Add <code>--all</code> for every skill. Check it with <code>--doctor</code>.</div>
 <div class="callout ok"><b>Prefer to choose?</b> Run the installer with no options for a menu: everything, install or update chosen skills, update or remove installed skills, add or remove MCP servers, doctor, or remove everything. Narrow <code>--setup</code> with <code>--agent</code>, <code>--plugin</code>, <code>--skill</code> or <code>--project</code>.</div>`);
 
 // Concepts
@@ -414,7 +437,7 @@ const ROLES = [
    "The app crashes on start on my phone. Pull logcat, find the cause, and add a UI Automator test that reproduces it."],
   ["Backend and API developer", ["rest-api-testing", "python-unit-test", "error-handling-design", "deep-modules"],
    "Plan API tests for the orders endpoints from openapi.json, including auth and access-control cases, then run them read-only against staging."],
-  ["Tech lead and reviewer", ["software-design-guardrails", "design-it-twice", "repo-architecture", "git-rewriting-history"],
+  ["Tech lead and reviewer", ["software-design-guardrails", "design-it-twice", "repo-architecture", "change-review", "git-power-tools"],
    "Review my branch for design red flags before I open the PR. List must-fix items first, then nice-to-haves."],
   ["DevOps and CI", ["gitlab-ci-optimization", "gitlab-ci-debugging", "playwright-ci", "robotframework-ci"],
    "Our GitLab pipeline takes 40 minutes. Find the three biggest wins and show the YAML change for each."],
@@ -453,18 +476,16 @@ ${table(["Part", "What to include", "Example"], [
 ${table(["Role", "Skills to install", "A request that works well"], ROLES.map(([role, names, ask]) => `<tr><td class="nowrap"><b>${esc(role)}</b></td><td>${skillLinks(names)}</td><td>“<i>${esc(ask)}</i>”</td></tr>`))}
 <h3>Set up a team</h3>
 <p>Treat skills like code: choose them on purpose, commit them to the repository, pin a release and review changes to them in pull requests.</p>
-${code(`# 1. Install only the categories the team uses, into the repository (preview first)
-python install.py --agent detected --plugin playwright-tools --project . --dry-run
-python install.py --agent detected --plugin playwright-tools --project .
-# 2. Pin a release so every machine gets the same skills (applies when not run from a clone)
-python install.py --setup --ref v${H.version}
+${code(`# 1. Choose the project's skills (preview first), then commit skill-hub.json and the skill folders
+python install.py --init --dry-run
+python install.py --init
+# 2. Check in CI that nobody's copy is missing, edited or another version
+python install.py --init --check
 # 3. Make every agent follow the same design rules, with a pre-commit check (dry run; add --yes to write)
 python skills/development/software-design/software-design-guardrails/scripts/install_guardrails.py install --project . --hook
-# 4. After an upgrade, check each machine and refresh skills that changed
-python install.py --doctor
-python install.py --installed
-python install.py --setup --update`)}
-<div class="callout"><b>Project or user level?</b> Use <code>--project .</code> for skills the whole team must share, so they are versioned with the code. Keep personal helpers (token tools, learning skills) user-level with <code>--global</code>.</div>
+# 4. Move the project to a newer version, in a pull request
+python install.py --init --update`)}
+<div class="callout"><b>Project or user level?</b> Use <code>--init</code> for skills the whole team must share, so they are versioned with the code. Keep personal helpers (token tools, learning skills) user-level with <code>--global</code>.</div>
 <h3>Quality and safety checklist</h3>
 <ul class="checklist">
   <li><b>Preview before you write.</b> <code>--dry-run</code> on the installer, guardrails without <code>--yes</code>, <code>api_check.py run --read-only</code> against shared environments.</li>
@@ -580,9 +601,9 @@ const FAQ = [
   ["How do I find something in this guide?", "Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> and type a word: results come from every section, skill, script, installer option and FAQ answer. Use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd> to jump there. The table of contents lists every subsection, and every heading has a link you can share."],
   ["Do I need to install Python packages?", "No. Every bundled script runs on the Python 3.8+ standard library. A few skills drive a program for work Python cannot do on its own, such as ffmpeg, Tesseract or adb; see <a href=\"#using-skills-requirements-by-skill\">Requirements by skill</a>. Optional packages, such as Pillow for image-inspector, only make some scripts faster."],
   ["Do skills cost a lot of tokens?", "Each installed skill's short description is read at the start of a session (about 50 tokens; the hub checks that none is over 130). The full SKILL.md is read only when the skill is used, and the hub keeps it under 5,000 tokens, with longer material in references the agent opens only when needed. Install the categories you use to keep the start-up cost low."],
-  ["Should I install every skill?", "For trying the hub, yes: <code>--setup</code> is the quickest start. For daily or team use, install the categories you need (<code>--plugin</code>): every installed skill's description is read at start-up, and fewer, relevant skills are picked more reliably. The skill-hub MCP server still finds the rest on demand. See <a href=\"#professional\">Professional use</a>."],
+  ["Should I install every skill?", "No. Start with <code>--init</code>, which suggests a few that fit your project, and add more when you miss one: every installed skill's description is read at start-up, and fewer, relevant skills are picked more reliably. The skill-hub MCP server still finds the rest on demand. See <a href=\"#professional\">Professional use</a>."],
   ["The agent does not use a skill I installed", "Restart the agent (skills are read at start-up), check with <code>python install.py --doctor</code>, then name the skill: “Use the &lt;name&gt; skill: …”. Very simple questions may be answered without a skill."],
-  ["How do I update skills after the hub changed?", "<code>python install.py --setup --update</code>. The installer compares every file of each skill and asks before replacing copies that differ (they may be your own edits)."],
+  ["How do I update skills after the hub changed?", "For a project: <code>python install.py --init --update</code>. For your user: <code>python install.py --setup --update</code>. The installer compares every file of each skill and asks before replacing copies that differ (they may be your own edits)."],
   ["The doctor says skills “differ from the hub”", "They are older hub versions or local edits. <code>--setup --update</code> replaces them after you confirm; <code>--dry-run</code> shows exactly what would change."],
   ["Project rows say “not set up”", "Normal after a user-level setup: user-level skills and MCP servers apply to every project. Use <code>--project .</code> only to commit the setup into one repository for a team."],
   ["An MCP server does not show up", "Restart the agent, run <code>python install.py --list-mcp</code>, and test the server with <code>--add-mcp &lt;name&gt; --mcp-test</code>. On Windows, <code>npx</code>-style launchers are written as <code>cmd /c npx …</code> automatically."],
@@ -614,6 +635,16 @@ $("#toc").innerHTML = `<div class="label">On this page</div>` + sections.map(s =
 $("#ver").textContent = "v" + H.version;
 $("#repo").href = H.repository;
 $("#foot").innerHTML = `Generated from the repository by <code>tools/build_catalog.py</code> · skill-hub ${esc(H.version)} · <a href="${esc(H.repository)}">${esc(H.repository.replace("https://", ""))}</a>`;
+
+/* ---------- what your project would get ---------- */
+function showFit(i) {
+  const s = DATA.samples[i], list = names => `<ul class="fitlist">${names.map(n => `<li>${skillLinks([n])}</li>`).join("")}</ul>`;
+  $("#fit").innerHTML = `<div class="card"><p>${s.files.length ? `Found ${s.files.map(f => `<code>${esc(f)}</code>`).join(" and ")}, so it recognises ${esc(s.found.join(", "))}.` : "No known tool found, so you get the way of working on its own."}</p>
+${s.extra.length ? `<h5>For this project</h5>${list(s.extra)}` : ""}<h5>For every project</h5>${list(s.base)}</div>`;
+  document.querySelectorAll("[data-fit]").forEach((b, n) => { b.classList.toggle("on", n === i); b.setAttribute("aria-pressed", n === i); });
+}
+$("[data-fit-tabs]").addEventListener("click", e => { const b = e.target.closest("[data-fit]"); if (b) showFit(+b.dataset.fit); });
+showFit(0);
 
 /* ---------- skill catalog ---------- */
 let activeCat = "", query = "", view = "category";
@@ -846,7 +877,7 @@ document.addEventListener("click", e => {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, done);
     else { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); done(); }
   }
-  const tab = e.target.closest(".tab");
+  const tab = e.target.closest("[data-tabs] .tab");
   if (tab) {
     const group = tab.parentElement;
     group.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === tab));

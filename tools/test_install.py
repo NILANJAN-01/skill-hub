@@ -381,6 +381,13 @@ class ProjectInitTests(Sandbox):
         self.init(dry=True)
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_the_downloaded_installer_is_not_part_of_the_project(self):
+        (self.project / "package.json").write_text("{}", encoding="utf-8")
+        shutil.copy(self.HUB / "tools" / "install.py", self.project / "install.py")
+        self.assertEqual(install.suggest_skills(self.HUB, self.project)[0], ["web"])
+        (self.project / "install.py").write_text("print('our own script')", encoding="utf-8")
+        self.assertIn("python", install.suggest_skills(self.HUB, self.project)[0])
+
     def test_damaged_or_hostile_file_stops(self):
         for bad in ("not json", '{"skills": "x"}', '{"skills": [], "ref": "../../evil"}'):
             (self.project / install.PROJECT_FILE).write_text(bad, encoding="utf-8")

@@ -42,6 +42,21 @@ class UserGuideTests(unittest.TestCase):
         tools = {t["name"] for t in self.data["mcp_server"]["tools"]}
         self.assertTrue({"search_skills", "route_request", "get_skill", "plan_change", "apply_change"} <= tools)
 
+    def test_samples_show_real_suggestions(self):
+        names = {s["name"] for s in self.data["skills"]}
+        for sample in self.data["samples"]:
+            picked = sample["base"] + sample["extra"]
+            self.assertTrue(set(picked) <= names and len(picked) <= install.INIT_MAX, sample)
+            self.assertEqual(bool(sample["files"]), bool(sample["extra"]), sample)
+
+    def test_named_skills_exist(self):
+        """Skills in the role table are hidden when missing, so a renamed one would vanish silently."""
+        template = build_catalog.USER_GUIDE_TEMPLATE.read_text(encoding="utf-8")
+        roles = template[template.index("const ROLES"):template.index('section("professional"')]
+        named = {n for group in re.findall(r"\[((?:\"[a-z0-9-]+\"(?:, )?)+)\]", roles) for n in re.findall(r"[a-z0-9-]+", group)}
+        self.assertGreater(len(named), 20)
+        self.assertEqual(named - {s["name"] for s in self.data["skills"]}, set())
+
     def test_scripts_are_listed_with_usage(self):
         scripts = {sc["file"] for s in self.data["skills"] for sc in s["scripts"]}
         on_disk = {p.name for p in (build_catalog.ROOT / "skills").rglob("scripts/*.py")

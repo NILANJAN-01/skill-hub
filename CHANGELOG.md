@@ -15,6 +15,7 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 - Improved: `skill-router` uses the project's stack, ignores words that fit any request, and suggests nothing when unsure. `evals/routing.json` measures it, and CI fails if accuracy drops.
 - Fixed: the `skill-dispatcher` hook answered messages sent by other agents and tools, and could add over 10 KB to a prompt. It now ignores them, leaves out pasted text and code, and stays under 3,000 characters.
 - New `skill-orchestrator` workflow: `spec-driven-feature`.
+- Docs: the user guide opens with what skill-hub is for, and shows what `--init` suggests for sample projects (worked out by the installer).
 
 - Fixed `uiautomator-migration`: a dependency whose version comes from a variable was reported as missing.
 - Fixed `rest-api-testing`: suites generated from OpenAPI copied example passwords and tokens from the spec; they are now `${VARIABLE}`s.

@@ -199,12 +199,21 @@ def project_files(root: Path) -> list:
     return out[:STACK_MAX_ENTRIES]
 
 
+def is_hub_installer(path: Path) -> bool:
+    """A downloaded skill-hub install.py: it is not part of the project, so it must not make it a Python one."""
+    try:
+        return path.name == "install.py" and "skill-hub.json" in path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+
 def detect_stack(root: Path, stacks: dict = None) -> set:
     """Names of the stacks this project uses, from file names and a few manifests."""
     rules = (stacks or load_stacks())["stacks"]
     by_name = {}
     for path in project_files(root):
-        by_name.setdefault(path.name, path)
+        if not is_hub_installer(path):
+            by_name.setdefault(path.name, path)
     texts, found = {}, set()
 
     def text_of(name: str) -> str:
