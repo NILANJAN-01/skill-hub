@@ -4,6 +4,9 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- New skills for spec-driven development with AI (`spec-driven-tools`): `ai-project-setup`, `clarify-requirements`, `spec-writing`, `spec-to-tasks`, `spec-implement`, `bug-diagnosis`, `change-review`, `ship-change`, `test-strategy` and `domain-profiles` (automotive, Android Automotive and AOSP, banking, web, desktop, QA).
+- New skill: `aosp-platform` (new `aosp-tools` plugin). Checked against the official documentation; its commands were not run in an AOSP source tree.
+- New `skill-orchestrator` workflow: `spec-driven-feature`.
 - **Breaking:** 60 `git-*` skills are now 7: `git-getting-started`, `git-branching`, `git-collaboration`, `git-power-tools`, `git-customization`, `git-internals` and `git-integrations`. All their content is kept, as guides inside the new skills. Old names still work in both MCP servers.
 
 - Fixed `uiautomator-migration`: a dependency whose version comes from a variable was reported as missing.

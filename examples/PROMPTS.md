@@ -2,9 +2,87 @@
 
 <!-- Generated from examples/prompts.json by tools/build_catalog.py - do not edit by hand. -->
 
-306 things you can say to your AI coding agent, for all 80 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
+333 things you can say to your AI coding agent, for all 91 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
 
-**Categories:** [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+
+## Spec-driven development: from idea to release
+
+Install the whole category: `--plugin spec-driven-tools`
+
+### AI project setup: make a repo ready for agents
+
+[`ai-project-setup`](../skills/development/spec-driven/ai-project-setup/SKILL.md) · install: `--skill ai-project-setup`
+
+- “Our team wants to start using AI coding agents on this repo. Set it up properly.”
+- “The agent keeps guessing the wrong test command. Write an AGENTS.md that fixes that.”
+- “How do we move an existing project to AI-driven development?”
+
+### Bug diagnosis: reproduce, explain, then fix
+
+[`bug-diagnosis`](../skills/development/spec-driven/bug-diagnosis/SKILL.md) · install: `--skill bug-diagnosis`
+
+- “Totals are sometimes wrong after a refund. Find out why.”
+- “This worked last week and now it hangs. Diagnose it before changing anything.”
+
+### Change review: defects and spec conformance
+
+[`change-review`](../skills/development/spec-driven/change-review/SKILL.md) · install: `--skill change-review`
+
+- “Review my pull request for real bugs.”
+- “Does this branch do everything the spec asked for?”
+
+### Clarify requirements: ask before building
+
+[`clarify-requirements`](../skills/development/spec-driven/clarify-requirements/SKILL.md) · install: `--skill clarify-requirements`
+
+- “Grill me about this feature idea before we build anything.”
+- “I want to add login to my app but I haven't thought it through.”
+- “Challenge my plan and find what I missed.”
+
+### Domain profiles: automotive, AAOS, banking, web, desktop, QA
+
+[`domain-profiles`](../skills/development/spec-driven/domain-profiles/SKILL.md) · install: `--skill domain-profiles`
+
+- “We build infotainment software for cars. What should our specs and tests cover?”
+- “What do reviewers expect as evidence for a payments feature?”
+- “Our QA team wants to move to AI-driven testing. Where do we start?”
+
+### Implement from a spec: one tested slice at a time
+
+[`spec-implement`](../skills/development/spec-driven/spec-implement/SKILL.md) · install: `--skill spec-implement`
+
+- “Implement task T3 from tasks.md, test first.”
+- “Build the password reset endpoint from this ticket using TDD.”
+
+### Ship a change: PR, release and rollback
+
+[`ship-change`](../skills/development/spec-driven/ship-change/SKILL.md) · install: `--skill ship-change`
+
+- “Write the PR description for this branch.”
+- “Is this ready to release, and how would we roll it back?”
+
+### Spec to tasks: small slices with proof
+
+[`spec-to-tasks`](../skills/development/spec-driven/spec-to-tasks/SKILL.md) · install: `--skill spec-to-tasks`
+
+- “Break this spec into tasks an agent can build one at a time.”
+- “Split this PRD into tickets in a sensible order.”
+
+### Spec writing: requirements an agent can build and test
+
+[`spec-writing`](../skills/development/spec-driven/spec-writing/SKILL.md) · install: `--skill spec-writing`
+
+- “Write a spec for the export feature with testable acceptance criteria.”
+- “Turn this ticket into requirements we can trace to tests.”
+- “Which requirements in our spec have no test?”
+
+### Test strategy: what to test, where and why
+
+[`test-strategy`](../skills/testing/strategy/test-strategy/SKILL.md) · install: `--skill test-strategy`
+
+- “Write a test plan for the new transfer limit feature.”
+- “What should we include in regression for this release?”
 
 ## Hub tools
 
@@ -139,6 +217,18 @@ Install the whole category: `--plugin adb-tools`
 - “List every adb command that can delete data or reboot the device.”
 - “Run adb shell pm clear on my test app, but check the risk first.”
 - “Check my adb setup and tell me what is wrong.”
+
+## AOSP & Android Automotive platform
+
+Install the whole category: `--plugin aosp-tools`
+
+### AOSP and AAOS platform development
+
+[`aosp-platform`](../skills/development/aosp/aosp-platform/SKILL.md) · install: `--skill aosp-platform`
+
+- “Fix this avc: denied for my vendor service without making the domain permissive.”
+- “Add a vendor property to the Vehicle HAL and read it from an app.”
+- “Which lunch target do I use to build AOSP for Cuttlefish?”
 
 ## Gradle: Android setup, diagnosis & tests
 
