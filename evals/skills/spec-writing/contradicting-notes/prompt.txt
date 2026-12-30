@@ -1,0 +1,1 @@
+Write a spec for the CSV export from notes.md and save it as docs/spec.md. Another developer will build it from that file only, and QA will write tests from it. I am not available for questions.

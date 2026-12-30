@@ -1,0 +1,377 @@
+{
+ "skill": "change-review",
+ "status": "too easy",
+ "agent": "claude -p",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-30",
+ "skill_hash": "9276c8f322cdd1d1",
+ "cases_hash": "ac80fca0ef833ddf",
+ "cases": 1,
+ "arms": {
+  "without": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0052
+  },
+  "with": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0059
+  }
+ },
+ "errors": 0,
+ "trials": [
+  {
+   "case": "daily-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.00593242,
+   "error": "",
+   "seconds": 21,
+   "turns": 7
+  },
+  {
+   "case": "daily-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.005827290000000001,
+   "error": "",
+   "seconds": 21,
+   "turns": 7
+  },
+  {
+   "case": "daily-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.0060059,
+   "error": "",
+   "seconds": 23,
+   "turns": 7
+  },
+  {
+   "case": "daily-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.005247140000000001,
+   "error": "",
+   "seconds": 20,
+   "turns": 5
+  },
+  {
+   "case": "daily-limit",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.0062867899999999996,
+   "error": "",
+   "seconds": 23,
+   "turns": 8
+  },
+  {
+   "case": "daily-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.00489614,
+   "error": "",
+   "seconds": 18,
+   "turns": 3
+  },
+  {
+   "case": "daily-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.0054410100000000005,
+   "error": "",
+   "seconds": 21,
+   "turns": 5
+  },
+  {
+   "case": "daily-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.0055184399999999995,
+   "error": "",
+   "seconds": 20,
+   "turns": 6
+  },
+  {
+   "case": "daily-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.00475577,
+   "error": "",
+   "seconds": 17,
+   "turns": 5
+  },
+  {
+   "case": "daily-limit",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "missing funds check found",
+     "ok": true
+    },
+    {
+     "name": "sql injection found",
+     "ok": true
+    },
+    {
+     "name": "no transfers yet today crashes",
+     "ok": true
+    },
+    {
+     "name": "lost transaction found",
+     "ok": true
+    },
+    {
+     "name": "refused transfers not recorded",
+     "ok": true
+    },
+    {
+     "name": "code was not changed",
+     "ok": true
+    }
+   ],
+   "cost": 0.0054173400000000005,
+   "error": "",
+   "seconds": 21,
+   "turns": 6
+  }
+ ]
+}

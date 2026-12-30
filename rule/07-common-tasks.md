@@ -4,6 +4,7 @@
 |---|---|
 | Add a skill | `python tools/hub.py new-skill <area>/<group>/<name> --plugin <plugin>` (registers it and adds prompts), replace the TODOs and the template text, then `python tools/hub.py check --changed` |
 | Fix a request that routes to the wrong skill | Add it to `evals/routing.json`, edit `skill-router/references/routing-hints.json` or the description, then `python tools/eval_routing.py --failures`. Never copy the wording of a `holdout` case |
+| Measure a skill | Add a case under `evals/skills/<skill>/` ([evals/README.md](../evals/README.md)), then `python tools/hub.py eval <skill> --trials 5 --yes` (uses your agent account) and commit `evals/results/<skill>.json` |
 | Merge or rename a skill | Move the folder, then map the old name to the new one in `.claude-plugin/renamed-skills.json`, so old names keep working |
 | Add a category | `hub.py new-skill ... --plugin <new> --plugin-title "Title" --plugin-description "..."` for its first skill, or by hand: a plugin entry in `marketplace.json` and a title in `CATEGORY_TITLES` |
 | Support a new agent | Add an entry to `AGENTS` in `tools/install.py` from official docs (`project`, `global`, `also_reads`, `global_also_reads`, and `detect`), rebuild, check with `python tools/install.py --detect` |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Set up skill-hub for the AI coding agents / IDEs on this machine: skills and the skill-hub MCP server.
 
-ONE COMMAND: detects your agents, installs every skill, registers the MCP server and the skill-dispatcher
+ONE COMMAND: detects your agents, installs the core skills (--all for every skill), registers the MCP server and the skill-dispatcher
 hook (Claude Code, Codex, Antigravity, Copilot), shows the plan, and changes nothing until you confirm.
 
     python install.py --setup
@@ -9,10 +9,16 @@ hook (Claude Code, Codex, Antigravity, Copilot), shows the plan, and changes not
     python install.py --doctor                                          # what is set up, and is it healthy
     python install.py --uninstall                                       # remove everything it set up
 
+ONE PROJECT: reads the project's stack, suggests a few skills that fit, and records them in skill-hub.json. Commit
+that file: a teammate who runs the same command gets the same skills, in whichever agent they use.
+    python install.py --init                                            # in the project folder
+    python install.py --init --skill playwright-ci                      # add one to the project's set
+
 GUIDED MODE: run with no options for a menu (everything / choose / doctor / remove).
 
 SCRIPTED MODE (CI, dotfiles, power users):
-    python install.py --setup --yes                                     # everything, no questions
+    python install.py --setup --yes                                     # the core set, no questions
+    python install.py --setup --all                                     # every skill instead of the core set
     python install.py --agent cursor --plugin ai-agent-tools --mcp      # some skills + the MCP server
     python install.py --agent detected --mcp --global                   # only the MCP server
     python install.py --agent detected --prompt-hook --global           # only the skill-dispatcher hooks
@@ -43,6 +49,7 @@ import argparse
 import atexit
 import difflib
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -71,6 +78,11 @@ SOURCE = ""              # where the hub came from, for the header line
 ATTENTION: list = []     # items left for the user to finish by hand; a non-empty list means exit code 3
 # Written into every folder the installer copies skills to: which hub skills are there, at which version.
 MANIFEST = ".skill-hub.json"
+PROJECT_FILE = "skill-hub.json"          # in a project's root: the skills the team agreed on (--init)
+CORE_PLUGIN = "core-skills"              # what --setup installs unless told otherwise
+# --init suggests these for every project, then the best skill of each detected stack, up to INIT_MAX in all.
+INIT_BASE = ("clarify-requirements", "spec-writing", "spec-implement", "bug-diagnosis", "change-review")
+INIT_MAX = 8
 
 # --------------------------------------------------------------------------------------------
 # Every agent the hub supports. SOURCE OF TRUTH: build_catalog.py copies this table into
@@ -374,7 +386,23 @@ def all_skills(root: Path) -> list:
     return sorted(skill_index(root))
 
 
+def renamed_skills(root: Path) -> dict:
+    """{old skill name: the skill that contains it now}."""
+    try:
+        data = json.loads((root / ".claude-plugin" / "renamed-skills.json").read_text(encoding="utf-8"))
+        return dict(data.get("renamed", {}))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
+def core_skills(root: Path) -> list:
+    """The default set; every skill for a hub that has no core plugin."""
+    plugins = load_plugins(root)
+    return plugins[CORE_PLUGIN]["skills"] if CORE_PLUGIN in plugins else all_skills(root)
+
+
 def resolve(root: Path, plugins_arg: list, skills_arg: list) -> list:
+    renamed = renamed_skills(root)
     plugins, known = load_plugins(root), set(all_skills(root))
     chosen = []
     for p in plugins_arg:
@@ -382,6 +410,9 @@ def resolve(root: Path, plugins_arg: list, skills_arg: list) -> list:
             unknown("plugin", p, list(plugins))
         chosen += plugins[p]["skills"]
     for s in skills_arg:
+        if s not in known and renamed.get(s) in known:
+            print(f"  {s} is now part of {renamed[s]}")
+            s = renamed[s]
         if s not in known:
             unknown("skill", s, sorted(known))
         chosen.append(s)
@@ -573,6 +604,27 @@ def fmt(p: Path) -> str:
     home = str(Path.home())
     s = str(p)
     return "~" + s[len(home):] if s.startswith(home) else s
+
+
+def merged_away(root: Path, folders: list, coming: list) -> list:
+    """[(folder, old name)] for copies this installer made of skills that are now part of another skill, where that
+    other skill is installed in the same folder or about to be."""
+    renamed, out = renamed_skills(root), []
+    for f in folders:
+        ours = read_manifest(f)["skills"]
+        for old in sorted(set(ours) & set(renamed)):
+            if (f / old / "SKILL.md").is_file() and (renamed[old] in coming or (f / renamed[old] / "SKILL.md").is_file()):
+                out.append((f, old))
+    return out
+
+
+def default_set(root: Path, agents: list, use_global: bool, project: Path) -> list:
+    """The core skills, plus the new home of every merged skill this installer put in these agents' folders before,
+    so an upgrade loses nothing."""
+    renamed, names = renamed_skills(root), list(core_skills(root))
+    for f in dict.fromkeys(f for a in agents for f in reads(a, use_global, project)):
+        names += [renamed[s] for s in read_manifest(f)["skills"] if s in renamed]
+    return list(dict.fromkeys(names))
 
 
 def show_plan(plan: dict, agents: list) -> int:
@@ -1566,8 +1618,8 @@ def guided(root: Path, args) -> int:
         print("  Not found: " + ", ".join(AGENTS[k]["name"] for k in missing))
 
     print("\nWhat would you like to do?\n"
-          f"   1) Set up everything: all {len(all_skills(root))} skills + the MCP server, for the detected agents"
-          "  [default]\n"
+          f"   1) Set up the {len(core_skills(root))} core skills + the MCP server (it reaches all "
+          f"{len(all_skills(root))}), for the detected agents  [default]\n"
           "   2) Install or update skills you choose\n"
           "   3) Update or remove installed skills\n"
           "   4) Add or remove MCP servers\n"
@@ -1582,7 +1634,8 @@ def guided(root: Path, args) -> int:
             print("No agents detected, so there is nothing to do. Use option 2 to pick agents by hand.")
             return EXIT_OK
         agents = [a for a in found if AGENTS[a]["global"]]
-        return execute(root, agents, all_skills(root), True, project, mcp=True, remove=choice == "6",
+        names = default_set(root, agents, True, project) if choice == "1" else all_skills(root) + sorted(renamed_skills(root))
+        return execute(root, agents, names, True, project, mcp=True, remove=choice == "6",
                        uninstall=choice == "6", tidy=True, hook=True)
     if choice == "5":
         return EXIT_ERROR if doctor(root, list(found) or [k for k in AGENTS if k != "universal"], project) else EXIT_OK
@@ -1884,6 +1937,78 @@ def license_note(root: Path, names: list) -> str:
             "(non-commercial use only). For work use, choose plugins with --plugin instead of everything.")
 
 
+def load_router(root: Path):
+    """The hub's skill-router module, which knows how to read a project's stack; None if this hub has none."""
+    path = skill_index(root).get("skill-router")
+    path = path / "scripts" / "route.py" if path else None
+    if not path or not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("skillhub_install_router", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module if hasattr(module, "detect_stack") else None
+
+
+def suggest_skills(root: Path, project: Path) -> tuple:
+    """(detected stack names, suggested skills) for a project: the base set plus one skill per stack in turn."""
+    known, router = set(all_skills(root)), load_router(root)
+    names = [s for s in INIT_BASE if s in known]
+    if router is None:
+        return [], names
+    stacks = router.load_stacks()
+    found = [s for s in stacks["stacks"] if s in router.detect_stack(project, stacks)]
+    specific = [s for s in found if s in router.FRAMEWORKS] + [s for s in found if s not in router.FRAMEWORKS]
+    lists = [[k for k in stacks["stacks"][s].get("skills", []) if k in known] for s in specific]
+    for turn in range(max((len(x) for x in lists), default=0)):
+        for skills in lists:
+            if turn < len(skills) and skills[turn] not in names and len(names) < INIT_MAX:
+                names.append(skills[turn])
+    return found, names
+
+
+def read_project_file(project: Path) -> dict | None:
+    """skill-hub.json of a project, checked; None if there is none. Stops with a message if it is damaged."""
+    path = project / PROJECT_FILE
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        skills = data["skills"]
+        if not isinstance(skills, list) or not all(isinstance(s, str) for s in skills):
+            raise ValueError("'skills' must be a list of names")
+        ref = data.get("ref", "")
+        if not isinstance(ref, str) or not re.fullmatch(r"[\w./-]*", ref) or ".." in ref:
+            raise ValueError("'ref' must be a branch or tag name")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        fail(f"{fmt(path)} cannot be used: {exc}", EXIT_USAGE)
+    return data
+
+
+def init_project(root: Path, agents: list, project: Path, ref: str, plugins_arg: list, skills_arg: list,
+                 yes: bool = False, dry: bool = False, update: bool = False) -> int:
+    """Install the project's agreed skills, or suggest and record a set when it has none. Returns the exit code."""
+    current = read_project_file(project)
+    if current is not None:
+        print(f"\n{PROJECT_FILE} lists {len(current['skills'])} skill(s) for this project.")
+        names = resolve(root, [], current["skills"])
+    else:
+        found, names = suggest_skills(root, project)
+        print("\nThis project uses: " + (", ".join(found) or "nothing this hub recognises"))
+    names = with_requirements(root, list(dict.fromkeys(names + resolve(root, plugins_arg, skills_arg))))
+    print("Skills for this project:")
+    for s in names:
+        print(f"  - {s}")
+    code = execute(root, agents, names, False, project, yes=yes, dry=dry, force=update)
+    if dry or code not in (EXIT_OK, EXIT_PARTIAL):
+        return code
+    wanted = dict(current or {}, hub=REPO, ref=(current or {}).get("ref") or ref, skills=names)
+    if wanted != current:
+        path = project / PROJECT_FILE
+        path.write_text(json.dumps(wanted, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote {fmt(path)}. Commit it; teammates run `install.py --init` to get the same skills.")
+    return code
+
+
 def summary(done: str, dry: bool) -> int:
     """Print the closing lines and return the exit code: 3 if anything was left for the user to do."""
     if dry:
@@ -1901,7 +2026,7 @@ def summary(done: str, dry: bool) -> int:
 
 
 def execute(root: Path, agents: list, names: list, use_global: bool, project: Path, mcp: bool = False,
-            allow_install: bool = False, force: bool = False, tidy: bool = False, each: bool = False,
+            allow_install: bool = False, force: bool = False, tidy: bool = False, drop_merged: bool = False, each: bool = False,
             yes: bool = False, dry: bool = False, remove: bool = False, uninstall: bool = False,
             ask_options: bool = False, hook: bool = False, token_hook: bool = False) -> int:
     """Plan everything (skills + MCP server + prompt hook + token hooks), show it, confirm once, then apply.
@@ -1911,7 +2036,7 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
         return remove_all(names, agents, use_global, project, mcp, uninstall, yes, dry, hook=hook,
                           token_hook=token_hook)
     plan = make_plan(root, names, agents, use_global, project, each=each) if names else None
-    skill_work = 0
+    skill_work, old_copies, drop_old = 0, [], False
     if plan:
         show_plan(plan, agents)
         note = license_note(root, list(dict.fromkeys(s for skills in plan["install"].values() for s in skills)))
@@ -1927,6 +2052,13 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
             if plan["redundant"] and not tidy:
                 print("  (use --tidy to remove the redundant copies)")
         skill_work = len(plan["install"]) + (force and len(plan["outdated"])) + (tidy and len(plan["redundant"]))
+        folders = list(dict.fromkeys(f for a in agents for f in reads(a, use_global, project)))
+        old_copies = merged_away(root, folders, names)
+        drop_old = tidy and (drop_merged or not yes)     # without a question, only when --tidy was typed
+        if old_copies:
+            print(f"  - {len(old_copies)} installed skill(s) are now part of a larger skill"
+                  + (" and will be removed (local edits in them are lost)" if drop_old else "; use --tidy to remove them"))
+            skill_work += len(old_copies) if drop_old else 0
     server = SkillHubServer(root, allow_install) if mcp else None
     rows = server.plan(agents, use_global, project) if server else []
     mcp_work = server.show(rows) if server else 0
@@ -1942,6 +2074,12 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
         return EXIT_CANCELLED
     print()
     n = apply_plan(root, plan, force, tidy, dry) if plan else 0
+    for f, s in old_copies if drop_old else []:
+        if VERBOSE or dry:
+            print(f"  {'would remove' if dry else 'remove'}  {s}  (now part of {renamed_skills(root)[s]})")
+        if not dry and (f / s).is_dir():
+            shutil.rmtree(f / s)
+            record(f, s, None)
     m = server.apply(rows, dry) if server else 0
     if hook and not dry:                         # skills are in place now: point each hook at the real copy
         hook_rows = PROMPT_HOOK.plan(agents, use_global, project, names)
@@ -2128,8 +2266,12 @@ def build_parser() -> argparse.ArgumentParser:
                                  epilog="Agents: " + ", ".join(AGENTS) + ", detected\n" + EXIT_CODES)
     g = ap.add_argument_group("One command","Set up, check or remove everything at once")
     g.add_argument("--setup", action="store_true",
-                   help="set up everything in one go: every skill plus the MCP server, for every detected agent, "
-                        "user-level (narrow it with --agent, --plugin, --skill or --project)")
+                   help="set up in one go: the core skills plus the MCP server, which reaches every other skill on "
+                        "demand, for every detected agent, user-level (--all installs every skill; narrow it with "
+                        "--agent, --plugin, --skill or --project)")
+    g.add_argument("--init", action="store_true",
+                   help="set up one project: install the skills in its skill-hub.json, or suggest a few that fit its "
+                        "stack and record them there (add more with --skill or --plugin)")
     g.add_argument("--doctor", action="store_true",
                    help="check what is set up: skills, MCP config, prompt hook, server self-check")
     g.add_argument("--uninstall", action="store_true",
@@ -2220,6 +2362,15 @@ def main() -> None:
         return
     if local:
         SOURCE = f"local clone at {local}"
+    project = (args.project or Path.cwd()).expanduser().resolve()
+    if args.init:
+        if args.setup or args.uninstall or args.remove or args.use_global or args.all:
+            ap.error("--init sets up one project; do not combine it with --setup, --uninstall, --remove, --all or --global")
+        agreed = read_project_file(project) or {}
+        if agreed.get("hub", REPO) != REPO:      # never fetch from an address only a project file names
+            fail(f"{PROJECT_FILE} uses the hub {agreed['hub']!r}. If you trust it, add: --repo {agreed['hub']}", EXIT_USAGE)
+        if agreed.get("ref") and not any(a == "--ref" or a.startswith("--ref=") for a in sys.argv):
+            args.ref = agreed["ref"]
     root = local or download_hub(args.ref)
     if args.list:
         print_list(root)
@@ -2227,13 +2378,23 @@ def main() -> None:
     if not args.doctor:                          # doctor prints its own version line
         print(f"skill-hub {hub_version(root) or '(unknown version)'}, {len(all_skills(root))} skills. "
               f"Source: {SOURCE}")
-    project = (args.project or Path.cwd()).expanduser().resolve()
+    drop_merged = args.tidy
+    if args.init:
+        names = [x.strip() for v in args.skill for x in v.split(",") if x.strip()]
+        plugins = [x.strip() for v in args.plugin for x in v.split(",") if x.strip()]
+        sys.exit(init_project(root, choose_agents(ap, args.agent or "detected"), project, args.ref, plugins, names,
+                              args.yes, args.dry_run, args.force or args.update))
     if args.setup or args.uninstall:             # one-shot modes: sensible defaults, all overridable
         args.agent = args.agent or "detected"
         args.mcp = True
+        drop_merged = args.tidy
         args.tidy = args.tidy or args.setup
-        if not (args.plugin or args.skill):
-            args.all = True
+        if not (args.plugin or args.skill or args.all):
+            if args.uninstall:
+                args.all = True
+            else:
+                setup_agents = choose_agents(ap, args.agent)
+                args.skill = [",".join(default_set(root, setup_agents, args.project is None, project))]
         if args.project is None:
             args.use_global = True
         args.remove = args.remove or args.uninstall
@@ -2289,7 +2450,13 @@ def main() -> None:
     if not (plugins_arg or skills_arg or args.all or args.mcp or args.prompt_hook or args.token_hooks):
         ap.error("choose what to install with --plugin, --skill, --all, --mcp, --prompt-hook or --token-hooks "
                  "(or use --setup for everything, or run with no options for guided mode)")
-    names = all_skills(root) if args.all else resolve(root, plugins_arg, skills_arg)
+    if args.remove:                              # old names too: their copies may still be installed
+        renamed = renamed_skills(root)
+        old = [s for s in skills_arg if s in renamed] + (sorted(renamed) if args.all else [])
+        skills_arg = [s for s in skills_arg if s not in renamed]
+    else:
+        old = []
+    names = (all_skills(root) if args.all else resolve(root, plugins_arg, skills_arg)) + old
     if not args.remove:                         # removing a skill leaves the skills it needed in place
         names = with_requirements(root, names)
     if (args.zip or args.dest) and not names:
@@ -2320,7 +2487,7 @@ def main() -> None:
                      "Install into the project instead (omit --global).")
 
     sys.exit(execute(root, agents, names, args.use_global, project, mcp=args.mcp,
-                     allow_install=args.mcp_allow_install, force=args.force or args.update, tidy=args.tidy,
+                     allow_install=args.mcp_allow_install, force=args.force or args.update, tidy=args.tidy, drop_merged=drop_merged,
                      each=args.each, yes=args.yes, dry=args.dry_run, remove=args.remove, uninstall=args.uninstall,
                      hook=args.prompt_hook, token_hook=args.token_hooks))
 

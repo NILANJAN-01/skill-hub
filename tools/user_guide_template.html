@@ -503,7 +503,9 @@ ${table(["Script", "Skill", "What it does", "Usage"], scriptRows.map(({s, sc}) =
 
 // Installer
 const RECIPES = [
-  ["Everything for every agent (recommended)", "python install.py --setup"],
+  ["Skills that fit one project (recommended for teams)", "python install.py --init"],
+  ["Core skills for every agent", "python install.py --setup"],
+  ["Every skill for every agent", "python install.py --setup --all"],
   ["Check the setup", "python install.py --doctor"],
   ["Refresh installed skills after the hub changed", "python install.py --setup --update"],
   ["One category for one agent, this project only", "python install.py --agent cursor --plugin playwright-tools --project ."],

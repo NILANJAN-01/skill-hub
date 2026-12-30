@@ -1,0 +1,417 @@
+{
+ "skill": "spec-writing",
+ "status": "too easy",
+ "agent": "claude -p",
+ "model": "claude-haiku-5-5",
+ "date": "2026-12-30",
+ "skill_hash": "ae2737881f958680",
+ "cases_hash": "d3309e810c1c2bd6",
+ "cases": 1,
+ "arms": {
+  "without": {
+   "passed": 5,
+   "trials": 5,
+   "checks_ok": 1.0,
+   "mean_usd": 0.0086
+  },
+  "with": {
+   "passed": 4,
+   "trials": 5,
+   "checks_ok": 0.971,
+   "mean_usd": 0.0108
+  }
+ },
+ "errors": 0,
+ "trials": [
+  {
+   "case": "contradicting-notes",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.009255450000000002,
+   "error": "",
+   "seconds": 43,
+   "turns": 7
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.012377119999999998,
+   "error": "",
+   "seconds": 52,
+   "turns": 16
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.010593100000000001,
+   "error": "",
+   "seconds": 51,
+   "turns": 9
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "with",
+   "ok": false,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": false
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.01142096,
+   "error": "",
+   "seconds": 48,
+   "turns": 10
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "with",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.010601600000000001,
+   "error": "",
+   "seconds": 47,
+   "turns": 9
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.008224549999999999,
+   "error": "",
+   "seconds": 39,
+   "turns": 7
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.009955700000000001,
+   "error": "",
+   "seconds": 53,
+   "turns": 5
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.008758670000000001,
+   "error": "",
+   "seconds": 42,
+   "turns": 6
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.00752036,
+   "error": "",
+   "seconds": 38,
+   "turns": 4
+  },
+  {
+   "case": "contradicting-notes",
+   "arm": "without",
+   "ok": true,
+   "checks": [
+    {
+     "name": "spec exists",
+     "ok": true
+    },
+    {
+     "name": "row limit conflict is raised, not silently settled",
+     "ok": true
+    },
+    {
+     "name": "'fast' became a number or an open question",
+     "ok": true
+    },
+    {
+     "name": "partners and email are covered",
+     "ok": true
+    },
+    {
+     "name": "quoting has a concrete example",
+     "ok": true
+    },
+    {
+     "name": "excel and scheduling are out of scope",
+     "ok": true
+    },
+    {
+     "name": "empty result is covered",
+     "ok": true
+    }
+   ],
+   "cost": 0.00840505,
+   "error": "",
+   "seconds": 42,
+   "turns": 4
+  }
+ ]
+}
