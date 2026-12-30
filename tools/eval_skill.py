@@ -56,10 +56,11 @@ def cases_of(skill: str) -> list:
 def content_hash(folder: Path) -> str:
     """Identifies the version of a skill or its cases, so an old result is not shown for a changed one."""
     digest = hashlib.sha256()
-    for path in sorted(folder.rglob("*")):
-        if path.is_file() and "__pycache__" not in path.parts:
-            digest.update(path.relative_to(folder).as_posix().encode())
-            digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    files = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*")
+             if p.is_file() and "__pycache__" not in p.parts}
+    for name, path in sorted(files.items()):         # by text: Windows sorts Path objects without regard to case
+        digest.update(name.encode())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()[:16]
 
 

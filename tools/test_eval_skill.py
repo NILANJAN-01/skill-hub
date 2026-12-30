@@ -1,6 +1,7 @@
 """Tests for eval_skill.py with a fake agent: no network, no cost."""
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -98,6 +99,12 @@ class Runs(unittest.TestCase):
             self.assertEqual(e.check_cases(["demo"]), 0)
             (self.case / "check.py").write_text('print(\'[{"name": "x", "ok": true}]\')', encoding="utf-8")
             self.assertEqual(e.check_cases(["demo"]), 1)
+
+    def test_hash_is_the_same_on_every_system(self):
+        """Linux and Windows order 'SKILL.md' and 'references' differently; the hash must not depend on it."""
+        (self.skill / "a.md").write_text("a", encoding="utf-8")
+        expected = hashlib.sha256(b"SKILL.mdskilla.mda").hexdigest()[:16]
+        self.assertEqual(e.content_hash(self.skill), expected)
 
     def test_never_measured(self):
         self.assertEqual(e.catalog_status(self.skill), {})
