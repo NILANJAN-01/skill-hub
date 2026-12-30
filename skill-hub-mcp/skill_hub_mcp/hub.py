@@ -167,9 +167,11 @@ class Hub:
     def get(self, name):
         self.data
         key = str(name).strip().lower()
+        key = self._data.get("renamed", {}).get(key, key)      # an old name still finds the skill it moved into
         if key in self._by_name:
             return self._by_name[key]
-        close = sorted(n for n in self._by_name if key and (key in n or n in key))[:5]
+        moved = {new for old, new in self._data.get("renamed", {}).items() if key and key in old}
+        close = sorted({n for n in self._by_name if key and (key in n or n in key)} | moved)[:5]
         raise HubError(f"unknown skill '{name}'." + (f" Did you mean: {', '.join(close)}?" if close
                                                       else " Use search_skills to find one."))
 
@@ -276,6 +278,7 @@ class Hub:
         skills, plugins = {s["name"] for s in self.skills}, {p["name"] for p in self.data.get("plugins", [])}
         chosen_plugins, chosen_skills = [], []
         for name in [t.strip() for t in str(target).split(",") if t.strip()]:
+            name = self.data.get("renamed", {}).get(name, name)
             if name in skills:
                 chosen_skills.append(name)
             elif name in plugins:

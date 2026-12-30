@@ -2,9 +2,9 @@
 """Run the shell examples in skills and fail when one does not work.
 
     python tools/verify_examples.py                 # every git-* skill
-    python tools/verify_examples.py git-rebasing    # only these skills
+    python tools/verify_examples.py git-branching   # only these skills
 
-In a verified skill's SKILL.md:
+In a verified skill's SKILL.md and its references/<topic>/guide.md files:
   ```bash   is run, each block in a fresh copy of a sample git repository
   ```sh     is only syntax-checked (network, server, administrator or interactive commands)
 A line whose comment says "fails" or "conflicts" must exit non-zero; every other line must succeed.
@@ -79,6 +79,15 @@ git remote set-head origin main
 def is_verified(name: str, text: str) -> bool:
     """True when a default run of this tool executes at least one example of the skill."""
     return name.startswith(PREFIX) and any(lang == "bash" for lang, _ in blocks_of(text))
+
+
+def example_files(skill_dir: Path) -> list[Path]:
+    """The files of a skill whose examples are checked: SKILL.md and each topic guide."""
+    return [skill_dir / "SKILL.md", *sorted(skill_dir.glob("references/*/guide.md"))]
+
+
+def example_text(skill_dir: Path) -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in example_files(skill_dir))
 
 
 def find_bash() -> str | None:
@@ -174,7 +183,7 @@ def verify(skills: list[tuple[str, str]], bash: str, jobs: int = 4) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run the shell examples in skills.")
     ap.add_argument("skills", nargs="*", help="skill names (default: every %s* skill)" % PREFIX)
-    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 4))
     opts = ap.parse_args(argv)
     found = {p.parent.name: p for p in sorted(ROOT.glob("skills/*/*/*/SKILL.md"))}
     names = opts.skills or [n for n in found if n.startswith(PREFIX)]
@@ -186,12 +195,16 @@ def main(argv: list[str] | None = None) -> int:
     if not bash or not shutil.which("git"):
         print("error: needs git and bash", file=sys.stderr)
         return 2
-    results = verify([(n, found[n].read_text(encoding="utf-8")) for n in names], bash, max(1, opts.jobs))
+    docs = []
+    for n in names:                      # one entry per file, so a failure names the guide it is in
+        for p in example_files(found[n].parent):
+            docs.append((n if p.name == "SKILL.md" else f"{n}/{p.parent.name}", p.read_text(encoding="utf-8")))
+    results = verify(docs, bash, max(1, opts.jobs))
     for name, r in results.items():
         if r["problems"]:
             print("FAIL %s\n    %s" % (name, "\n    ".join(r["problems"])))
     bad = sum(1 for r in results.values() if r["problems"])
-    print("examples: %d skill(s), %d block(s) run, %d syntax-checked, %d skill(s) failing"
+    print("examples: %d file(s), %d block(s) run, %d syntax-checked, %d file(s) failing"
           % (len(results), sum(r["run"] for r in results.values()), sum(r["syntax"] for r in results.values()), bad))
     return 1 if bad else 0
 

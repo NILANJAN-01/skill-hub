@@ -66,7 +66,7 @@ def build_server(source, allow_write=False):
              route_request, {"request": dict(S, description="The user's whole request, in their words")}, ["request"]),
         Tool("get_skill", "Get a skill's playbook",
              "The full instructions (SKILL.md body) of one skill and the list of its bundled files. Follow them.",
-             get_skill, {"name": dict(S, description="Skill name, e.g. git-rebasing"),
+             get_skill, {"name": dict(S, description="Skill name, e.g. git-branching"),
                          "include_body": dict(B, description="false for metadata and the file list only")}, ["name"]),
         Tool("read_skill_file", "Read a file bundled with a skill",
              "Read a text file inside a skill folder (references/, scripts/, assets/). At most 200 KB.",

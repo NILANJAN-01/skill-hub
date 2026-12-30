@@ -38,14 +38,14 @@ class SearchTests(unittest.TestCase):
         return [h["name"] for h in self.hub.search(query, limit=n)]
 
     def test_plain_language_queries_find_the_right_skill(self):
-        self.assertEqual(self.top("rebase my branch")[0], "git-rebasing")
-        self.assertEqual(self.top("undo my last commit")[0], "git-undoing-things")
-        self.assertEqual(self.top("shelve uncommitted changes")[0], "git-stashing-and-cleaning")
+        self.assertEqual(self.top("rebase my branch")[0], "git-branching")
+        self.assertEqual(self.top("undo my last commit")[0], "git-getting-started")
+        self.assertEqual(self.top("shelve uncommitted changes")[0], "git-power-tools")
         self.assertEqual(self.top("unit test kotlin class")[0], "kotlin-unit-test")
         self.assertEqual(self.top("my pipeline is stuck")[0], "gitlab-ci-debugging")
 
     def test_partial_word_still_matches(self):
-        self.assertEqual(self.top("rebas")[0], "git-rebasing")
+        self.assertEqual(self.top("rebas")[0], "git-branching")
 
     def test_category_filter(self):
         hits = self.hub.search("test", category="testing-tools", limit=25)
@@ -59,7 +59,7 @@ class SearchTests(unittest.TestCase):
     def test_unknown_skill_suggests_names(self):
         with self.assertRaises(hub.HubError) as ctx:
             self.hub.get("rebasing")
-        self.assertIn("git-rebasing", str(ctx.exception))
+        self.assertIn("git-branching", str(ctx.exception))
 
     def test_route_splits_a_multi_part_request(self):
         out = self.hub.route("draw the architecture of this repo, then write unit tests for utils.py "
@@ -68,7 +68,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(out["load_in_order"], ["repo-architecture", "python-unit-test", "gitlab-ci-debugging"])
 
     def test_targets_separates_plugins_and_skills(self):
-        self.assertEqual(self.hub.targets("hub-tools, git-rebasing"), (["hub-tools"], ["git-rebasing"]))
+        self.assertEqual(self.hub.targets("hub-tools, git-branching"), (["hub-tools"], ["git-branching"]))
         with self.assertRaises(hub.HubError):
             self.hub.targets("no-such-thing")
 
@@ -148,7 +148,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertIn("unknown skill", text)
 
     def test_tools_return_structured_content(self):
-        out, is_error = call(self.server, "get_skill", name="git-rebasing")
+        out, is_error = call(self.server, "get_skill", name="git-branching")
         self.assertFalse(is_error)
         self.assertIn("SKILL.md", out["files"])
         self.assertNotIn("---\nname:", out["instructions"][:20])
@@ -159,12 +159,12 @@ class ProtocolTests(unittest.TestCase):
 
     def test_resources_and_prompts(self):
         uris = [r["uri"] for r in self.rpc("resources/list")["result"]["resources"]]
-        self.assertIn("skillhub://skill/git-rebasing", uris)
-        text = self.rpc("resources/read", {"uri": "skillhub://skill/git-rebasing"})["result"]["contents"][0]["text"]
+        self.assertIn("skillhub://skill/git-branching", uris)
+        text = self.rpc("resources/read", {"uri": "skillhub://skill/git-branching"})["result"]["contents"][0]["text"]
         self.assertTrue(text.startswith("---"))
         self.assertEqual(self.rpc("resources/read", {"uri": "skillhub://skill/nope"})["error"]["code"], -32002)
-        message = self.rpc("prompts/get", {"name": "use_skill", "arguments": {"name": "git-rebasing"}})
-        self.assertIn("git-rebasing", message["result"]["messages"][0]["content"]["text"])
+        message = self.rpc("prompts/get", {"name": "use_skill", "arguments": {"name": "git-branching"}})
+        self.assertIn("git-branching", message["result"]["messages"][0]["content"]["text"])
 
 
 class ChangeTests(unittest.TestCase):
@@ -175,19 +175,19 @@ class ChangeTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.project = str(Path(self.tmp.name).resolve())
         self.where = {"agents": "claude-code", "scope": "project", "project": self.project}
-        self.skill = Path(self.project) / ".claude" / "skills" / "git-rebasing"
+        self.skill = Path(self.project) / ".claude" / "skills" / "git-branching"
 
     def test_read_only_server_plans_but_gives_no_token(self):
-        out, is_error = call(make_server(), "plan_change", action="install", target="git-rebasing", **self.where)
+        out, is_error = call(make_server(), "plan_change", action="install", target="git-branching", **self.where)
         self.assertFalse(is_error)
         self.assertEqual(out["changes"], 1)
         self.assertNotIn("token", out)
-        self.assertIn("--skill git-rebasing", out["equivalent_command"])
+        self.assertIn("--skill git-branching", out["equivalent_command"])
         self.assertFalse(self.skill.exists())
 
     def test_install_update_and_remove(self):
         server = make_server(True)
-        plan, _ = call(server, "plan_change", action="install", target="git-rebasing", **self.where)
+        plan, _ = call(server, "plan_change", action="install", target="git-branching", **self.where)
         self.assertEqual([s["do"] for s in plan["steps"]], ["install"])
         self.assertFalse(self.skill.exists(), "planning must not write")
         done, is_error = call(server, "apply_change", token=plan["token"])
@@ -197,7 +197,7 @@ class ChangeTests(unittest.TestCase):
         _, is_error = call(server, "apply_change", token=plan["token"])
         self.assertTrue(is_error, "a token works once")
 
-        again, _ = call(server, "plan_change", action="install", target="git-rebasing", **self.where)
+        again, _ = call(server, "plan_change", action="install", target="git-branching", **self.where)
         self.assertEqual(again["changes"], 0)
         self.assertNotIn("token", again)
 
@@ -206,14 +206,14 @@ class ChangeTests(unittest.TestCase):
         self.assertTrue(listed["folders"][0]["skills"][0]["matches_hub"])
 
         (self.skill / "SKILL.md").write_text("edited locally", encoding="utf-8")
-        skipped, _ = call(server, "plan_change", action="install", target="git-rebasing", **self.where)
+        skipped, _ = call(server, "plan_change", action="install", target="git-branching", **self.where)
         self.assertEqual(skipped["changes"], 0, "install never overwrites a differing copy")
-        update, _ = call(server, "plan_change", action="update", target="git-rebasing", **self.where)
+        update, _ = call(server, "plan_change", action="update", target="git-branching", **self.where)
         self.assertEqual([s["do"] for s in update["steps"]], ["update"])
         call(server, "apply_change", token=update["token"])
         self.assertNotEqual((self.skill / "SKILL.md").read_text(encoding="utf-8"), "edited locally")
 
-        remove, _ = call(server, "plan_change", action="remove", target="git-rebasing", **self.where)
+        remove, _ = call(server, "plan_change", action="remove", target="git-branching", **self.where)
         self.assertEqual([s["do"] for s in remove["steps"]], ["remove"])
         self.assertTrue(self.skill.exists(), "planning must not delete")
         call(server, "apply_change", token=remove["token"])
@@ -222,10 +222,10 @@ class ChangeTests(unittest.TestCase):
     def test_bad_arguments_are_explained(self):
         server = make_server(True)
         for args in ({"action": "install", "target": "no-such-skill", **self.where},
-                     {"action": "install", "target": "git-rebasing", **dict(self.where, agents="not-an-agent")},
-                     {"action": "install", "target": "git-rebasing", "agents": "claude-code", "scope": "project"},
-                     {"action": "install", "target": "git-rebasing", **dict(self.where, project="relative/path")},
-                     {"action": "explode", "target": "git-rebasing", **self.where}):
+                     {"action": "install", "target": "git-branching", **dict(self.where, agents="not-an-agent")},
+                     {"action": "install", "target": "git-branching", "agents": "claude-code", "scope": "project"},
+                     {"action": "install", "target": "git-branching", **dict(self.where, project="relative/path")},
+                     {"action": "explode", "target": "git-branching", **self.where}):
             _, is_error = call(server, "plan_change", **args)
             self.assertTrue(is_error, args)
         _, is_error = call(server, "apply_change", token="made-up")
@@ -246,7 +246,7 @@ class StdioTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         replies = [json.loads(line) for line in proc.stdout.splitlines()]
         self.assertEqual([r.get("id") for r in replies], [1, 2, None])
-        self.assertEqual(replies[1]["result"]["structuredContent"]["load_in_order"], ["git-rebasing"])
+        self.assertEqual(replies[1]["result"]["structuredContent"]["load_in_order"], ["git-branching"])
         self.assertEqual(replies[2]["error"]["code"], -32700)
         self.assertIn("skills from local clone", proc.stderr)
 

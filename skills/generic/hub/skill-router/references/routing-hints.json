@@ -305,58 +305,6 @@
       ],
       "needs": []
     },
-    "git-rebasing": {
-      "keywords": [
-        "rebase",
-        "rebasing",
-        "onto",
-        "linear"
-      ],
-      "phrases": [
-        "rebase",
-        "on top of main",
-        "without a merge commit"
-      ]
-    },
-    "git-rewriting-history": {
-      "keywords": [
-        "squash",
-        "amend",
-        "fixup",
-        "reorder",
-        "reword"
-      ],
-      "phrases": [
-        "squash",
-        "remove a secret",
-        "edit an old commit",
-        "change a commit message"
-      ]
-    },
-    "git-undoing-things": {
-      "keywords": [
-        "undo",
-        "unstage",
-        "discard",
-        "revert"
-      ],
-      "phrases": [
-        "undo my last commit",
-        "undo the last commit",
-        "committed too early",
-        "staged the wrong file"
-      ]
-    },
-    "git-stashing-and-cleaning": {
-      "keywords": [
-        "stash",
-        "shelve"
-      ],
-      "phrases": [
-        "uncommitted changes",
-        "switch branches without committing"
-      ]
-    },
     "playwright-test-authoring": {
       "keywords": [
         "e2e",
@@ -1186,6 +1134,67 @@
         "ai generated code"
       ],
       "needs": []
+    },
+    "git-getting-started": {
+      "keywords": [
+        "undo",
+        "unstage",
+        "discard",
+        "revert"
+      ],
+      "phrases": [
+        "undo my last commit",
+        "undo the last commit",
+        "committed too early",
+        "staged the wrong file"
+      ]
+    },
+    "git-branching": {
+      "keywords": [
+        "rebase",
+        "rebasing",
+        "onto",
+        "linear",
+        "conflict",
+        "merge"
+      ],
+      "phrases": [
+        "rebase",
+        "on top of main",
+        "without a merge commit",
+        "merge conflict",
+        "conflict in"
+      ]
+    },
+    "git-power-tools": {
+      "keywords": [
+        "stash",
+        "shelve",
+        "squash",
+        "amend",
+        "fixup",
+        "reorder",
+        "reword"
+      ],
+      "phrases": [
+        "uncommitted changes",
+        "switch branches without committing",
+        "squash",
+        "remove a secret",
+        "edit an old commit",
+        "change a commit message"
+      ]
+    },
+    "git-collaboration": {
+      "keywords": [
+        "password",
+        "ssh",
+        "fork"
+      ],
+      "phrases": [
+        "asks for my password",
+        "permission denied (publickey)"
+      ]
     }
   }
 }

@@ -27,7 +27,7 @@ OTHER MCP SERVERS, into every detected agent at once (user-level; merged, with b
     python install.py --list                                            # agents (+ detected), plugins, skills
     python install.py --detect                                          # just show which agents are installed
     python install.py --agent detected --plugin git-skills --global --yes
-    python install.py --agent cursor --skill git-rebasing               # into ./.cursor/skills
+    python install.py --agent cursor --skill git-branching               # into ./.cursor/skills
     python install.py --agent copilot,claude-code --plugin hub-tools --global
     python install.py --zip dist --plugin git-branching                 # .zip per skill (upload UIs)
     python install.py --installed --global                              # what is installed, and which version
