@@ -464,5 +464,54 @@
     "Set up posh-git so PowerShell shows Git status in my prompt.",
     "Use JGit to open a repository and read the latest commit in Java.",
     "Use libgit2 to read a commit in C."
+  ],
+  "ai-project-setup": [
+    "Our team wants to start using AI coding agents on this repo. Set it up properly.",
+    "The agent keeps guessing the wrong test command. Write an AGENTS.md that fixes that.",
+    "How do we move an existing project to AI-driven development?"
+  ],
+  "clarify-requirements": [
+    "Grill me about this feature idea before we build anything.",
+    "I want to add login to my app but I haven't thought it through.",
+    "Challenge my plan and find what I missed."
+  ],
+  "spec-writing": [
+    "Write a spec for the export feature with testable acceptance criteria.",
+    "Turn this ticket into requirements we can trace to tests.",
+    "Which requirements in our spec have no test?"
+  ],
+  "spec-to-tasks": [
+    "Break this spec into tasks an agent can build one at a time.",
+    "Split this PRD into tickets in a sensible order."
+  ],
+  "spec-implement": [
+    "Implement task T3 from tasks.md, test first.",
+    "Build the password reset endpoint from this ticket using TDD."
+  ],
+  "bug-diagnosis": [
+    "Totals are sometimes wrong after a refund. Find out why.",
+    "This worked last week and now it hangs. Diagnose it before changing anything."
+  ],
+  "change-review": [
+    "Review my pull request for real bugs.",
+    "Does this branch do everything the spec asked for?"
+  ],
+  "ship-change": [
+    "Write the PR description for this branch.",
+    "Is this ready to release, and how would we roll it back?"
+  ],
+  "domain-profiles": [
+    "We build infotainment software for cars. What should our specs and tests cover?",
+    "What do reviewers expect as evidence for a payments feature?",
+    "Our QA team wants to move to AI-driven testing. Where do we start?"
+  ],
+  "test-strategy": [
+    "Write a test plan for the new transfer limit feature.",
+    "What should we include in regression for this release?"
+  ],
+  "aosp-platform": [
+    "Fix this avc: denied for my vendor service without making the domain permissive.",
+    "Add a vendor property to the Vehicle HAL and read it from an app.",
+    "Which lunch target do I use to build AOSP for Cuttlefish?"
   ]
 }

@@ -9,6 +9,25 @@
   },
   "plugins": [
     {
+      "name": "spec-driven-tools",
+      "description": "Spec-driven development with AI agents, for any domain: set up a project, clarify, write a traceable spec, split it into tasks, build test-first, diagnose bugs, review against the spec and ship; with checklists for automotive, Android Automotive and AOSP, banking, web, desktop and QA teams",
+      "source": "./",
+      "strict": false,
+      "category": "spec-driven-tools",
+      "skills": [
+        "./skills/development/spec-driven/ai-project-setup",
+        "./skills/development/spec-driven/clarify-requirements",
+        "./skills/development/spec-driven/spec-writing",
+        "./skills/development/spec-driven/spec-to-tasks",
+        "./skills/development/spec-driven/spec-implement",
+        "./skills/development/spec-driven/bug-diagnosis",
+        "./skills/development/spec-driven/change-review",
+        "./skills/development/spec-driven/ship-change",
+        "./skills/development/spec-driven/domain-profiles",
+        "./skills/testing/strategy/test-strategy"
+      ]
+    },
+    {
       "name": "git-skills",
       "description": "Every Git skill: 7 topic skills plus the Pro Git reference (bundle of every git-* plugin)",
       "source": "./",
@@ -415,6 +434,16 @@
       "skills": [
         "./skills/testing/pytest/pytest-test-authoring",
         "./skills/testing/pytest/pytest-run-debug"
+      ]
+    },
+    {
+      "name": "aosp-tools",
+      "description": "Android platform (AOSP) and Android Automotive OS development: sync, build, modules, AIDL and Vehicle HALs, SELinux, VINTF and platform tests",
+      "source": "./",
+      "strict": false,
+      "category": "aosp-tools",
+      "skills": [
+        "./skills/development/aosp/aosp-platform"
       ]
     }
   ]

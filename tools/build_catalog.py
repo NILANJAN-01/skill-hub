@@ -145,9 +145,11 @@ REPOSITORY = "https://github.com/NILANJAN-01/skill-hub"
 
 # Display titles for categories (= focused plugin names), in website order.
 CATEGORY_TITLES = {
+    "spec-driven-tools": "Spec-driven development: from idea to release",
     "hub-tools": "Hub tools",
     "android-automation": "Android: UI tests & logcat",
     "adb-tools": "ADB: connect, control & debug Android devices",
+    "aosp-tools": "AOSP & Android Automotive platform",
     "gradle-tools": "Gradle: Android setup, diagnosis & tests",
     "repo-tools": "Repositories: read & document",
     "gitlab-ci-tools": "GitLab: CI/CD pipelines",

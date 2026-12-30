@@ -5,6 +5,23 @@
   "repository": "https://github.com/NILANJAN-01/skill-hub",
   "plugins": [
     {
+      "name": "spec-driven-tools",
+      "description": "Spec-driven development with AI agents, for any domain: set up a project, clarify, write a traceable spec, split it into tasks, build test-first, diagnose bugs, review against the spec and ship; with checklists for automotive, Android Automotive and AOSP, banking, web, desktop and QA teams",
+      "category": "spec-driven-tools",
+      "skills": [
+        "ai-project-setup",
+        "clarify-requirements",
+        "spec-writing",
+        "spec-to-tasks",
+        "spec-implement",
+        "bug-diagnosis",
+        "change-review",
+        "ship-change",
+        "domain-profiles",
+        "test-strategy"
+      ]
+    },
+    {
       "name": "git-skills",
       "description": "Every Git skill: 7 topic skills plus the Pro Git reference (bundle of every git-* plugin)",
       "category": "git",
@@ -342,9 +359,22 @@
         "pytest-test-authoring",
         "pytest-run-debug"
       ]
+    },
+    {
+      "name": "aosp-tools",
+      "description": "Android platform (AOSP) and Android Automotive OS development: sync, build, modules, AIDL and Vehicle HALs, SELinux, VINTF and platform tests",
+      "category": "aosp-tools",
+      "skills": [
+        "aosp-platform"
+      ]
     }
   ],
   "categories": [
+    {
+      "name": "spec-driven-tools",
+      "title": "Spec-driven development: from idea to release",
+      "count": 10
+    },
     {
       "name": "hub-tools",
       "title": "Hub tools",
@@ -359,6 +389,11 @@
       "name": "adb-tools",
       "title": "ADB: connect, control & debug Android devices",
       "count": 4
+    },
+    {
+      "name": "aosp-tools",
+      "title": "AOSP & Android Automotive platform",
+      "count": 1
     },
     {
       "name": "gradle-tools",
@@ -584,6 +619,12 @@
           ]
         },
         {
+          "name": "strategy",
+          "skills": [
+            "test-strategy"
+          ]
+        },
+        {
           "name": "tools",
           "skills": [
             "image-inspector",
@@ -614,6 +655,12 @@
             "mcp-server-builder",
             "prompt-engineering",
             "rag-pipeline"
+          ]
+        },
+        {
+          "name": "aosp",
+          "skills": [
+            "aosp-platform"
           ]
         },
         {
@@ -667,6 +714,20 @@
             "error-handling-design",
             "obvious-code",
             "software-design-guardrails"
+          ]
+        },
+        {
+          "name": "spec-driven",
+          "skills": [
+            "ai-project-setup",
+            "bug-diagnosis",
+            "change-review",
+            "clarify-requirements",
+            "domain-profiles",
+            "ship-change",
+            "spec-implement",
+            "spec-to-tasks",
+            "spec-writing"
           ]
         }
       ]
@@ -1285,6 +1346,28 @@
       ]
     },
     {
+      "name": "ai-project-setup",
+      "title": "AI project setup: make a repo ready for agents",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Get a repository ready for AI-driven development: find the real build and test commands, write a short agent instruction file, glossary and guardrails, and agree how work flows from spec to review. Use when a team or project starts using AI coding agents, or when agents keep guessing commands or breaking conventions.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/ai-project-setup",
+      "license": "MIT",
+      "compatibility": "Works with any agent, language and domain. Needs permission to run the project's own build and tests.",
+      "examples": [
+        "Our team wants to start using AI coding agents on this repo. Set it up properly.",
+        "The agent keeps guessing the wrong test command. Write an AGENTS.md that fixes that.",
+        "How do we move an existing project to AI-driven development?"
+      ],
+      "files": [
+        "assets/AGENTS.template.md"
+      ]
+    },
+    {
       "name": "ai-token-saver",
       "title": "AI token saver: audit a project and spend fewer tokens",
       "category": "ai-efficiency-tools",
@@ -1371,6 +1454,88 @@
         "references/capturing-dumps.md",
         "references/output-format.md"
       ]
+    },
+    {
+      "name": "aosp-platform",
+      "title": "AOSP and AAOS platform development",
+      "category": "aosp-tools",
+      "area": "development",
+      "group": "aosp",
+      "description": "Work on Android platform code (AOSP) and Android Automotive OS (AAOS): sync, lunch and build, add modules in Android.bp, change framework or CarService code, AIDL HALs and the Vehicle HAL, SELinux denials, VINTF, and test with atest and CTS. Use when building AOSP, changing system or vendor code, or fixing avc denied.",
+      "plugins": [
+        "aosp-tools"
+      ],
+      "path": "skills/development/aosp/aosp-platform",
+      "license": "MIT",
+      "compatibility": "Building needs a Linux machine and a synced AOSP tree. Reading and editing work anywhere. Checked against source.android.com in December 2026; commands were not run in an AOSP tree.",
+      "examples": [
+        "Fix this avc: denied for my vendor service without making the domain permissive.",
+        "Add a vendor property to the Vehicle HAL and read it from an app.",
+        "Which lunch target do I use to build AOSP for Cuttlefish?"
+      ],
+      "files": [
+        "references/aaos.md",
+        "references/build.md",
+        "references/hal-and-selinux.md"
+      ]
+    },
+    {
+      "name": "bug-diagnosis",
+      "title": "Bug diagnosis: reproduce, explain, then fix",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Find the real cause of a bug before fixing it: make one command that fails because of the bug, shrink it, test ranked theories one at a time, then fix with a regression test. Use when something is broken, wrong, flaky, slow, throws an error or used to work, in any language, and the cause is not obvious.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/bug-diagnosis",
+      "license": "MIT",
+      "compatibility": "Works with any agent, language and platform. Needs permission to run the project.",
+      "examples": [
+        "Totals are sometimes wrong after a refund. Find out why.",
+        "This worked last week and now it hangs. Diagnose it before changing anything."
+      ],
+      "files": []
+    },
+    {
+      "name": "change-review",
+      "title": "Change review: defects and spec conformance",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Review a diff, branch or pull request for real defects: does it do what was asked, what breaks, are the failure paths and tests sound, is it safe to release. Every finding needs a concrete failing case. Use when asked to review code, a PR or merge request, check AI-written changes, or verify a change against its spec.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/change-review",
+      "license": "MIT",
+      "compatibility": "Needs git to read the change. Works with any agent, language and domain.",
+      "examples": [
+        "Review my pull request for real bugs.",
+        "Does this branch do everything the spec asked for?"
+      ],
+      "files": []
+    },
+    {
+      "name": "clarify-requirements",
+      "title": "Clarify requirements: ask before building",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Interview the user until a vague idea is clear enough to specify: ask the few questions that change the outcome, each with a recommended answer, and look up facts instead of asking. Use when a feature request is vague, when planning a feature before coding, or when the user says grill me, challenge my plan or help me think this through.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/clarify-requirements",
+      "license": "MIT",
+      "compatibility": "Works with any agent, language and domain.",
+      "examples": [
+        "Grill me about this feature idea before we build anything.",
+        "I want to add login to my app but I haven't thought it through.",
+        "Challenge my plan and find what I missed."
+      ],
+      "files": []
     },
     {
       "name": "code-documentation",
@@ -1660,6 +1825,34 @@
         "references/process.md",
         "scripts/fixtures/bad_note.md",
         "scripts/fixtures/good_note.md"
+      ]
+    },
+    {
+      "name": "domain-profiles",
+      "title": "Domain profiles: automotive, AAOS, banking, web, desktop, QA",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Domain checklists that turn a general spec, test plan or review into one that fits the field: automotive and embedded, Android Automotive and AOSP, banking and payments, web, desktop, and QA teams. Lists the rules, failure cases and evidence each one expects. Use when work is in one of these domains or must meet a standard or regulation.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/domain-profiles",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Reference material only, not legal, safety or compliance advice.",
+      "examples": [
+        "We build infotainment software for cars. What should our specs and tests cover?",
+        "What do reviewers expect as evidence for a payments feature?",
+        "Our QA team wants to move to AI-driven testing. Where do we start?"
+      ],
+      "files": [
+        "references/android-aaos-aosp.md",
+        "references/automotive.md",
+        "references/banking.md",
+        "references/desktop.md",
+        "references/new-domain.md",
+        "references/qa.md",
+        "references/web.md"
       ]
     },
     {
@@ -2991,6 +3184,25 @@
       "files": []
     },
     {
+      "name": "ship-change",
+      "title": "Ship a change: PR, release and rollback",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Take a finished change to a safe release: final checks, clean commits, a pull request a reviewer can follow, release notes, rollout and a tested way back. Use when opening a PR or merge request, writing a PR description or release notes, preparing a release, or asking if something is ready to ship.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/ship-change",
+      "license": "MIT",
+      "compatibility": "Needs git. Works with any agent, host and language.",
+      "examples": [
+        "Write the PR description for this branch.",
+        "Is this ready to release, and how would we roll it back?"
+      ],
+      "files": []
+    },
+    {
       "name": "skill-dispatcher",
       "title": "Skill dispatcher",
       "category": "hub-tools",
@@ -3122,6 +3334,88 @@
         "references/ci.md",
         "references/principles.md",
         "references/red-flags.md"
+      ]
+    },
+    {
+      "name": "spec-implement",
+      "title": "Implement from a spec: one tested slice at a time",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Build one feature or task test-first: agree what is tested, write a failing test for each acceptance criterion, write the least code that passes, and prove it before claiming done. Use when implementing a feature, building from a spec or ticket, adding an endpoint, screen or service, or when the user asks for TDD.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/spec-implement",
+      "license": "MIT",
+      "compatibility": "Works with any agent, language and test framework. Needs permission to run the project's tests.",
+      "examples": [
+        "Implement task T3 from tasks.md, test first.",
+        "Build the password reset endpoint from this ticket using TDD."
+      ],
+      "files": []
+    },
+    {
+      "name": "spec-to-tasks",
+      "title": "Spec to tasks: small slices with proof",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Break an approved spec or feature into small ordered tasks, each a working end-to-end slice with its own proof, and check that every requirement is covered. Use when turning a spec, PRD or plan into tasks, tickets or user stories, or when a feature is too big for one session.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/spec-to-tasks",
+      "license": "MIT",
+      "compatibility": "Needs Python 3.8+ and the spec-writing skill next to it for the check script. Works with any agent and language.",
+      "examples": [
+        "Break this spec into tasks an agent can build one at a time.",
+        "Split this PRD into tickets in a sensible order."
+      ],
+      "files": []
+    },
+    {
+      "name": "spec-writing",
+      "title": "Spec writing: requirements an agent can build and test",
+      "category": "spec-driven-tools",
+      "area": "development",
+      "group": "spec-driven",
+      "description": "Write a short spec an AI agent can build from: numbered requirements with testable acceptance criteria, failure cases and constraints, plus a script that checks the spec and traces each requirement to its tests. Use when starting spec-driven development, writing requirements or a PRD, or proving that requirements are tested.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/development/spec-driven/spec-writing",
+      "license": "MIT",
+      "compatibility": "Needs Python 3.8+ (standard library only) for scripts/spec.py. Works with any agent, language and domain.",
+      "examples": [
+        "Write a spec for the export feature with testable acceptance criteria.",
+        "Turn this ticket into requirements we can trace to tests.",
+        "Which requirements in our spec have no test?"
+      ],
+      "files": [
+        "references/requirement-patterns.md"
+      ]
+    },
+    {
+      "name": "test-strategy",
+      "title": "Test strategy: what to test, where and why",
+      "category": "spec-driven-tools",
+      "area": "testing",
+      "group": "strategy",
+      "description": "Plan what to test and why for a feature, release or product: rank risks, choose the cheapest test level that catches each one, derive cases with boundary, decision-table and state techniques, and trace them to requirements. Use when writing a test plan, test cases or a regression scope, or asking what to test, for any domain.",
+      "plugins": [
+        "spec-driven-tools"
+      ],
+      "path": "skills/testing/strategy/test-strategy",
+      "license": "MIT",
+      "compatibility": "Works with any agent, language and test framework. The trace command needs Python 3.8+ and the spec-writing skill.",
+      "examples": [
+        "Write a test plan for the new transfer limit feature.",
+        "What should we include in regression for this release?"
+      ],
+      "files": [
+        "assets/test-plan.md",
+        "references/techniques.md"
       ]
     },
     {

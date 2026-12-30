@@ -1,5 +1,17 @@
 {
   "workflows": {
+    "spec-driven-feature": {
+      "description": "Take a feature from a rough idea to a reviewed, releasable change: clarify, specify, split, build, review and ship",
+      "triggers": ["idea to release", "build a feature from scratch", "spec driven feature", "whole feature with a spec"],
+      "steps": [
+        {"skill": "clarify-requirements", "purpose": "Settle the decisions that change what gets built", "input": "task", "output": "01-decisions.md"},
+        {"skill": "spec-writing", "purpose": "Write numbered, testable requirements", "input": "01-decisions.md", "input_from": ["01-decisions.md"], "output": "02-spec.md"},
+        {"skill": "spec-to-tasks", "purpose": "Split the spec into small ordered tasks", "input": "02-spec.md", "input_from": ["02-spec.md"], "output": "03-tasks.md"},
+        {"skill": "spec-implement", "purpose": "Build the tasks one at a time, test first", "input": "03-tasks.md", "input_from": ["02-spec.md", "03-tasks.md"], "output": "04-implementation.md"},
+        {"skill": "change-review", "purpose": "Review the change against the spec", "input": "04-implementation.md", "input_from": ["02-spec.md", "04-implementation.md"], "output": "05-review.md"},
+        {"skill": "ship-change", "purpose": "Prepare the description, checks and rollback plan", "input": "05-review.md", "input_from": ["05-review.md"], "output": "06-release.md"}
+      ]
+    },
     "android-crash-report": {
       "description": "Find why an Android app crashed or froze from a logcat or bugreport, then write it up as a report or blog post",
       "triggers": ["android crash report", "logcat write up", "anr analysis report", "bug report from logcat"],
