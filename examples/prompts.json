@@ -513,5 +513,25 @@
     "Fix this avc: denied for my vendor service without making the domain permissive.",
     "Add a vendor property to the Vehicle HAL and read it from an app.",
     "Which lunch target do I use to build AOSP for Cuttlefish?"
+  ],
+  "github-actions": [
+    "Set up GitHub Actions to test every pull request in this repo.",
+    "Audit our workflows for script injection and unpinned actions."
+  ],
+  "docker-images": [
+    "Write a Dockerfile for this service that builds fast and does not run as root.",
+    "Our Docker image is 2 GB. Make it smaller."
+  ],
+  "database-migrations": [
+    "Rename the customer_name column without downtime.",
+    "Check these SQL migrations for locks before we run them in production."
+  ],
+  "web-accessibility": [
+    "Check our checkout page for accessibility problems and fix them.",
+    "Make this dialog work with a keyboard and a screen reader."
+  ],
+  "dependency-upgrade": [
+    "Upgrade this project from React 18 to 19 safely.",
+    "Work through our open Dependabot pull requests."
   ]
 }

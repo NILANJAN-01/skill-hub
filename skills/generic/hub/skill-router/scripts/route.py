@@ -231,6 +231,9 @@ def detect_stack(root: Path, stacks: dict = None) -> set:
         if any(fnmatch.filter(by_name, pattern) for pattern in rule.get("files", [])):
             found.add(stack)
             continue
+        if any(next(root.glob(pattern), None) for pattern in rule.get("paths", [])):
+            found.add(stack)
+            continue
         for pattern, needle in rule.get("contains", {}).items():
             if any(needle.lower() in text_of(name) for name in fnmatch.filter(by_name, pattern)):
                 found.add(stack)

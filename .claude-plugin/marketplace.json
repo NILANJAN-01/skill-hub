@@ -423,7 +423,8 @@
         "./skills/development/code-quality/lint-checker",
         "./skills/development/code-quality/coding-standards",
         "./skills/development/code-quality/code-documentation",
-        "./skills/development/code-quality/code-readability-review"
+        "./skills/development/code-quality/code-readability-review",
+        "./skills/development/code-quality/dependency-upgrade"
       ]
     },
     {
@@ -467,6 +468,37 @@
       "category": "aosp-tools",
       "skills": [
         "./skills/development/aosp/aosp-platform"
+      ]
+    },
+    {
+      "name": "delivery-tools",
+      "description": "Build and deliver: write, secure and debug GitHub Actions workflows, and write small, safe, fast-building Docker images, each with an audit script",
+      "source": "./",
+      "strict": false,
+      "category": "delivery-tools",
+      "skills": [
+        "./skills/development/delivery/github-actions",
+        "./skills/development/delivery/docker-images"
+      ]
+    },
+    {
+      "name": "database-tools",
+      "description": "Databases: change a live schema without downtime or data loss, with a script that finds locking and destructive SQL in PostgreSQL and MySQL migrations",
+      "source": "./",
+      "strict": false,
+      "category": "database-tools",
+      "skills": [
+        "./skills/development/database/database-migrations"
+      ]
+    },
+    {
+      "name": "web-tools",
+      "description": "Web: build and check pages people can use with a keyboard, a screen reader or low vision, against WCAG 2.2 AA",
+      "source": "./",
+      "strict": false,
+      "category": "web-tools",
+      "skills": [
+        "./skills/development/web/web-accessibility"
       ]
     }
   ]

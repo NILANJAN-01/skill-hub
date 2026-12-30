@@ -2,9 +2,9 @@
 
 <!-- Generated from examples/prompts.json by tools/build_catalog.py - do not edit by hand. -->
 
-333 things you can say to your AI coding agent, for all 91 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
+343 things you can say to your AI coding agent, for all 96 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
 
-**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Build & deliver: GitHub Actions & Docker](#build--deliver-github-actions--docker) · [Databases: safe schema changes](#databases-safe-schema-changes) · [Web: accessibility](#web-accessibility) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
 
 ## Spec-driven development: from idea to release
 
@@ -600,6 +600,13 @@ Install the whole category: `--plugin code-quality-tools`
 - “What naming convention and style guide should our Java and TypeScript code follow?”
 - “Set up a formatter and linter with standard coding conventions for this TypeScript project.”
 
+### Dependency upgrades
+
+[`dependency-upgrade`](../skills/development/code-quality/dependency-upgrade/SKILL.md) · install: `--skill dependency-upgrade`
+
+- “Upgrade this project from React 18 to 19 safely.”
+- “Work through our open Dependabot pull requests.”
+
 ### Lint checker: find and run linters for any language
 
 [`lint-checker`](../skills/development/code-quality/lint-checker/SKILL.md) · install: `--skill lint-checker`
@@ -814,6 +821,46 @@ Install the whole category: `--plugin pytest-tools`
 
 - “Organise our pytest suite with fixtures and conftest and review it for weak tests.”
 - “Audit our pytest tests: any that never run or always pass?”
+
+## Build & deliver: GitHub Actions & Docker
+
+Install the whole category: `--plugin delivery-tools`
+
+### Docker images
+
+[`docker-images`](../skills/development/delivery/docker-images/SKILL.md) · install: `--skill docker-images`
+
+- “Write a Dockerfile for this service that builds fast and does not run as root.”
+- “Our Docker image is 2 GB. Make it smaller.”
+
+### GitHub Actions workflows
+
+[`github-actions`](../skills/development/delivery/github-actions/SKILL.md) · install: `--skill github-actions`
+
+- “Set up GitHub Actions to test every pull request in this repo.”
+- “Audit our workflows for script injection and unpinned actions.”
+
+## Databases: safe schema changes
+
+Install the whole category: `--plugin database-tools`
+
+### Database migrations
+
+[`database-migrations`](../skills/development/database/database-migrations/SKILL.md) · install: `--skill database-migrations`
+
+- “Rename the customer_name column without downtime.”
+- “Check these SQL migrations for locks before we run them in production.”
+
+## Web: accessibility
+
+Install the whole category: `--plugin web-tools`
+
+### Web accessibility
+
+[`web-accessibility`](../skills/development/web/web-accessibility/SKILL.md) · install: `--skill web-accessibility`
+
+- “Check our checkout page for accessibility problems and fix them.”
+- “Make this dialog work with a keyboard and a screen reader.”
 
 ## Git: getting started
 

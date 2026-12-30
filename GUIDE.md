@@ -43,7 +43,7 @@ Your AI tools
   [x] Any other tool that reads the shared .agents/skills folder
 
 What would you like to do?
-  1  One-time setup for me       14 core skills in every project, and a search over all 91   [default]
+  1  One-time setup for me       14 core skills in every project, and a search over all 96   [default]
   2  Set up a project            skills that fit its code, shared with the team
   3  See what skill-hub offers   browse the skills; changes nothing
   4  Choose skills myself        install or update
@@ -254,11 +254,14 @@ Categories for `--plugin`:
 | `api-testing-tools` | 1 | REST API testing for web applications in any field (banking, healthcare, e-commerce, insurance, telecom, government, SaaS): rest-api-testing plans cases from an... |
 | `context-management-tools` | 4 | Context management for AI agents and LLM apps: context-handoff decides when to compact or restart a long session, drafts a handoff note from git state and checks... |
 | `software-design-tools` | 5 | Software design rules AI agents follow on every code change, from the ideas in A Philosophy of Software Design: software-design-guardrails installs always-on design... |
-| `code-quality-tools` | 4 | Code quality for any programming language: lint-checker detects a project's languages and the linters it configures or has installed (ruff, ESLint, Biome,... |
+| `code-quality-tools` | 5 | Code quality for any programming language: lint-checker detects a project's languages and the linters it configures or has installed (ruff, ESLint, Biome,... |
 | `security-tools` | 2 | Find leaked secrets and risky dependency pins before they ship, and secure LLM apps against prompt injection, prompt leaking and hallucinated packages. |
 | `cypress-tools` | 2 | Cypress 16: write reliable end-to-end tests, audit a suite, run it, explain failures and set up CI |
 | `pytest-tools` | 2 | pytest: design suites with fixtures and parametrize, audit tests, explain failures and set up CI |
 | `aosp-tools` | 1 | Android platform (AOSP) and Android Automotive OS development: sync, build, modules, AIDL and Vehicle HALs, SELinux, VINTF and platform tests |
+| `delivery-tools` | 2 | Build and deliver: write, secure and debug GitHub Actions workflows, and write small, safe, fast-building Docker images, each with an audit script |
+| `database-tools` | 1 | Databases: change a live schema without downtime or data loss, with a script that finds locking and destructive SQL in PostgreSQL and MySQL migrations |
+| `web-tools` | 1 | Web: build and check pages people can use with a keyboard, a screen reader or low vision, against WCAG 2.2 AA |
 <!-- plugins-simple:end -->
 
 `--all` installs every skill. `--skill a,b` installs specific skills by name.

@@ -1471,6 +1471,109 @@
         "eslint",
         "ruff"
       ]
+    },
+    "github-actions": {
+      "keywords": [
+        "workflow",
+        "actions"
+      ],
+      "phrases": [
+        "github actions",
+        "github action",
+        "github workflow",
+        ".github/workflows",
+        "workflow run"
+      ],
+      "requires": [
+        "github",
+        "workflow",
+        "workflows"
+      ]
+    },
+    "docker-images": {
+      "keywords": [
+        "docker",
+        "dockerfile",
+        "container",
+        "containerise",
+        "containerize"
+      ],
+      "phrases": [
+        "docker image",
+        "docker build",
+        "image is too big",
+        ".dockerignore"
+      ],
+      "requires": [
+        "docker",
+        "dockerfile",
+        "container",
+        "containerise",
+        "containerize",
+        "containerized",
+        "dockerize",
+        ".dockerignore"
+      ]
+    },
+    "database-migrations": {
+      "keywords": [
+        "migration",
+        "schema",
+        "column",
+        "postgres",
+        "mysql"
+      ],
+      "phrases": [
+        "database migration",
+        "schema change",
+        "rename a column",
+        "drop a column",
+        "add a column",
+        "without downtime"
+      ],
+      "requires": [
+        "database",
+        "schema",
+        "column",
+        "table",
+        "sql",
+        "postgres",
+        "postgresql",
+        "mysql",
+        "migration",
+        "index"
+      ]
+    },
+    "web-accessibility": {
+      "keywords": [
+        "accessibility",
+        "accessible",
+        "a11y",
+        "wcag",
+        "aria"
+      ],
+      "phrases": [
+        "screen reader",
+        "keyboard navigation",
+        "colour contrast",
+        "color contrast"
+      ]
+    },
+    "dependency-upgrade": {
+      "keywords": [
+        "upgrade",
+        "dependencies",
+        "dependabot",
+        "renovate",
+        "outdated"
+      ],
+      "phrases": [
+        "update dependencies",
+        "upgrade dependencies",
+        "major version",
+        "peer dependency",
+        "version conflict"
+      ]
     }
   }
 }

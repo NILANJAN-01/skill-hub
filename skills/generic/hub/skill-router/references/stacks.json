@@ -1,5 +1,5 @@
 {
-  "_about": "How a project's stack is recognised, and which skills suit it. files: file names or globs. contains: a file name and text to find in it. words: what people call it in a request. skills: what `install.py --init` suggests. Skills under gated only fit projects that use one of their stacks (or requests that name it).",
+  "_about": "How a project's stack is recognised, and which skills suit it. files: file names or globs. contains: a file name and text to find in it. paths: globs from the project folder, for hidden folders. words: what people call it in a request. skills: what `install.py --init` suggests. Skills under gated only fit projects that use one of their stacks (or requests that name it).",
   "stacks": {
     "python": {"files": ["pyproject.toml", "requirements*.txt", "setup.py", "setup.cfg", "Pipfile", "*.py"], "words": ["python", ".py"], "skills": ["python-unit-test"]},
     "pytest": {"files": ["pytest.ini", "conftest.py"], "contains": {"pyproject.toml": "pytest", "requirements*.txt": "pytest", "setup.cfg": "pytest", "tox.ini": "pytest"}, "words": ["pytest", "conftest"], "skills": ["pytest-test-authoring", "pytest-run-debug"]},
@@ -16,7 +16,11 @@
     "robotframework": {"files": ["*.robot"], "contains": {"requirements*.txt": "robotframework", "pyproject.toml": "robotframework"}, "words": ["robot framework", "robotframework", ".robot", "output.xml"], "skills": ["robotframework-test-authoring", "robotframework-results"]},
     "gitlab": {"files": [".gitlab-ci.yml"], "words": ["gitlab"], "skills": ["gitlab-ci-debugging"]},
     "api": {"files": ["openapi.*", "swagger.*"], "words": ["openapi", "swagger", "rest api"], "skills": ["rest-api-testing"]},
-    "llm": {"contains": {"package.json": "@anthropic-ai/sdk", "requirements*.txt": "anthropic", "pyproject.toml": "anthropic"}, "words": ["llm", "prompt", "chatbot", "rag"], "skills": ["prompt-engineering", "llm-evals", "llm-app-security"]}
+    "llm": {"contains": {"package.json": "@anthropic-ai/sdk", "requirements*.txt": "anthropic", "pyproject.toml": "anthropic"}, "words": ["llm", "prompt", "chatbot", "rag"], "skills": ["prompt-engineering", "llm-evals", "llm-app-security"]},
+    "frontend": {"files": ["*.tsx", "*.jsx", "*.vue", "*.svelte"], "words": ["react", "vue", "svelte", "angular"], "skills": ["web-accessibility"]},
+    "database": {"files": ["schema.prisma", "alembic.ini", "flyway.conf", "*.sql"], "words": ["postgres", "postgresql", "mysql", "sql"], "skills": ["database-migrations"]},
+    "docker": {"files": ["Dockerfile", "Dockerfile.*", "Containerfile"], "words": ["docker", "dockerfile"], "skills": ["docker-images"]},
+    "github-actions": {"paths": [".github/workflows/*.yml", ".github/workflows/*.yaml"], "words": ["github actions", "github action", "github workflow"], "skills": ["github-actions"]}
   },
   "gated": {
     "python-unit-test": ["python", "pytest"],

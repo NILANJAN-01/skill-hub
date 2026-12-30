@@ -2,6 +2,17 @@
   "about": "Requests as people type them, and the skills that would be a right answer. [] means no skill should be suggested with confidence. 'stack' is what the project uses. 'holdout' cases are never used to tune the router: do not copy their wording into routing-hints.json.",
   "cases": [
     {"ask": "fix a bug in my python service", "ok": ["bug-diagnosis"]},
+    {"ask": "set up github actions for this repo", "ok": ["github-actions"]},
+    {"ask": "my github workflow fails with resource not accessible by integration", "ok": ["github-actions"]},
+    {"ask": "write a Dockerfile for this service", "ok": ["docker-images"]},
+    {"ask": "our docker image is 2 GB, make it smaller", "ok": ["docker-images"]},
+    {"ask": "add a column to the orders table without downtime", "ok": ["database-migrations"]},
+    {"ask": "rename a database column safely", "ok": ["database-migrations"]},
+    {"ask": "make this page work with a screen reader", "ok": ["web-accessibility"]},
+    {"ask": "fix the axe accessibility findings", "ok": ["web-accessibility"]},
+    {"ask": "upgrade react 18 to 19", "ok": ["dependency-upgrade"]},
+    {"ask": "npm says peer dependency conflict", "ok": ["dependency-upgrade"]},
+    {"ask": "update the text in the table header", "ok": []},
     {"ask": "write a REST API in Go", "ok": ["spec-implement", "clarify-requirements", "spec-writing"]},
     {"ask": "my checkout tests are flaky", "stack": ["playwright"], "ok": ["playwright-debugging"]},
     {"ask": "my checkout tests are flaky", "stack": ["cypress"], "ok": ["cypress-run-debug"]},
@@ -129,6 +140,14 @@
     {"holdout": true, "ask": "tell me a joke", "ok": []},
     {"holdout": true, "ask": "use the first approach", "ok": []},
     {"holdout": true, "ask": "add a comma after the name", "ok": []},
-    {"holdout": true, "ask": "what is a monad", "ok": []}
+    {"holdout": true, "ask": "what is a monad", "ok": []},
+    {"holdout": true, "ask": "automate the tests on github whenever someone opens a PR", "ok": ["github-actions"]},
+    {"holdout": true, "ask": "containerize the billing service", "ok": ["docker-images"]},
+    {"holdout": true, "ask": "the container keeps running as root", "ok": ["docker-images"]},
+    {"holdout": true, "ask": "creating an index locks our production postgres", "ok": ["database-migrations"]},
+    {"holdout": true, "ask": "can blind people use our signup form", "ok": ["web-accessibility"]},
+    {"holdout": true, "ask": "check wcag for the login page", "ok": ["web-accessibility"]},
+    {"holdout": true, "ask": "go through the open dependabot PRs", "ok": ["dependency-upgrade"]},
+    {"holdout": true, "ask": "move the backend from Spring Boot 3 to 4", "ok": ["dependency-upgrade"]}
   ]
 }

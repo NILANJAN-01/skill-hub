@@ -351,7 +351,8 @@
         "lint-checker",
         "coding-standards",
         "code-documentation",
-        "code-readability-review"
+        "code-readability-review",
+        "dependency-upgrade"
       ]
     },
     {
@@ -387,6 +388,31 @@
       "category": "aosp-tools",
       "skills": [
         "aosp-platform"
+      ]
+    },
+    {
+      "name": "delivery-tools",
+      "description": "Build and deliver: write, secure and debug GitHub Actions workflows, and write small, safe, fast-building Docker images, each with an audit script",
+      "category": "delivery-tools",
+      "skills": [
+        "github-actions",
+        "docker-images"
+      ]
+    },
+    {
+      "name": "database-tools",
+      "description": "Databases: change a live schema without downtime or data loss, with a script that finds locking and destructive SQL in PostgreSQL and MySQL migrations",
+      "category": "database-tools",
+      "skills": [
+        "database-migrations"
+      ]
+    },
+    {
+      "name": "web-tools",
+      "description": "Web: build and check pages people can use with a keyboard, a screen reader or low vision, against WCAG 2.2 AA",
+      "category": "web-tools",
+      "skills": [
+        "web-accessibility"
       ]
     }
   ],
@@ -489,7 +515,7 @@
     {
       "name": "code-quality-tools",
       "title": "Code quality: linting for any language",
-      "count": 4
+      "count": 5
     },
     {
       "name": "playwright-tools",
@@ -530,6 +556,21 @@
       "name": "pytest-tools",
       "title": "Pytest",
       "count": 2
+    },
+    {
+      "name": "delivery-tools",
+      "title": "Build & deliver: GitHub Actions & Docker",
+      "count": 2
+    },
+    {
+      "name": "database-tools",
+      "title": "Databases: safe schema changes",
+      "count": 1
+    },
+    {
+      "name": "web-tools",
+      "title": "Web: accessibility",
+      "count": 1
     },
     {
       "name": "git-getting-started",
@@ -690,7 +731,21 @@
             "code-documentation",
             "code-readability-review",
             "coding-standards",
+            "dependency-upgrade",
             "lint-checker"
+          ]
+        },
+        {
+          "name": "database",
+          "skills": [
+            "database-migrations"
+          ]
+        },
+        {
+          "name": "delivery",
+          "skills": [
+            "docker-images",
+            "github-actions"
           ]
         },
         {
@@ -749,6 +804,12 @@
             "spec-implement",
             "spec-to-tasks",
             "spec-writing"
+          ]
+        },
+        {
+          "name": "web",
+          "skills": [
+            "web-accessibility"
           ]
         }
       ]
@@ -1980,6 +2041,27 @@
       ]
     },
     {
+      "name": "database-migrations",
+      "title": "Database migrations",
+      "category": "database-tools",
+      "area": "development",
+      "group": "database",
+      "description": "Change a live database schema without downtime or lost data: expand, backfill, switch, contract, with a script that finds locking and destructive SQL in PostgreSQL and MySQL migrations. Use when adding, renaming, retyping or dropping a column, table, index or constraint, or when a migration locks, times out or must be rolled back.",
+      "plugins": [
+        "database-tools"
+      ],
+      "path": "skills/development/database/database-migrations",
+      "license": "MIT",
+      "compatibility": "The audit script needs Python 3.8+ (standard library only) and reads .sql files. The process fits any SQL database and migration tool.",
+      "examples": [
+        "Rename the customer_name column without downtime.",
+        "Check these SQL migrations for locks before we run them in production."
+      ],
+      "files": [
+        "references/safe-forms.md"
+      ]
+    },
+    {
       "name": "deep-modules",
       "title": "Deep modules: interfaces, information hiding, layers",
       "category": "software-design-tools",
@@ -2003,6 +2085,25 @@
       "files": [
         "references/examples.md"
       ]
+    },
+    {
+      "name": "dependency-upgrade",
+      "title": "Dependency upgrades",
+      "category": "code-quality-tools",
+      "area": "development",
+      "group": "code-quality",
+      "description": "Upgrade libraries, frameworks and language versions safely in any ecosystem: read the real breaking changes, go one major at a time, prove it with tests and keep a way back. Use when updating dependencies, moving to a new major version, handling Dependabot or Renovate pull requests, fixing a vulnerable package or solving version conflicts.",
+      "plugins": [
+        "code-quality-tools"
+      ],
+      "path": "skills/development/code-quality/dependency-upgrade",
+      "license": "MIT",
+      "compatibility": "Works with any package manager. Needs permission to run the project's build and tests, and access to release notes.",
+      "examples": [
+        "Upgrade this project from React 18 to 19 safely.",
+        "Work through our open Dependabot pull requests."
+      ],
+      "files": []
     },
     {
       "name": "design-it-twice",
@@ -2030,6 +2131,25 @@
         "scripts/fixtures/bad_note.md",
         "scripts/fixtures/good_note.md"
       ]
+    },
+    {
+      "name": "docker-images",
+      "title": "Docker images",
+      "category": "delivery-tools",
+      "area": "development",
+      "group": "delivery",
+      "description": "Write and fix Dockerfiles that build fast, stay small, keep secrets out and do not run as root, with a script that audits them. Use when containerising an app, writing a Dockerfile or .dockerignore, or when an image is too big, a docker build is slow or fails, or a container exits or will not stop.",
+      "plugins": [
+        "delivery-tools"
+      ],
+      "path": "skills/development/delivery/docker-images",
+      "license": "MIT",
+      "compatibility": "Building needs Docker with BuildKit. The audit script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "Write a Dockerfile for this service that builds fast and does not run as root.",
+        "Our Docker image is 2 GB. Make it smaller."
+      ],
+      "files": []
     },
     {
       "name": "domain-profiles",
@@ -2553,6 +2673,27 @@
         "references/git-tools.md",
         "references/github.md",
         "references/introduction.md"
+      ]
+    },
+    {
+      "name": "github-actions",
+      "title": "GitHub Actions workflows",
+      "category": "delivery-tools",
+      "area": "development",
+      "group": "delivery",
+      "description": "Write, secure, speed up and debug GitHub Actions workflows, with a script that audits them for script injection, unpinned actions, wide token permissions and missing timeouts. Use when adding CI/CD on GitHub, editing .github/workflows, or when a workflow run fails, hangs or is slow.",
+      "plugins": [
+        "delivery-tools"
+      ],
+      "path": "skills/development/delivery/github-actions",
+      "license": "MIT",
+      "compatibility": "The audit script needs Python 3.8+ (standard library only). Reading run logs needs the gh command, signed in.",
+      "examples": [
+        "Set up GitHub Actions to test every pull request in this repo.",
+        "Audit our workflows for script injection and unpinned actions."
+      ],
+      "files": [
+        "references/patterns.md"
       ]
     },
     {
@@ -3813,6 +3954,25 @@
       "files": [
         "references/output-format.md"
       ]
+    },
+    {
+      "name": "web-accessibility",
+      "title": "Web accessibility",
+      "category": "web-tools",
+      "area": "development",
+      "group": "web",
+      "description": "Build and check web pages that work with a keyboard, a screen reader, zoom and low vision, against WCAG 2.2 AA: semantic HTML, labels, focus, contrast, forms, dialogs. Use when building or reviewing UI, fixing accessibility or a11y problems, ARIA, axe or Lighthouse findings, or preparing for an accessibility audit.",
+      "plugins": [
+        "web-tools"
+      ],
+      "path": "skills/development/web/web-accessibility",
+      "license": "MIT",
+      "compatibility": "Works with any web framework. Automated checks need a running page and a tool such as axe-core or Lighthouse.",
+      "examples": [
+        "Check our checkout page for accessibility problems and fix them.",
+        "Make this dialog work with a keyboard and a screen reader."
+      ],
+      "files": []
     },
     {
       "name": "yt-lecture-overview",

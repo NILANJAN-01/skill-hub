@@ -125,17 +125,29 @@
 "Write a Cypress test for our login page without fixed waits.",
 "Audit our Cypress specs for flaky patterns and APIs removed in Cypress 16."
 ],
+"database-migrations": [
+"Rename the customer_name column without downtime.",
+"Check these SQL migrations for locks before we run them in production."
+],
 "deep-modules": [
 "Design the interface for a payment client class; keep it simple for callers.",
 "This service has a dozen tiny wrapper classes that just forward calls. Refactor it.",
 "Should I split this 200-line function into smaller ones?",
 "Our reader, transformer and writer classes all know the file format. How should this be structured?"
 ],
+"dependency-upgrade": [
+"Upgrade this project from React 18 to 19 safely.",
+"Work through our open Dependabot pull requests."
+],
 "design-it-twice": [
 "Before you write the caching layer, compare a couple of designs and pick one.",
 "Plan the API for our notification service first, then implement it.",
 "I'm about to add another flag to work around this bug. Is there a better design?",
 "This endpoint is slow; how should I approach optimising it without making the code worse?"
+],
+"docker-images": [
+"Write a Dockerfile for this service that builds fast and does not run as root.",
+"Our Docker image is 2 GB. Make it smaller."
 ],
 "domain-profiles": [
 "We build infotainment software for cars. What should our specs and tests cover?",
@@ -218,6 +230,10 @@
 "Explain how Git stores data compared to other version control systems.",
 "Give me an overview of Git's distributed workflows.",
 "What does the Pro Git book say about customizing Git?"
+],
+"github-actions": [
+"Set up GitHub Actions to test every pull request in this repo.",
+"Audit our workflows for script injection and unpinned actions."
 ],
 "gitlab-ci-debugging": [
 "My GitLab job says it's stuck because the project doesn't have any runners online. Why?",
@@ -508,6 +524,10 @@
 "Did the screen go black or freeze anywhere in headunit_test.mp4?",
 "Track the colour of the LED at pixel 50,900 in boot.mp4 over time.",
 "Extract the frame at 0:12.5 from clip.mp4 and give me its pixels as CSV."
+],
+"web-accessibility": [
+"Check our checkout page for accessibility problems and fix them.",
+"Make this dialog work with a keyboard and a screen reader."
 ],
 "yt-lecture-overview": [
 "Give me an overview of this lecture as an HTML page: https://www.youtube.com/watch?v=aircAruvnKk",

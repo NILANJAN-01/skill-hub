@@ -146,6 +146,12 @@ class Stack(unittest.TestCase):
         self.write("app/src/Main.kt")
         self.assertEqual(r.detect_stack(self.root), {"web", "playwright", "gradle", "android", "kotlin"})
 
+    def test_detects_delivery_files(self):
+        self.write(".github/workflows/ci.yml")
+        self.write("Dockerfile")
+        self.write("db/migrations/001.sql")
+        self.assertEqual(r.detect_stack(self.root), {"github-actions", "docker", "database"})
+
     def test_ignores_dependencies_and_hidden_folders(self):
         self.write("node_modules/x/cypress.config.js")
         self.write(".venv/lib/conftest.py")
