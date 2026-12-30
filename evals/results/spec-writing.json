@@ -4,7 +4,7 @@
  "agent": "claude -p",
  "model": "claude-haiku-5-5",
  "date": "2026-12-30",
- "skill_hash": "ae2737881f958680",
+ "skill_hash": "9e1c43dbe54de2ae",
  "cases_hash": "d3309e810c1c2bd6",
  "cases": 1,
  "arms": {
