@@ -1168,13 +1168,165 @@
       }
     },
     {
+      "id": "opencode",
+      "name": "OpenCode",
+      "project": ".opencode/skills",
+      "global": "~/.config/opencode/skills",
+      "also_reads": [
+        ".claude/skills",
+        ".agents/skills"
+      ],
+      "global_also_reads": [
+        "~/.claude/skills",
+        "~/.agents/skills"
+      ],
+      "docs": "https://opencode.ai/docs/skills",
+      "detect": {
+        "commands": [
+          "opencode"
+        ],
+        "paths": [
+          "~/.config/opencode",
+          "~/.opencode"
+        ]
+      },
+      "mcp": {
+        "project": "opencode.json",
+        "global": "~/.config/opencode/opencode.json",
+        "format": "json",
+        "key": "mcp.servers",
+        "style": "opencode",
+        "docs": "https://opencode.ai/docs/mcp-servers"
+      }
+    },
+    {
+      "id": "kilo",
+      "name": "Kilo Code",
+      "project": ".kilo/skills",
+      "global": "~/.kilo/skills",
+      "also_reads": [
+        ".claude/skills",
+        ".agents/skills"
+      ],
+      "global_also_reads": [
+        "~/.claude/skills",
+        "~/.agents/skills"
+      ],
+      "docs": "https://kilo.ai/docs/customize/skills",
+      "detect": {
+        "commands": [
+          "kilo"
+        ],
+        "paths": [
+          "~/.kilo"
+        ]
+      }
+    },
+    {
+      "id": "roo",
+      "name": "Roo Code",
+      "project": ".roo/skills",
+      "global": "~/.roo/skills",
+      "also_reads": [
+        ".agents/skills"
+      ],
+      "global_also_reads": [
+        "~/.agents/skills"
+      ],
+      "docs": "https://docs.roocode.com/features/skills",
+      "detect": {
+        "commands": [],
+        "paths": [
+          "~/.roo"
+        ]
+      }
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "project": ".cline/skills",
+      "global": "~/.cline/skills",
+      "also_reads": [
+        ".claude/skills"
+      ],
+      "global_also_reads": [],
+      "docs": "https://docs.cline.bot/customization/skills",
+      "detect": {
+        "commands": [
+          "cline"
+        ],
+        "paths": [
+          "~/.cline"
+        ]
+      }
+    },
+    {
+      "id": "junie",
+      "name": "JetBrains Junie",
+      "project": ".junie/skills",
+      "global": "~/.junie/skills",
+      "also_reads": [
+        ".agents/skills"
+      ],
+      "global_also_reads": [
+        "~/.agents/skills"
+      ],
+      "docs": "https://junie.jetbrains.com/docs/agent-skills.html",
+      "detect": {
+        "commands": [
+          "junie"
+        ],
+        "paths": [
+          "~/.junie"
+        ]
+      }
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "project": ".kiro/skills",
+      "global": "~/.kiro/skills",
+      "also_reads": [],
+      "global_also_reads": [],
+      "note": "Kiro CLI 3.7.1 and later also reads .agents/skills.",
+      "docs": "https://kiro.dev/docs/skills/",
+      "detect": {
+        "commands": [
+          "kiro",
+          "kiro-cli"
+        ],
+        "paths": [
+          "~/.kiro"
+        ]
+      }
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "also_reads": [],
+      "global_also_reads": [],
+      "docs": "https://zed.dev/docs/ai/skills",
+      "detect": {
+        "commands": [
+          "zed"
+        ],
+        "paths": [
+          "%LOCALAPPDATA%/Programs/Zed",
+          "~/.config/zed",
+          "/Applications/Zed.app"
+        ]
+      }
+    },
+    {
       "id": "universal",
       "name": "Any Agent Skills tool (.agents)",
       "project": ".agents/skills",
       "global": "~/.agents/skills",
       "also_reads": [],
       "global_also_reads": [],
-      "note": "The emerging shared location; read by Antigravity, Devin, Copilot, Codex and others.",
+      "note": "The shared folder many AI tools read. Always set up, so a tool you add later finds the skills.",
       "docs": "https://agentskills.io",
       "detect": {
         "commands": [],

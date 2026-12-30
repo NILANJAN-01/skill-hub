@@ -5,7 +5,8 @@ ONE COMMAND: detects your agents, installs the core skills (--all for every skil
 hook (Claude Code, Codex, Antigravity, Copilot), shows the plan, and changes nothing until you confirm.
 
     python install.py --setup
-    curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --setup
+    irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1 | iex           # Windows PowerShell
+    curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh      # macOS / Linux
     python install.py --doctor                                          # what is set up, and is it healthy
     python install.py --uninstall                                       # remove everything it set up
 
@@ -57,6 +58,7 @@ import re
 import shutil
 import sys
 import tempfile
+import textwrap
 import urllib.error
 import urllib.request
 import zipfile
@@ -93,9 +95,10 @@ INIT_MAX = 8
 #   detect.commands          executables on PATH that show the agent is installed
 #   detect.paths             files/folders that show it is installed (~ and %VARS% expanded; a
 #                            folder that only holds "skills/" does not count, since we create those)
-#   mcp                      where the agent reads MCP servers: project file, user file (a str, or
+#   mcp (optional)           where the agent reads MCP servers: project file, user file (a str, or
 #                            {"nt": ..., "posix": ...} when it differs by OS), "format" (json or
-#                            toml), the JSON "key" holding the servers, and the vendor "docs" page
+#                            toml), the JSON "key" holding the servers (dots = nested), an optional entry
+#                            "style", and the vendor "docs" page
 #   prompt_hook              how to register skill-dispatcher as a hook, from the vendor's hook docs:
 #                            "style" (nested / named / file, see the prompt hook section), the JSON
 #                            file ("project": a personal, uncommitted file, or None; "global"; optional
@@ -219,14 +222,138 @@ AGENTS = {
         "mcp": {"project": ".gemini/settings.json", "global": "~/.gemini/settings.json", "format": "json",
                 "key": "mcpServers", "docs": "https://geminicli.com/docs/tools/mcp-server/"},
     },
+    "opencode": {
+        "name": "OpenCode", "project": ".opencode/skills", "global": "~/.config/opencode/skills",
+        "also_reads": [".claude/skills", ".agents/skills"],
+        "global_also_reads": ["~/.claude/skills", "~/.agents/skills"],
+        "docs": "https://opencode.ai/docs/skills",
+        "detect": {"commands": ["opencode"], "paths": ["~/.config/opencode", "~/.opencode"]},
+        # Servers sit under mcp.servers, as {"type": "local", "command": [program, args...], "environment": {}}.
+        # An existing opencode.jsonc is used instead of the .json file.
+        "mcp": {"project": "opencode.json", "global": "~/.config/opencode/opencode.json", "format": "json",
+                "key": "mcp.servers", "style": "opencode", "docs": "https://opencode.ai/docs/mcp-servers"},
+    },
+    "kilo": {
+        "name": "Kilo Code", "project": ".kilo/skills", "global": "~/.kilo/skills",
+        "also_reads": [".claude/skills", ".agents/skills"], "global_also_reads": ["~/.claude/skills", "~/.agents/skills"],
+        "docs": "https://kilo.ai/docs/customize/skills",
+        "detect": {"commands": ["kilo"], "paths": ["~/.kilo"]},
+    },
+    "roo": {
+        "name": "Roo Code", "project": ".roo/skills", "global": "~/.roo/skills",
+        "also_reads": [".agents/skills"], "global_also_reads": ["~/.agents/skills"],
+        "docs": "https://docs.roocode.com/features/skills",
+        "detect": {"commands": [], "paths": ["~/.roo"]},
+    },
+    "cline": {
+        "name": "Cline", "project": ".cline/skills", "global": "~/.cline/skills",
+        "also_reads": [".claude/skills"], "global_also_reads": [],
+        "docs": "https://docs.cline.bot/customization/skills",
+        "detect": {"commands": ["cline"], "paths": ["~/.cline"]},
+    },
+    "junie": {
+        "name": "JetBrains Junie", "project": ".junie/skills", "global": "~/.junie/skills",
+        "also_reads": [".agents/skills"], "global_also_reads": ["~/.agents/skills"],
+        "docs": "https://junie.jetbrains.com/docs/agent-skills.html",
+        "detect": {"commands": ["junie"], "paths": ["~/.junie"]},
+    },
+    "kiro": {
+        "name": "Kiro", "project": ".kiro/skills", "global": "~/.kiro/skills",
+        "also_reads": [], "global_also_reads": [],
+        "note": "Kiro CLI 3.7.1 and later also reads .agents/skills.",
+        "docs": "https://kiro.dev/docs/skills/",
+        "detect": {"commands": ["kiro", "kiro-cli"], "paths": ["~/.kiro"]},
+    },
+    "zed": {
+        "name": "Zed", "project": ".agents/skills", "global": "~/.agents/skills",
+        "also_reads": [], "global_also_reads": [],
+        "docs": "https://zed.dev/docs/ai/skills",
+        "detect": {"commands": ["zed"], "paths": ["%LOCALAPPDATA%/Programs/Zed", "~/.config/zed", "/Applications/Zed.app"]},
+    },
     "universal": {
         "name": "Any Agent Skills tool (.agents)", "project": ".agents/skills", "global": "~/.agents/skills",
         "also_reads": [], "global_also_reads": [],
-        "note": "The emerging shared location; read by Antigravity, Devin, Copilot, Codex and others.",
+        "note": "The shared folder many AI tools read. Always set up, so a tool you add later finds the skills.",
         "docs": "https://agentskills.io",
         "detect": {"commands": [], "paths": []},
     },
 }
+
+
+# ============================================================================ terminal colours
+STYLES = {"bold": "1", "dim": "2", "red": "91", "green": "92", "yellow": "93", "blue": "94", "cyan": "96"}
+_COLOR = None
+
+
+def color_on() -> bool:
+    """Colours only in a real terminal; NO_COLOR turns them off. Old Windows consoles need them switched on."""
+    global _COLOR
+    if _COLOR is None:
+        _COLOR = not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb" and sys.stdout.isatty()
+        if _COLOR and os.name == "nt":
+            try:
+                import ctypes
+                kernel, mode = ctypes.windll.kernel32, ctypes.c_ulong()
+                handle = kernel.GetStdHandle(-11)
+                _COLOR = bool(kernel.GetConsoleMode(handle, ctypes.byref(mode))
+                              and kernel.SetConsoleMode(handle, mode.value | 4))
+            except (ImportError, AttributeError, OSError):
+                _COLOR = False
+    return _COLOR
+
+
+def paint(text: str, *styles: str) -> str:
+    if not color_on():
+        return text
+    return "\x1b[" + ";".join(STYLES[s] for s in styles) + "m" + text + "\x1b[0m"
+
+
+def say(line: str) -> None:
+    """Print a plan or result line, coloured by its mark: + add, ~ change, - remove, ! attention, = no change."""
+    m = re.match(r"(\s*)([+~!=-])( .*)", line, re.S)
+    style = {"+": "green", "~": "yellow", "-": "red", "!": "red", "=": "dim"}
+    print(m.group(1) + paint(m.group(2), "bold", style[m.group(2)]) + m.group(3) if m else line)
+
+
+# ============================================================================ folders we may write to
+def remove_tree(path: Path) -> None:
+    """Delete a folder. Windows refuses to delete read-only files, so clear that flag and try once more."""
+    try:
+        shutil.rmtree(path)
+    except PermissionError:
+        for p in [path, *path.rglob("*")]:
+            if not p.is_symlink():
+                os.chmod(p, 0o700 if p.is_dir() else 0o600)
+        shutil.rmtree(path)
+
+
+def not_a_project(folder: Path, dry: bool = False) -> str:
+    """Why `folder` cannot be set up as a project; '' when it can."""
+    if not folder.is_dir():
+        return f"{folder} is not a folder"
+    system = os.environ.get("SystemRoot") if os.name == "nt" else None
+    if system and (folder == Path(system).resolve() or Path(system).resolve() in folder.parents):
+        return f"{folder} is a Windows system folder, not a project (an administrator window starts there)"
+    if folder == Path(folder.anchor):
+        return f"{folder} is the top of a drive, not a project"
+    if folder == Path.home().resolve():
+        return f"{folder} is your home folder, not a project"
+    if not dry:
+        probe = folder / ".skillhub-write-test"
+        try:
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+        except OSError as exc:
+            return f"{folder} cannot be written to ({exc.strerror or exc})"
+    return ""
+
+
+def permission_help(exc: OSError) -> str:
+    where = exc.filename or "a file"
+    return (f"No permission to change {where}.\n"
+            "  - Close the AI tools that may be using it, then run the installer again.\n"
+            "  - Windows: if 'Controlled folder access' is on, allow python.exe in Windows Security.\n"
+            "  - Do not use an administrator window or sudo: skills belong to your own user account.")
 
 
 # ============================================================================ hub source
@@ -619,7 +746,7 @@ def make_plan(root: Path, names: list, agents: list, use_global: bool, project: 
 def copy_skill(root: Path, s: str, folder: Path) -> None:
     dst = folder / s
     if dst.exists():
-        shutil.rmtree(dst)
+        remove_tree(dst)
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copytree(skill_src(root, s), dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     record(folder, s, hub_version(root))
@@ -655,20 +782,20 @@ def default_set(root: Path, agents: list, use_global: bool, project: Path) -> li
 def show_plan(plan: dict, agents: list) -> int:
     names = {a: AGENTS[a]["name"] for a in agents}
     work = 0
-    print("\nPlan:")
+    print("\n" + paint("Plan:", "bold"))
     for f, skills in plan["install"].items():
         who = ", ".join(names[a] for a in plan["served"].get(f, [])) or "selected agents"
-        print(f"  + install {len(skills):>3} skill(s) into {fmt(f)}   (read by {who})")
+        say(f"  + install {len(skills):>3} skill(s) into {fmt(f)}   (read by {who})")
         work += len(skills)
     for f, skills in plan["outdated"].items():
-        print(f"  ~ {len(skills):>3} installed skill(s) in {fmt(f)} differ from the hub (newer hub version or local edits)")
+        say(f"  ~ {len(skills):>3} installed skill(s) in {fmt(f)} differ from the hub (newer hub version or local edits)")
     for f, skills in plan["redundant"].items():
-        print(f"  - {len(skills):>3} identical copy(ies) in {fmt(f)} become redundant (another folder covers them)")
+        say(f"  - {len(skills):>3} identical copy(ies) in {fmt(f)} become redundant (another folder covers them)")
     if plan["uptodate"]:
-        print(f"  = {plan['uptodate']} skill copy(ies) already installed and up to date")
-    for a, skills in plan["dupes"].items():
-        print(f"  ! {names[a]} will find {len(skills)} skill(s) in more than one folder. This is unavoidable with "
-              "this agent mix, because their folders overlap. If it lists a skill twice, that's why.")
+        say(f"  = {plan['uptodate']} skill copy(ies) already installed and up to date")
+    if plan["dupes"]:
+        say(f"  = {', '.join(names[a] for a in plan['dupes'])} read more than one of these folders and may list a skill "
+            "twice. That is harmless.")
     if not work and not plan["outdated"] and not plan["redundant"]:
         print("  Nothing to do. Everything selected is already installed.")
     return work
@@ -679,29 +806,37 @@ def apply_plan(root: Path, plan: dict, update: bool, remove_redundant: bool, dry
     n = 0
     pre = "would " if dry else ""
 
-    def each(label: str, f: Path, skills: list, action) -> None:
+    def each(label: str, f: Path, skills: list, action, counted: bool = True) -> None:
+        nonlocal n
+        done = 0
         for s in skills:
             if VERBOSE:
                 print(f"  {pre}{label}  {s}  ->  {fmt(f / s)}")
-            if not dry:
-                action(f, s)
+            try:
+                if not dry:
+                    action(f, s)
+                done += 1
+            except OSError as exc:
+                needs_attention(f"{s} in {fmt(f)} was not changed. " + permission_help(exc)
+                                if isinstance(exc, PermissionError) else f"{s} in {fmt(f)} was not changed: {exc}")
+                break                                # the rest of this folder would fail the same way
+        n += done if counted else 0
         if not VERBOSE:
-            print(f"  {pre}{label}  {len(skills)} skill(s)  ->  {fmt(f)}")
+            say(f"  + {pre}{label}  {done} skill(s)  ->  {fmt(f)}" if done == len(skills) else
+                f"  ! {pre}{label}  only {done} of {len(skills)} skill(s)  ->  {fmt(f)}")
 
     def drop(f: Path, s: str) -> None:
-        shutil.rmtree(f / s)
+        remove_tree(f / s)
         record(f, s, None)
 
     for f, skills in plan["install"].items():
         each("install", f, skills, lambda f, s: copy_skill(root, s, f))
-        n += len(skills)
     if update:
         for f, skills in plan["outdated"].items():
             each("update ", f, skills, lambda f, s: copy_skill(root, s, f))
-            n += len(skills)
     if remove_redundant:
         for f, skills in plan["redundant"].items():
-            each("remove redundant", f, skills, drop)
+            each("remove redundant", f, skills, drop, counted=False)
     return n
 
 
@@ -763,14 +898,14 @@ def write_snapshot(root: Path) -> None:
     snap.parent.mkdir(parents=True, exist_ok=True)
     tmp = snap.parent / "hub.new"
     if tmp.exists():
-        shutil.rmtree(tmp)
+        remove_tree(tmp)
     shutil.copytree(str(root), str(tmp), ignore=shutil.ignore_patterns(*SNAPSHOT_SKIP))
     (tmp / ".snapshot.json").write_text(json.dumps(
         {"version": hub_version(root), "repo": REPO, "hash": tree_hash(root),
          "note": "Snapshot of skill-hub used by the skill-hub MCP server. Managed by install.py."}, indent=2) + "\n",
         encoding="utf-8")
     if snap.exists():
-        shutil.rmtree(snap)
+        remove_tree(snap)
     tmp.rename(snap)
 
 
@@ -794,10 +929,42 @@ def mcp_config_path(agent: str, use_global: bool, project: Path) -> Path | None:
         raw = raw["nt" if os.name == "nt" else "posix"]
     if not raw:
         return None
-    return _expand(raw) if use_global else project / raw
+    path = _expand(raw) if use_global else project / raw
+    if info.get("style") == "opencode" and not path.is_file() and path.with_suffix(".jsonc").is_file():
+        return path.with_suffix(".jsonc")
+    return path
 
 
 # ---- JSON configs
+def get_servers(data: dict, key: str):
+    """The object holding the servers; `key` may name a nested one ("mcp.servers")."""
+    for part in key.split("."):
+        if not isinstance(data, dict):
+            return data
+        data = data.get(part) or {}
+    return data
+
+
+def set_servers(data: dict, key: str, servers: dict) -> None:
+    first, _, rest = key.partition(".")
+    if not rest:
+        data[first] = servers
+        return
+    inner = data.get(first) if isinstance(data.get(first), dict) else {}
+    set_servers(inner, rest, servers)
+    data[first] = {k: v for k, v in inner.items() if v != {}}
+
+
+def styled_entry(info: dict, entry: dict) -> dict:
+    """A server entry the way this agent writes it."""
+    if info.get("style") != "opencode":
+        return entry
+    out = {"type": "local", "command": [entry["command"], *entry.get("args", [])]}
+    if entry.get("env"):
+        out["environment"] = entry["env"]
+    return out
+
+
 def read_json_config(path: Path) -> dict:
     """{} for a missing or empty file. ValueError if it is not a JSON object (comments, syntax errors)."""
     if not path.is_file():
@@ -871,7 +1038,7 @@ def configured_servers(path: Path, info: dict) -> list:
     try:
         if info["format"] == "toml":
             return toml_server_names(path.read_text(encoding="utf-8-sig"), info["key"]) if path.is_file() else []
-        servers = read_json_config(path).get(info["key"]) or {}
+        servers = get_servers(read_json_config(path), info["key"])
         return list(servers) if isinstance(servers, dict) else []
     except (OSError, ValueError):
         return []
@@ -1115,9 +1282,9 @@ class ConfigEntry:
                 work += 1
         if not lines and self.empty_note is None:
             return 0
-        print(f"\n{self.title}:")
+        print("\n" + paint(self.title + ":", "bold"))
         for line in lines:
-            print(line)
+            say(line)
         if not rows and self.empty_note:
             print(f"  {self.empty_note}")
         return work
@@ -1140,8 +1307,12 @@ class ConfigEntry:
                 continue
             verb = "remove" if removing else ("add" if st == "missing" else "update")
             print(f"  {pre}{verb} {self.tag}  in  {where}")
-            if not dry:
-                self.write(agent, r["path"], r["want"])
+            try:
+                if not dry:
+                    self.write(agent, r["path"], r["want"])
+            except PermissionError as exc:
+                needs_attention(f"{where} was not changed. " + permission_help(exc))
+                continue
             n += 1
         return n
 
@@ -1209,12 +1380,12 @@ class McpServer(ConfigEntry):
                 return "missing"
             same = want is not None and ours.strip() == toml_render(info["key"], want, self.name).strip()
         else:
-            servers = read_json_config(path).get(info["key"]) or {}
+            servers = get_servers(read_json_config(path), info["key"])
             if not isinstance(servers, dict):
                 raise ValueError(f"'{info['key']}' is not an object")
             if self.name not in servers:
                 return "missing"
-            same = want is not None and _same_entry(servers[self.name], want)
+            same = want is not None and _same_entry(servers[self.name], styled_entry(info, want))
         return "present" if want is None else ("same" if same else "differs")
 
     def write(self, agent, path, want):
@@ -1227,21 +1398,23 @@ class McpServer(ConfigEntry):
             _write_atomic(path, rest, backup_first=want is not None)
             return
         data = read_json_config(path)
-        servers = data.get(info["key"])
+        servers = get_servers(data, info["key"])
         if not isinstance(servers, dict):
             servers = {}
         if want is None:
             servers.pop(self.name, None)
         else:
-            servers[self.name] = want
-        data[info["key"]] = servers
+            servers[self.name] = styled_entry(info, want)
+        set_servers(data, info["key"], servers)
         write_json_config(path, data, adding=want is not None)
 
     def by_hand(self, agent, want):
         info = self.info(agent)
         if info["format"] == "toml":
             return toml_render(info["key"], want, self.name)
-        return json.dumps({info["key"]: {self.name: want}}, indent=2)
+        data: dict = {}
+        set_servers(data, info["key"], {self.name: styled_entry(info, want)})
+        return json.dumps(data, indent=2)
 
 
 class SkillHubServer(McpServer):
@@ -1599,7 +1772,7 @@ def pick(prompt: str, options: list, all_keys: list | None = None, all_label: st
     """options: [(key, label)]. Accepts a (= all_keys), n/none, numbers, ranges (1-3) or keys.
     all_keys=None disables the 'a' shortcut. Returns the chosen keys."""
     for i, (_, label) in enumerate(options, 1):
-        print(f"  {i:>2}) {label}")
+        print("  " + paint(f"{i:>2})", "bold", "cyan") + f" {label}")
     hint = f"a = {all_label}, " if all_keys else ""
     hint += "numbers like 1,3 or 2-4, n = none"
     while True:
@@ -1629,40 +1802,140 @@ def pick(prompt: str, options: list, all_keys: list | None = None, all_label: st
         print("  Didn't understand that. Try again.")
 
 
+# What the hub offers, in the words of someone choosing. Every plugin is in one theme (checked by a test).
+OFFERS = (
+    ("Plan and build with AI", "clarify an idea, write a spec, build in tested steps, review, ship",
+     ("core-skills", "spec-driven-tools")),
+    ("Testing", "Playwright, Cypress, pytest, JUnit, Robot Framework, Kotlin, REST APIs",
+     ("playwright-tools", "cypress-tools", "pytest-tools", "junit-tools", "robotframework-tools", "testing-tools",
+      "api-testing-tools")),
+    ("Android and automotive", "adb, logcat, Gradle, UI Automator, AOSP and Android Automotive",
+     ("android-automation", "adb-tools", "gradle-tools", "uiautomator-tools", "aosp-tools")),
+    ("Code quality and security", "linting, standards, design, repository maps, secrets, LLM security",
+     ("code-quality-tools", "software-design-tools", "security-tools", "repo-tools")),
+    ("Git and CI", "everyday Git to recovery, GitLab pipelines",
+     ("git-skills", "git-getting-started", "git-branching", "git-collaboration", "git-power-tools",
+      "git-customization", "git-internals", "git-integrations", "git-reference", "gitlab-ci-tools")),
+    ("AI agents and token cost", "MCP servers, prompts, evals, RAG, long sessions, smaller context",
+     ("ai-agent-tools", "ai-efficiency-tools", "context-management-tools", "hub-tools")),
+    ("Documents, media and learning", "CVs and docs, images, videos, lectures, PowerShell",
+     ("writing-tools", "image-tools", "video-tools", "youtube-tools", "learning-tools", "shell-tools")),
+)
+
+
+def offers(root: Path) -> list:
+    """[(title, one line, skill names)] for the themes this hub has skills for."""
+    plugins, out = load_plugins(root), []
+    for title, line, names in OFFERS:
+        names = [n for n in names if n in plugins]
+        if names:
+            out.append((title, line, resolve(root, names, [])))
+    return out
+
+
+def browse_offers(root: Path) -> None:
+    """Show what is in the hub, theme by theme. Changes nothing."""
+    try:
+        catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+        about = {s["name"]: s["description"] for s in catalog["skills"]}
+    except (OSError, ValueError, KeyError):
+        about = {}
+    themes = offers(root)
+    while True:
+        print("\n" + paint("What skill-hub offers", "bold") + f"   ({len(all_skills(root))} skills)")
+        for i, (title, line, skills) in enumerate(themes, 1):
+            print(f"  {paint(f'{i:>2}', 'bold', 'cyan')}  {paint(f'{title:<30}', 'bold')} {len(skills):>3} skills  "
+                  + paint(line, "dim"))
+        ans = ask("Number to see its skills (Enter = back to the menu): ").strip()
+        if not ans:
+            return
+        if not ans.isdigit() or not 1 <= int(ans) <= len(themes):
+            print("  Please type one of the numbers above.")
+            continue
+        title, _, skills = themes[int(ans) - 1]
+        width = max(40, shutil.get_terminal_size((100, 24)).columns - 6)
+        print("\n" + paint(title, "bold", "cyan"))
+        for s in skills:
+            print("  " + paint(s, "bold"))
+            text = about.get(s, "").split(" Use when")[0]
+            if text:
+                print("      " + paint(textwrap.shorten(text, width, placeholder=" ..."), "dim"))
+
+
+def project_menu(root: Path, args, agents: list, project: Path) -> int:
+    """Menu entry: set up one project, the way --init does."""
+    why = not_a_project(project)
+    while why:
+        print(f"  {why}.")
+        answer = ask("Path to your project folder (Enter = stop): ").strip().strip('"')
+        if not answer:
+            print("Nothing was changed.")
+            return EXIT_OK
+        project = Path(answer).expanduser().resolve()
+        why = not_a_project(project)
+    current = read_project_file(project) or {}
+    if current.get("hub", REPO) != REPO:
+        fail(f"{PROJECT_FILE} uses the hub {current['hub']!r}. If you trust it, run: install.py --init --repo "
+             f"{current['hub']}", EXIT_USAGE)
+    here = (clone_ref(root) or args.ref) if root == find_local_root() else args.ref
+    ref = current.get("ref") or here
+    return init_project(root if ref == here else download_hub(ref), agents, project, ref, [], [])
+
+
 def guided(root: Path, args) -> int:
     """The interactive menu. Returns the exit code (EXIT_*)."""
-    print("skill-hub installer: skills and the skill-hub MCP server for your AI coding agents.\n")
+    print("\n" + paint("  skill-hub  ", "bold", "cyan") + paint("the right few skills for your AI coding tools", "bold"))
+    print(paint("  A skill is a set of instructions your AI tool follows for one kind of task. It is loaded only when "
+                "it fits.", "dim"))
     found = detect_agents()
-    print("Agents found on this machine:")
-    if not found:
-        print("  (none detected)")
-    for k, ev in found.items():
-        print(f"  [x] {AGENTS[k]['name']:<28} ({'; '.join(ev[:2])})")
-    missing = [k for k in AGENTS if k not in found and k != "universal"]
-    if missing:
-        print("  Not found: " + ", ".join(AGENTS[k]["name"] for k in missing))
-
-    print("\nWhat would you like to do?\n"
-          f"   1) Set up the {len(core_skills(root))} core skills + the MCP server (it reaches all "
-          f"{len(all_skills(root))}), for the detected agents  [default]\n"
-          "   2) Install or update skills you choose\n"
-          "   3) Update or remove installed skills\n"
-          "   4) Add or remove MCP servers\n"
-          "   5) Check what is set up (doctor)\n"
-          "   6) Remove everything skill-hub set up")
-    choice = ""
-    while choice not in ("1", "2", "3", "4", "5", "6"):
-        choice = ask("Your choice [1-6]: ", "1").strip()
+    agents = with_shared(list(found))
     project = (args.project or Path.cwd()).expanduser().resolve()
-    if choice in ("1", "6"):
-        if not found:
-            print("No agents detected, so there is nothing to do. Use option 2 to pick agents by hand.")
-            return EXIT_OK
-        agents = [a for a in found if AGENTS[a]["global"]]
+    print("\n" + paint("Your AI tools", "bold"))
+    for k in found:
+        print("  " + paint("[x]", "green") + f" {AGENTS[k]['name']}")
+    if not found:
+        print("  " + paint("none found yet", "yellow"))
+    print("  " + paint("[x]", "green") + " Any other tool that reads the shared .agents/skills folder")
+    choices = (
+        ("One-time setup for me", f"{len(core_skills(root))} core skills in every project, and a search over all "
+                                  f"{len(all_skills(root))}   [default]"),
+        ("Set up a project", "skills that fit its code, shared with the team"),
+        ("See what skill-hub offers", "browse the skills; changes nothing"),
+        ("Choose skills myself", "install or update"),
+        ("Update or remove skills", "the ones already installed"),
+        ("MCP servers", "add or remove, in every tool at once"),
+        ("Check my setup", "what is installed, and is it healthy"),
+        ("Remove everything", "all that skill-hub set up"),
+    )
+    while True:
+        print("\n" + paint("What would you like to do?", "bold"))
+        for i, (title, line) in enumerate(choices, 1):
+            print(f"  {paint(str(i), 'bold', 'cyan')}  {paint(f'{title:<27}', 'bold')} {paint(line, 'dim')}")
+        choice = ask(f"Your choice [1-{len(choices)}, q = quit]: ", "1").strip().lower()
+        if choice in ("q", "quit"):
+            print("Nothing was changed.")
+            return EXIT_CANCELLED
+        if choice == "3":
+            browse_offers(root)
+        elif choice in [str(i) for i in range(1, len(choices) + 1)]:
+            break
+        else:
+            print("  Please type one of the numbers above.")
+    if choice in ("1", "8"):
+        agents = [a for a in agents if AGENTS[a]["global"]]
         names = default_set(root, agents, True, project) if choice == "1" else all_skills(root) + sorted(renamed_skills(root))
-        return execute(root, agents, names, True, project, mcp=True, remove=choice == "6",
-                       uninstall=choice == "6", tidy=True, hook=True)
-    if choice == "5":
+        if choice == "1":
+            print("\nThis sets up your own user account, once. Nothing goes into your projects.")
+        code = execute(root, agents, names, True, project, mcp=True, remove=choice == "8",
+                       uninstall=choice == "8", tidy=True, hook=True)
+        con = _console()
+        if choice == "1" and code == EXIT_OK and con and con.isatty() and not not_a_project(project, True) and yes_no(
+                f"\nAlso set up the project in {project}?", False):
+            return project_menu(root, args, agents, project)
+        return code
+    if choice == "2":
+        return project_menu(root, args, agents, project)
+    if choice == "7":
         return EXIT_ERROR if doctor(root, list(found) or [k for k in AGENTS if k != "universal"], project) else EXIT_OK
 
     print("\nWhich agents?")
@@ -1676,9 +1949,9 @@ def guided(root: Path, args) -> int:
     if not agents:
         print("None of these agents has a user-level folder. Nothing was changed.")
         return EXIT_OK
-    if choice == "3":
+    if choice == "5":
         return manage_installed(root, agents, use_global, project)
-    if choice == "4":
+    if choice == "6":
         return manage_mcp(root, agents, use_global, project)
 
     names, update = choose_skills(root, agents, use_global, project)
@@ -1778,7 +2051,7 @@ def manage_installed(root: Path, agents: list, use_global: bool, project: Path) 
     """List the hub skills installed for these agents, then update or remove the ones the user picks."""
     states = skill_states(root, agents, use_global, project)
     if not states:
-        print("\nNo hub skills are installed here yet. Choose option 2 to install some.")
+        print("\nNo hub skills are installed here yet. Choose option 4 to install some.")
         return EXIT_OK
     names = sorted(states)
     upd = [s for s in names if states[s] == "update"]
@@ -2087,11 +2360,11 @@ def summary(done: str, dry: bool) -> int:
             print(f"{len(ATTENTION)} item(s) would need your attention (see the '!' lines above).")
         return EXIT_OK
     if not ATTENTION:
-        print(f"\nDone: {done}")
+        print("\n" + paint("Done:", "bold", "green") + f" {done}")
         return EXIT_OK
-    print(f"\nPartly done: {done}\n{len(ATTENTION)} item(s) need your attention:")
+    print("\n" + paint("Partly done:", "bold", "yellow") + f" {done}\n{len(ATTENTION)} item(s) need your attention:")
     for item in ATTENTION:
-        print(f"  ! {item}")
+        say(f"  ! {item}")
     return EXIT_PARTIAL
 
 
@@ -2148,7 +2421,7 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
         if VERBOSE or dry:
             print(f"  {'would remove' if dry else 'remove'}  {s}  (now part of {renamed_skills(root)[s]})")
         if not dry and (f / s).is_dir():
-            shutil.rmtree(f / s)
+            remove_tree(f / s)
             record(f, s, None)
     m = server.apply(rows, dry) if server else 0
     if hook and not dry:                         # skills are in place now: point each hook at the real copy
@@ -2161,7 +2434,8 @@ def execute(root: Path, agents: list, names: list, use_global: bool, project: Pa
     if dry:
         return summary(f"Would write {n} skill folder(s), {m} MCP config file(s){hooks}.", True)
     code = summary(f"{n} skill folder(s), {m} MCP config file(s){hooks} written.", False)
-    print("Restart or reload your agents, then just describe your task.")
+    print("Restart or reload your agents, then just describe your task. " + paint("A good first request:", "bold")
+          + "\n  " + paint("Ask me what is unclear about this feature, then write a spec.", "cyan"))
     if server and m:
         print(f"The MCP server runs with {server.entry['command']}; if you remove or upgrade that Python, "
               "run --setup again.")
@@ -2207,12 +2481,12 @@ def remove_all(names: list, agents: list, use_global: bool, project: Path, mcp: 
         print("Cancelled. Nothing was changed.")
         return EXIT_CANCELLED
     for f, s in found:
-        shutil.rmtree(f / s)
+        remove_tree(f / s)
         record(f, s, None)
     m = server.apply(rows) if mcp else 0
     h = PROMPT_HOOK.apply(hook_rows) + TOKEN_HOOKS.apply(token_rows)
     if drop_snapshot:
-        shutil.rmtree(snapshot_dir())
+        remove_tree(snapshot_dir())
     kept = drop_backups([r["path"] for r in rows + hook_rows + token_rows]) if uninstall else []
     code = summary(f"removed {len(found)} skill folder(s), {plural(m, 'MCP server entry', 'MCP server entries')} "
                    f"and {h} hook file(s)." + (f" Deleted {fmt(snapshot_dir())}." if drop_snapshot else ""), False)
@@ -2313,14 +2587,25 @@ def print_list(root: Path) -> None:
         print(f"  {s}")
 
 
+_SHOWN = ""
+
+
+def with_shared(agents: list) -> list:
+    """The agents plus the shared .agents/skills folder, which many AI tools read, including ones added later."""
+    return agents + [a for a in ("universal",) if a not in agents]
+
+
 def choose_agents(ap, spec: str) -> list:
     """Agent ids from --agent: 'detected' or a comma list. Exits with a message on unknown ids."""
     if spec.strip() == "detected":
         agents = list(detect_agents())
-        if not agents:
-            sys.exit("No supported agents detected. Pass --agent explicitly (see --list).")
-        print("Detected: " + ", ".join(AGENTS[a]["name"] for a in agents))
-        return agents
+        global _SHOWN
+        line = ("Detected: " + (", ".join(AGENTS[a]["name"] for a in agents) or "no known AI tool")
+                + "  (plus the shared .agents/skills folder, for any other AI tool)")
+        if line != _SHOWN:                           # asked for twice in one run: say it once
+            print(line)
+            _SHOWN = line
+        return with_shared(agents)
     agents = list(dict.fromkeys(a.strip() for a in spec.split(",") if a.strip()))
     for a in agents:
         if a not in AGENTS:
@@ -2457,6 +2742,10 @@ def main() -> None:
             if args.ref not in (at, DEFAULT_REF):
                 local = None
                 SOURCE = ""
+        why = not_a_project(project, args.dry_run)
+        if why:
+            fail(f"{why}.\nGo to your project's folder first (cd path/to/project), or add: --project path/to/project",
+                 EXIT_USAGE)
     elif args.check:
         ap.error("--check goes with --init")
     root = local or download_hub(args.ref)
@@ -2580,5 +2869,18 @@ def main() -> None:
                      hook=args.prompt_hook, token_hook=args.token_hooks))
 
 
+def run() -> None:
+    """main(), with a short message instead of a traceback for the things users run into."""
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="replace")         # a skill's text must not crash an old code page
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+        sys.exit(EXIT_CANCELLED)
+    except PermissionError as exc:
+        fail(permission_help(exc))
+
+
 if __name__ == "__main__":
-    main()
+    run()

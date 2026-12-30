@@ -683,8 +683,100 @@ class GuidedMenuTests(Sandbox):
     def test_menu_asks_again_after_an_unknown_choice(self):
         args = mock.Mock(project=self.project)
         with mock.patch.object(install, "detect_agents", return_value={}):
-            code = self.answer(install.guided, ["9", "6"], self.root, args)
-        self.assertEqual(code, install.EXIT_OK)                          # 6 with no agents: nothing to do
+            code = self.answer(install.guided, ["9", "3", "", "8"], self.root, args)
+        self.assertEqual(code, install.EXIT_OK)                          # 8 with nothing installed: nothing to do
+
+    def test_every_plugin_is_in_one_theme(self):
+        hub = Path(__file__).resolve().parent.parent
+        themed = [p for _, _, names in install.OFFERS for p in names]
+        self.assertEqual(sorted(themed), sorted(install.load_plugins(hub)))
+        self.assertEqual(len(themed), len(set(themed)))
+
+    def test_one_time_setup_covers_tools_added_later(self):
+        args = mock.Mock(project=self.project)
+        with mock.patch.object(install, "detect_agents", return_value={"claude-code": ["x"]}), \
+                mock.patch.object(install, "core_skills", return_value=["demo"]):
+            code = self.answer(install.guided, ["1", "y"], self.root, args)
+        self.assertEqual(code, install.EXIT_OK)
+        for folder in (".claude", ".agents"):
+            self.assertTrue((self.home / folder / "skills" / "demo" / "SKILL.md").is_file(), folder)
+
+
+class OpenCodeTests(Sandbox):
+    """OpenCode keeps servers under mcp.servers, with its own entry format."""
+
+    def test_adds_checks_and_removes_the_server(self):
+        path = self.home / ".config" / "opencode" / "opencode.json"
+        path.parent.mkdir(parents=True)
+        path.write_text('{"model": "x", "mcp": {"servers": {"mine": {"type": "local", "command": ["a"]}}}}', encoding="utf-8")
+        server = install.McpServer("skill-hub", self.entry)
+        with contextlib.redirect_stdout(io.StringIO()):
+            server.apply(server.plan(["opencode"], True, self.project))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        ours = data["mcp"]["servers"]["skill-hub"]
+        self.assertEqual(ours["command"], [self.entry["command"], *self.entry["args"]])
+        self.assertEqual(ours["environment"], self.entry["env"])
+        self.assertEqual(server.check("opencode", True, self.project), "same")
+        self.assertEqual(install.configured_servers(path, install.mcp_info("opencode")), ["mine", "skill-hub"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            server.apply(server.plan(["opencode"], True, self.project, removing=True))
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")),
+                         {"model": "x", "mcp": {"servers": {"mine": {"type": "local", "command": ["a"]}}}})
+
+    def test_jsonc_with_comments_is_left_alone(self):
+        path = self.project / "opencode.jsonc"
+        path.write_text('{ // mine\n}', encoding="utf-8")
+        server = install.McpServer("skill-hub", self.entry)
+        rows = server.plan(["opencode"], False, self.project)
+        self.assertEqual((rows[0]["path"], rows[0]["status"]), (path, "unreadable"))
+        self.assertIn('"servers"', server.by_hand("opencode", self.entry))
+
+    def test_removing_the_only_server_leaves_no_file(self):
+        server = install.McpServer("skill-hub", self.entry)
+        with contextlib.redirect_stdout(io.StringIO()):
+            server.apply(server.plan(["opencode"], False, self.project))
+            self.assertTrue((self.project / "opencode.json").is_file())
+            server.apply(server.plan(["opencode"], False, self.project, removing=True))
+        self.assertFalse((self.project / "opencode.json").exists())
+
+
+class PermissionTests(Sandbox):
+    def test_replaces_a_skill_with_read_only_files(self):
+        folder = self.project / ".claude" / "skills"
+        install.copy_skill(self.root, "demo", folder)
+        for p in (folder / "demo").rglob("*"):
+            if p.is_file():
+                p.chmod(0o400)
+        install.copy_skill(self.root, "demo", folder)             # Windows refuses this without remove_tree
+        self.assertTrue(install.same_skill(install.skill_src(self.root, "demo"), folder / "demo"))
+
+    def test_places_that_are_not_projects(self):
+        self.assertEqual(install.not_a_project(self.project.resolve()), "")
+        self.assertEqual(list(self.project.iterdir()), [])         # the write test cleans up
+        self.assertIn("home folder", install.not_a_project(Path.home().resolve()))
+        self.assertIn("top of a drive", install.not_a_project(Path(self.project.resolve().anchor)))
+        if os.name == "nt":
+            self.assertIn("system folder", install.not_a_project(Path(os.environ["SystemRoot"], "System32").resolve()))
+
+    def test_one_locked_folder_does_not_stop_the_rest(self):
+        real = install.copy_skill
+
+        def copy(root, s, folder):
+            if ".claude" in str(folder):
+                raise PermissionError(13, "Access is denied", str(folder / s))
+            real(root, s, folder)
+        out = io.StringIO()
+        with mock.patch.object(install, "copy_skill", copy), contextlib.redirect_stdout(out):
+            code = install.execute(self.root, ["claude-code", "universal"], ["demo"], False, self.project, yes=True)
+        self.assertEqual(code, install.EXIT_PARTIAL)
+        self.assertIn("No permission to change", out.getvalue())
+        self.assertTrue((self.project / ".agents" / "skills" / "demo" / "SKILL.md").is_file())
+
+    def test_colours_only_in_a_terminal(self):
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(install, "_COLOR", None):
+            self.assertEqual(install.paint("x", "bold"), "x")
+        with mock.patch.object(install, "_COLOR", True):
+            self.assertIn("\x1b[1mx", install.paint("x", "bold"))
 
 
 class MergeHooksTests(unittest.TestCase):

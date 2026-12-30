@@ -2,7 +2,7 @@
 
 > Looking for everything in one place (every skill, script, installer option, agent and MCP tool)? Open the generated **[user guide](user-guide.html)** in a browser.
 
-This guide takes you from nothing to working skills in your AI coding agents in about 5 minutes. The installer detects which agents you have and asks before changing anything. It works for **Claude Code, Google Antigravity, Devin, GitHub Copilot (VS Code), Cursor, Windsurf, OpenAI Codex and Gemini CLI**.
+This guide takes you from nothing to working skills in your AI coding agents in about 5 minutes. The installer detects which agents you have and asks before changing anything. It works for **Claude Code, Google Antigravity, Devin, GitHub Copilot (VS Code), Cursor, Windsurf, OpenAI Codex, Gemini CLI, OpenCode** and any tool that reads the shared `.agents/skills` folder.
 
 > **What's a skill?** A skill is a folder with a `SKILL.md` playbook. Once it's installed, your agent reads the skill's short description. When your request matches it, the agent loads the full playbook and follows it. You don't call skills by name; you just ask for what you want.
 
@@ -21,84 +21,51 @@ No Python? Install it from https://www.python.org/downloads/. On Windows, tick *
 
 *(Prefer Node? You can use `npx skills` instead. See [Other ways to install](#other-ways-to-install).)*
 
-## Step 2: Run the installer. It finds your agents and asks you
+## Step 2: Run one line. It opens a menu
+
+```powershell
+# Windows PowerShell (a normal window, not administrator)
+irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1 | iex
+```
+```bat
+:: Windows Command Prompt (cmd)
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1 | iex"
+```
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh
+```
+
+```
+Your AI tools
+  [x] Claude Code
+  [x] OpenCode
+  [x] Any other tool that reads the shared .agents/skills folder
+
+What would you like to do?
+  1  One-time setup for me       14 core skills in every project, and a search over all 91   [default]
+  2  Set up a project            skills that fit its code, shared with the team
+  3  See what skill-hub offers   browse the skills; changes nothing
+  4  Choose skills myself        install or update
+  5  Update or remove skills     the ones already installed
+  6  MCP servers                 add or remove, in every tool at once
+  7  Check my setup              what is installed, and is it healthy
+  8  Remove everything           all that skill-hub set up
+```
+
+New here? Look at **3** first, then choose **1**. It shows the plan first; **nothing is written until you say yes.** Then go to [Step 3](#step-3-restart-or-reload-your-agents).
+
+What the choices do, and the same as commands for `install.py` (`python tools/install.py` in a clone):
 
 **For a project (the standard way):** run `python install.py --init` in its folder. It reads the project's stack, suggests up to 8 skills, and records them in `skill-hub.json`. Commit that file, and teammates get the same skills with the same command. The file fixes the hub version and the content of each skill. `--init --check` verifies them, for example in CI, and `--init --update` moves to a newer version. See the [team rules](README.md#the-standard-way-one-file-per-project).
 
 **For yourself, in every project:** `--setup` installs the 14 core skills (add `--all` for every skill) and the skill-hub MCP server into every agent it finds, for your user. It also adds the skill-dispatcher hook, which routes what you ask to the right skills and plans independent parts to run in parallel: on every prompt in Claude Code, Codex and Antigravity, and once per session in GitHub Copilot (`--no-prompt-hook` skips it; Codex asks you to trust the hook once in `/hooks`). It shows the plan first; **nothing is written until you say yes.**
 
-```bash
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --setup   # macOS / Linux
-python install.py --setup                                                                                     # Windows, after the download below
-```
-
 This is the installer from the latest release: it installs that release and checks the download's checksum. The first line it prints says which version it installs and where from, and it ends with a summary. If it lists items that "need your attention" (for example a settings file it could not read safely), do those by hand; it prints exactly what to add.
 
 Later, `python install.py --doctor` shows what is set up for each agent and checks that the MCP server starts, and `python install.py --uninstall` removes everything the installer set up, including the backups of your settings files once they are back to how they were.
 
-**Prefer to choose?** Run the installer with **no options**. It works out which AI agents and IDEs are on your computer and offers a menu: set up everything, install or update the skills you choose (single skills too, each marked installed, update available or not installed), update or remove installed skills, add or remove MCP servers, check, or remove everything. **Nothing is written until you say yes.**
-
-**macOS / Linux**
-
-```bash
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 -
-```
-
-**Windows (PowerShell)**
-
-```powershell
-irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py
-python install.py
-```
-
-(If you have a clone of this repo, `python tools/install.py` does the same.)
-
-**Windows, one shot:** from a clone, double-click or run `install.bat`. It checks Python 3.8+, that your profile folder is writable, and that the installer can be found (it downloads `tools/install.py` if you only have the `.bat`), lists the agents it detects, then installs every skill into every detected agent for your user. It shows the plan and asks `y/n` first. `install.bat --check` only checks; `install.bat --yes` skips the question; any other options (for example `--plugin hub-tools --agent claude-code`) go straight to the installer.
-
-It asks four questions:
-
-```
-Agents found on this machine:
-  [x] Claude Code                  (command `claude`; ~/.claude)
-  [x] GitHub Copilot (VS Code)     (~/.vscode; ...\Programs\Microsoft VS Code)
-  [x] OpenAI Codex                 (~/.codex)
-  Not found: Google Antigravity, Devin, Cursor, Windsurf (Devin Local), Gemini CLI
-
-Which agents should get the skills?
-   1) Claude Code
-   2) GitHub Copilot (VS Code)
-   3) OpenAI Codex
-   4) Google Antigravity   (not detected)
-   ...
-Your choice (a = all 3 detected, numbers like 1,3 or 2-4, n = none): a
-
-Which skills? (every skill in the hub)
-   1) Everything
-   2) git-skills               8 skills  All Git skills ...
-   4) git-branching            7 skills  Git branching & merging ...
-   ...
-Your choice (a = everything, numbers like 1,3 or 2-4, n = none): 4
-
-Where?
-   1) For me, in every project (user-level folders)  [default]
-   2) Only this project: /home/you/my-project
-Your choice [1/2]: 1
-
-Plan:
-  + install   7 skill(s) into ~/.claude/skills   (read by Claude Code, GitHub Copilot (VS Code))
-  + install   7 skill(s) into ~/.agents/skills   (read by GitHub Copilot (VS Code), OpenAI Codex)
-
-Go ahead? [Y/n] y
-```
-
-How to answer:
-
-| Question | Answers |
-|---|---|
-| Agents | `a` = every **detected** agent · numbers such as `1,3` or `2-4` (you can also pick ones marked *not detected*) · `n` = stop |
-| Skills | `a` = everything · numbers to pick categories, e.g. `4` or `3,4,11` · `n` = stop |
-| Where | `1` = for you, in every project (default) · `2` = only the current project folder, which you can share through git |
-| Go ahead? | `y` to install, `n` to cancel with nothing changed |
+**On Windows** you can also double-click `install.bat` from a clone. It checks Python and your folders, then opens the same menu. `install.bat --check` only checks.
 
 What the installer does for you:
 
@@ -159,11 +126,60 @@ Everyone who clones the repo now gets the skills in their agent automatically.
 - **Remove a skill:** `python install.py --agent <agent> --skill <name> --global --remove`. It lists the copies it found and asks first. Deleting the folder by hand also works.
 - **Stay on one version:** use the installer from a [release](https://github.com/NILANJAN-01/skill-hub/releases), or pass `--ref v2.0.0` (or set `SKILLHUB_REF`). Release downloads are checked against the release's `SHA256SUMS`.
 
+## Step 3: Restart or reload your agents
+
+Most agents scan for skills when a session starts:
+
+- **IDEs** (Antigravity, Cursor, Windsurf, VS Code with Copilot): reload the window or open a new chat.
+- **CLIs** (Claude Code, Codex, Gemini CLI, Devin CLI): start a new session.
+- **Cloud Devin:** install into the project (answer `2` to *Where?*), then commit and push the `.agents/skills/` folder. Devin reads skills from the repo.
+
+## Step 4: Use them by just asking
+
+Describe your task normally. For example, after installing `git-branching`:
+
+> *"My feature branch is behind main. Put my commits on top of the latest main without a merge commit."*
+
+The agent matches your request to the skill and follows its steps. [`examples/PROMPTS.md`](examples/PROMPTS.md) has 3 ready-made prompts for every skill.
+
+**Want to force a specific skill?** Name it:
+
+> *"Use the git-hooks skill: block commits whose message doesn't start with a ticket ID."*
+
+## Step 5: Check that it worked
+
+- **Ask your agent:** *"Which skills do you have available?"* The installed skill names should appear.
+- **Check the folders** listed in the plan from Step 2. Each should contain `<skill-name>/SKILL.md`.
+- **If the agent answered without using the skill:** that can happen for simple questions the agent already knows well. Name the skill explicitly (Step 4) when you want its exact procedure.
+
+## Step 6: Share it with your team (optional)
+
+If you answered `2` (only this project), the skills are in folders inside your repo, such as `.agents/skills/` or `.claude/skills/`. Commit them:
+
+```bash
+git add .agents/skills .claude/skills     # whichever folders the plan listed
+git commit -m "Add skill-hub skills"
+git push
+```
+
+Everyone who clones the repo now gets the skills in their agent automatically.
+
+## Step 7: Update or remove skills
+
+- **Check everything:** `python install.py --doctor` lists, per agent, how many hub skills it has (and which differ from the hub), whether the MCP server and the prompt hook are registered, and runs a self-check of the server.
+- **See what is installed:** `python install.py --installed --global` lists every hub skill, the hub version it came from, and whether it still matches the hub. (Drop `--global` for the current project.)
+- **Add other MCP servers to every agent:** `python install.py --list-mcp` shows the presets; `python install.py --add-mcp playwright --mcp-test` tests the server, then adds it to every detected agent. Use `--mcp-command "<command> <args>"` for any other server, `--mcp-env NAME` to copy a secret from your environment, and `--remove-mcp <name>` to take it out again.
+- **Remove everything:** `python install.py --uninstall` removes the hub skills, the `skill-hub` MCP entries and the hub copy in `~/.skill-hub`. It lists everything and asks first.
+- **Merged skills:** in this version 60 `git-*` skills became 7. Old names still work in commands. `python install.py --setup --tidy` lists the old copies it installed and removes them after you agree.
+- **Update:** run the installer again, or add `--update`. It compares every file of a skill (not only `SKILL.md`), lists the skills that differ from the hub and asks before replacing them.
+- **Remove a skill:** `python install.py --agent <agent> --skill <name> --global --remove`. It lists the copies it found and asks first. Deleting the folder by hand also works.
+- **Stay on one version:** use the installer from a [release](https://github.com/NILANJAN-01/skill-hub/releases), or pass `--ref v2.0.0` (or set `SKILLHUB_REF`). Release downloads are checked against the release's `SHA256SUMS`.
+
 ---
 
 ## Do it in one command (no questions)
 
-Use options when you already know what you want, or for scripts, dotfiles and CI. Replace `...` with `curl -fsSL <installer-url> | python3 -` (macOS/Linux) or `python install.py` (Windows / a clone).
+Use options when you already know what you want, or for scripts, dotfiles and CI. Replace `...` with `python tools/install.py` in a clone, or with `python install.py` after downloading [the installer](tools/install.py).
 
 ```bash
 ... --setup --yes                                    # core skills + MCP server, every detected agent
@@ -257,12 +273,11 @@ The full flow for one common setup: every hub skill, available in every folder y
 
    ```powershell
    # Windows PowerShell
-   irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py
-   python install.py --agent copilot --plugin git-skills,hub-tools --global
+   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1))) --agent copilot --plugin git-skills,hub-tools --global
    ```
    ```bash
    # macOS / Linux
-   curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --agent copilot --plugin git-skills,hub-tools --global
+   curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh -s -- --agent copilot --plugin git-skills,hub-tools --global
    ```
    This writes to `~/.copilot/skills/` (on Windows, `C:\Users\<you>\.copilot\skills\`). For one repo only, drop `--global` and run it from the repo root. The skills then go to `.github/skills/`, which you can commit for your team.
 
@@ -323,6 +338,13 @@ Download or clone the repo and copy a skill's folder into your agent's folder. I
 | Windsurf (Devin Local) | `.devin/skills/` | `~/.config/devin/skills/` |
 | OpenAI Codex | `.agents/skills/` | `~/.agents/skills/` |
 | Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
+| OpenCode | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| Kilo Code | `.kilo/skills/` | `~/.kilo/skills/` |
+| Roo Code | `.roo/skills/` | `~/.roo/skills/` |
+| Cline | `.cline/skills/` | `~/.cline/skills/` |
+| JetBrains Junie | `.junie/skills/` | `~/.junie/skills/` |
+| Kiro | `.kiro/skills/` | `~/.kiro/skills/` |
+| Zed | `.agents/skills/` | `~/.agents/skills/` |
 <!-- agents-simple:end -->
 
 ---
@@ -333,7 +355,10 @@ Download or clone the repo and copy a skill's folder into your agent's folder. I
 |---|---|
 | `python3: command not found` (macOS/Linux) | Install Python 3, or try `python` instead of `python3` |
 | `python` opens the Microsoft Store (Windows) | Install Python from python.org with "Add to PATH" ticked, or use `py install.py ...` |
-| On Windows, `curl ... \| python3 -` fails | In Command Prompt use `python` (not `python3`): `curl -fsSL <url> \| python -`. In PowerShell use the commands from Step 2 (`irm ... -OutFile install.py`, then `python install.py`) |
+| `Access to the path ... is denied` in PowerShell | The window is in a folder you may not write to, such as `C:\Windows\System32`. Use the one line from [Step 2](#step-2-run-one-line-it-opens-a-menu): it saves nothing there. Open a normal window, not an administrator one |
+| `running scripts is disabled on this system` | You ran `install.ps1` as a file. Use the one line from Step 2, which needs no policy change |
+| `No permission to change ...` | Close the AI tools and run it again. If Windows Security has *Controlled folder access* on, allow `python.exe` |
+| `unrecognized arguments: --setup` or `--init` | You have an old `install.py`. Use the one line from Step 2 |
 | `differ from the hub` in the plan | The installed copy is older or was edited locally. Answer `y` to replace it, or add `--force` |
 | `No terminal available for questions` | You ran it somewhere it can't ask questions (CI, scripts). Use options instead, e.g. `--agent detected --all --global --yes` |
 | My agent isn't detected | Pick it by number anyway (it's listed as *not detected*), or pass `--agent <id>`. Detection looks for the app, its command, or its config folder |

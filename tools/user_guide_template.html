@@ -339,7 +339,7 @@ section("overview", "", "Overview", `
 <div class="cards two">
   <div class="card"><h4>${ic("router")}Skills that fit</h4><p>Chosen from the files in your project: Playwright skills for a Playwright project, platform skills for AOSP. Nothing from your project is uploaded.</p></div>
   <div class="card"><h4>${ic("skill")}A way of working, not only tips</h4><p>Every project gets the same path: clarify, write a spec with numbered requirements, build in small tested steps, find real causes, review.</p></div>
-  <div class="card"><h4>${ic("agent")}Every agent you use</h4><p>${DATA.agents.filter(a => a.id !== "universal").map(a => esc(a.name.replace(/ \(.*/, ""))).join(", ")}. One skill, written once.</p></div>
+  <div class="card"><h4>${ic("agent")}Every agent you use</h4><p>${DATA.agents.filter(a => a.id !== "universal").map(a => esc(a.name.replace(/ \(.*/, ""))).join(", ")}, and any tool that reads the shared <code>.agents/skills</code> folder.</p></div>
   <div class="card"><h4>${ic("plugin")}The same set for your team</h4><p>The choice is saved in <code>skill-hub.json</code>. Commit it, and teammates get the same version. <code>--init --check</code> verifies it in CI.</p></div>
 </div>
 <h3>How it works</h3>
@@ -375,23 +375,20 @@ section("overview", "", "Overview", `
 </div>`);
 
 // Quick start
+const RAW = H.repository.replace("github.com", "raw.githubusercontent.com") + "/main";
 const QS = {
-  "macOS / Linux": `# in your project folder
-curl -fsSL ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py -o install.py
-python3 install.py --init`,
-  "Windows (PowerShell)": `# in your project folder
-irm ${H.repository.replace("github.com", "raw.githubusercontent.com")}/main/tools/install.py -OutFile install.py
-python install.py --init`,
-  "From a clone": `git clone ${H.repository}.git
-python skill-hub/tools/install.py --init --project path/to/your/project`,
+  "Windows PowerShell": `# a normal window, not administrator\nirm ${RAW}/install.ps1 | iex`,
+  "Windows cmd": `powershell -NoProfile -Command "irm ${RAW}/install.ps1 | iex"`,
+  "macOS / Linux": `curl -fsSL ${RAW}/install.sh | sh`,
+  "From a clone": `python tools/install.py`,
 };
 section("quick-start", "Quick start", null, `
 <p class="lead">Three steps. Python 3.8+ is the only requirement; nothing is written until you confirm the plan.</p>
 <div class="steps">
-  <div class="stepcard"><h4>Set up your project</h4><p>The installer reads your project, finds your agents, shows the plan and asks once.</p>
+  <div class="stepcard"><h4>Run one line</h4><p>It opens a menu. Choose <b>1</b> for a one-time setup of your account, <b>2</b> to set up a project, or <b>3</b> to see what is offered first. It shows the plan and asks before it writes.</p>
     <div class="tabs" data-tabs="qs">${Object.keys(QS).map((k, i) => `<button class="tab${i ? "" : " on"}" type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
     <div data-panel="qs">${code(QS[Object.keys(QS)[0]])}</div></div>
-  <div class="stepcard"><h4>Restart your agents</h4><p>Agents read skills when they start. Then check that everything is in place:</p>${code("python install.py --init --check")}</div>
+  <div class="stepcard"><h4>Restart your agents</h4><p>Agents read skills when they start. To check the setup later, run the same line and choose <b>7</b>.</p></div>
   <div class="stepcard"><h4>Just ask</h4><p>Describe the task; the agent loads the matching skill. Start with “Ask me what is unclear about this feature, then write a spec”. More, for projects that use these tools: “Write Playwright tests for our login page”, “Migrate our JUnit 4 tests to JUnit 6”, “Write a UI Automator test in Kotlin that signs in”, “Write API tests for our orders endpoints from openapi.json”, “Our Robot run failed, here is output.xml”, “This session is getting long: write a handoff note so we can restart”, “Make every AI agent in this repo follow good software design rules”, “adb says unauthorized, fix the connection to my phone”, “Audit this repo for token waste”. For results you can ship, see <a href="#professional">Professional use</a>.</p></div>
 </div>
 <div class="callout"><b>Want skills in every project?</b> <code>python install.py --setup</code> installs the 14 core skills and the skill-hub MCP server for your user, in every agent it finds. Add <code>--all</code> for every skill. Check it with <code>--doctor</code>.</div>
@@ -604,6 +601,8 @@ const FAQ = [
   ["Do I need to install Python packages?", "No. Every bundled script runs on the Python 3.8+ standard library. A few skills drive a program for work Python cannot do on its own, such as ffmpeg, Tesseract or adb; see <a href=\"#using-skills-requirements-by-skill\">Requirements by skill</a>. Optional packages, such as Pillow for image-inspector, only make some scripts faster."],
   ["Do skills cost a lot of tokens?", "Each installed skill's short description is read at the start of a session (about 50 tokens; the hub checks that none is over 130). The full SKILL.md is read only when the skill is used, and the hub keeps it under 5,000 tokens, with longer material in references the agent opens only when needed. Install the categories you use to keep the start-up cost low."],
   ["Should I install every skill?", "No. Start with <code>--init</code>, which suggests a few that fit your project, and add more when you miss one: every installed skill's description is read at start-up, and fewer, relevant skills are picked more reliably. The skill-hub MCP server still finds the rest on demand. See <a href=\"#professional\">Professional use</a>."],
+  ["PowerShell says access is denied", "The window is in a folder you may not write to, such as <code>C:\\Windows\\System32</code>. The one line in <a href=\"#quick-start\">Quick start</a> saves nothing there. Use a normal window, not an administrator one: skills belong to your own account."],
+  ["Does it work with my AI tool?", "See <a href=\"#agents\">Supported agents</a>. For any other tool, the installer always fills the shared <code>.agents/skills</code> folder, which many tools read. If yours does not, look up its skills folder and use <code>--dest &lt;folder&gt;</code>, or add the skill-hub MCP server to it."],
   ["The agent does not use a skill I installed", "Restart the agent (skills are read at start-up), check with <code>python install.py --doctor</code>, then name the skill: “Use the &lt;name&gt; skill: …”. Very simple questions may be answered without a skill."],
   ["How do I update skills after the hub changed?", "For a project: <code>python install.py --init --update</code>. For your user: <code>python install.py --setup --update</code>. The installer compares every file of each skill and asks before replacing copies that differ (they may be your own edits)."],
   ["The doctor says skills “differ from the hub”", "They are older hub versions or local edits. <code>--setup --update</code> replaces them after you confirm; <code>--dry-run</code> shows exactly what would change."],

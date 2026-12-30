@@ -79,9 +79,9 @@ jobs:
           proj="$RUNNER_TEMP/proj"
           python tools/install.py --list > /dev/null
           python tools/install.py --detect
-          python tools/install.py --agent claude-code,antigravity,devin,copilot,cursor,windsurf,codex,gemini-cli,universal \
+          python tools/install.py --agent claude-code,antigravity,devin,copilot,cursor,windsurf,codex,gemini-cli,opencode,kilo,roo,cline,junie,kiro,zed,universal \
             --plugin hub-tools --skill git-branching --project "$proj" --each --yes
-          for d in .claude .agents .github .cursor .devin .gemini; do
+          for d in .claude .agents .github .cursor .devin .gemini .opencode .kilo .roo .cline .junie .kiro; do
             test -f "$proj/$d/skills/git-branching/SKILL.md" || { echo "missing $d"; exit 1; }
           done
           init="$RUNNER_TEMP/init"; mkdir -p "$init" && echo '{"devDependencies": {"cypress": "16"}}' > "$init/package.json"
@@ -93,6 +93,27 @@ jobs:
           if python tools/install.py --init --check --project "$init"; then echo "an edited skill passed the check"; exit 1; fi
           python tools/install.py --zip "$RUNNER_TEMP/zips" --plugin hub-tools
           test -f "$RUNNER_TEMP/zips/find-skills.zip"
+      - name: One-line installer on Windows PowerShell 5.1 and PowerShell 7
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($ps in 'powershell', 'pwsh') {
+            Push-Location $env:SystemRoot
+            # as the documented one-liner runs it: text, not a file, from a folder nobody may write to
+            $env:SKILLHUB_REF = $env:GITHUB_SHA
+            & $ps -NoProfile -Command "& ([scriptblock]::Create((Get-Content -Raw '$env:GITHUB_WORKSPACE\install.ps1'))) --version; exit `$LASTEXITCODE"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & $ps -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_WORKSPACE\install.ps1" --setup --agent universal --dry-run
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Pop-Location
+          }
+      - name: One-line installer on macOS and Linux
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -e
+          sh -n install.sh
+          SKILLHUB_REF="$GITHUB_SHA" sh install.sh --version
       - name: Guided mode with a sandboxed home
         shell: bash
         run: |

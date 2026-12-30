@@ -32,9 +32,12 @@ WORKFLOWS_FILE = HERE.parent / "references" / "workflows.json"
 
 # Folders agents read skills from (project-relative, then user-level). Kept in sync with tools/install.py AGENTS.
 PROJECT_DIRS = [".claude/skills", ".agents/skills", ".agent/skills", ".github/skills", ".cursor/skills",
-                ".devin/skills", ".windsurf/skills", ".codex/skills", ".gemini/skills"]
+                ".devin/skills", ".windsurf/skills", ".codex/skills", ".gemini/skills", ".opencode/skills",
+                ".kilo/skills", ".roo/skills", ".cline/skills", ".junie/skills", ".kiro/skills"]
 USER_DIRS = ["~/.claude/skills", "~/.agents/skills", "~/.gemini/config/skills", "~/.gemini/skills",
-             "~/.copilot/skills", "~/.cursor/skills", "~/.config/devin/skills", "~/.codex/skills"]
+             "~/.copilot/skills", "~/.cursor/skills", "~/.config/devin/skills", "~/.codex/skills",
+             "~/.config/opencode/skills", "~/.kilo/skills", "~/.roo/skills", "~/.cline/skills", "~/.junie/skills",
+             "~/.kiro/skills"]
 
 STOP = set("""a an and are as at be by can do for from has have how i in is it its me my of on or our so that the
 their them then this to use used using want was we what when where which who will with you your please help make

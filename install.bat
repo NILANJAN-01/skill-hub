@@ -2,8 +2,8 @@
 rem skill-hub one-shot installer for Windows.
 rem Checks the preconditions, shows which agents it found, then runs tools\install.py.
 rem
-rem   install.bat                      default (--setup): the core skills + the skill-hub MCP server, every
-rem                                    detected agent, for your user (asks y/n first)
+rem   install.bat                      the menu: one-time setup, set up a project, see what is offered, ...
+rem   install.bat --setup              the core skills + the skill-hub MCP server for your user (asks y/n first)
 rem   install.bat --check              only check the preconditions, change nothing
 rem   install.bat --yes                default install without the y/n question
 rem   install.bat --dry-run            show the plan, change nothing
@@ -76,9 +76,17 @@ set "INSTALLER=%TMPD%\install.py"
 echo [ .. ] No clone here; downloading the installer of %WHAT% from github.com/%REPO%
 rem TLS 1.2 explicitly: older Windows PowerShell 5.1 does not offer it by default, and GitHub requires it.
 powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; Invoke-WebRequest -UseBasicParsing -Uri '%URL%' -OutFile '%INSTALLER%' } catch { Write-Host $_.Exception.Message; exit 1 }"
-if not errorlevel 1 goto downloaded
+if not errorlevel 1 goto check_version
 echo [FAIL] Could not download the installer. Check your internet, proxy or VPN,
 echo        or clone the repo and run install.bat from it.
+goto fail
+:check_version
+rem Releases before 2.0 have no --init and no menu like this one: use the current version instead.
+if defined SKILLHUB_REF goto downloaded
+findstr /c:"--init" "%INSTALLER%" >nul && goto downloaded
+powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/%REPO%/main/tools/install.py' -OutFile '%INSTALLER%'"
+if not errorlevel 1 goto downloaded
+echo [FAIL] Could not download the installer. Check your internet, proxy or VPN.
 goto fail
 :downloaded
 echo [ OK ] Downloaded the installer
@@ -103,7 +111,7 @@ goto done_ok
 
 rem 5. install (the installer shows the plan and asks before writing, unless --yes is given)
 :do_install
-if "%ARGS%"=="" goto default_args
+if "%ARGS%"=="" goto run_install
 set "REST=%ARGS: --yes=%"
 set "REST=%REST: -y=%"
 set "REST=%REST: --dry-run=%"

@@ -2,7 +2,7 @@
 
 [![Validate skills](https://github.com/NILANJAN-01/skill-hub/actions/workflows/validate.yml/badge.svg)](https://github.com/NILANJAN-01/skill-hub/actions/workflows/validate.yml)
 
-**One command. The right few skills for your project,** in the AI coding agent you use: Claude Code, Google Antigravity, Devin, GitHub Copilot, Cursor, Windsurf, OpenAI Codex and Gemini CLI.
+**One command. The right few skills for your project,** in the AI coding agent you use: Claude Code, Google Antigravity, Devin, GitHub Copilot, Cursor, Windsurf, OpenAI Codex, Gemini CLI, OpenCode, and any tool that reads the shared `.agents/skills` folder.
 
 ```bash
 python install.py --init     # reads your project's stack, suggests a few skills, records them in skill-hub.json
@@ -115,15 +115,39 @@ See the full list in [`skills/README.md`](skills/README.md). The machine-readabl
 
 ## Install
 
+One line opens a menu that shows what skill-hub offers and sets up your AI tools. It needs Python 3.8+.
+
+```powershell
+# Windows PowerShell (a normal window, not administrator)
+irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1 | iex
+```
+```bat
+:: Windows Command Prompt (cmd)
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1 | iex"
+```
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh
+```
+
+Choose **1** for the one-time setup of your own account, or **2** to set up a project. The menu shows the plan, and nothing is written before you say yes. The line saves no file in the folder you are in and changes no PowerShell policy.
+
+**Any AI tool.** The installer finds the tools in [the table below](#where-each-agent-reads-skills), including OpenCode, and writes to the folder each one documents. It also always fills the shared `.agents/skills` folder, which many other tools read, so a tool you add later finds the skills too.
+
+The commands below use `install.py` directly: `python tools/install.py` in a clone, or download [the file](tools/install.py). To pass options to the one-line version:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.ps1))) --init
+```
+```bash
+curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh -s -- --init
+```
+
 ### The standard way: one file per project
 
 `skill-hub.json` in the project's root says which skills the project uses, from which hub version. One command creates it and installs from it.
 
 ```bash
-# get the installer of the latest release (Python 3.8+, no clone, no Node)
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -o install.py     # macOS / Linux / Windows cmd
-irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py      # Windows PowerShell
-
 # in the project folder
 python install.py --init                       # suggest skills for this stack, install and record them
 python install.py --init --skill playwright-ci # add one to the project's set
@@ -141,7 +165,7 @@ It reads file names and manifests (nothing leaves your machine), shows the plan 
 4. **Update in a pull request**, so that everyone sees what changed.
 5. **Check it in CI**:
    ```bash
-   curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --init --check
+   curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/install.sh | sh -s -- --init --check
    ```
 
 The file records a release (`ref`) and a fingerprint of each skill's content, so everyone gets the same files. If a branch such as `main` has changed since, `--init` stops and says so instead of installing something else. If the file names another hub, the installer asks you to confirm it with `--repo`.
@@ -151,15 +175,7 @@ The file records a release (`ref`) and a fingerprint of each skill's content, so
 `tools/install.py` needs only Python 3.8+, with no clone and no Node. **`--setup` does everything in one go:** it detects which AI agents and IDEs are installed, installs the 14 core skills for them (`--all` installs every skill), and registers the **skill-hub MCP server** in each agent's MCP config, so agents can search the whole hub and load any other skill on demand. It also registers the **skill-dispatcher** hook, so what you type is routed to the right skills, with independent parts planned to run in parallel: on every prompt in Claude Code, Codex and Antigravity, and as a once-per-session instruction in GitHub Copilot, whose prompt hook can't add context (`--no-prompt-hook` skips it; Codex asks you to trust the new hook once in `/hooks`). It shows the exact plan and changes nothing until you say yes.
 
 ```bash
-# macOS / Linux
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 - --setup
-
-:: Windows Command Prompt (cmd)
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python - --setup
-
-# Windows PowerShell
-irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py
-python install.py --setup
+python install.py --setup        # or choose 1 in the menu
 
 # afterwards
 python install.py --doctor       # what is set up per agent, and a self-check of the MCP server
@@ -183,34 +199,13 @@ python install.py --remove-mcp playwright
 
 On Windows, `npx`-style launchers are written as `cmd /c npx ...` so agents can start them.
 
-More ways to run it:
+On Windows, a clone or a downloaded `install.bat` works too: double-click it for the same menu, or run `install.bat --check` to only check the preconditions.
 
-```bash
-# guided questions, nothing else to download
-curl -fsSL https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py | python3 -
-
-# Windows PowerShell
-# (to read the script before running it, open the URL in a browser or `curl -O` it first)
-irm https://github.com/NILANJAN-01/skill-hub/releases/latest/download/install.py -OutFile install.py
-python install.py
-
-# from a clone
-python tools/install.py
-
-:: Windows, one shot from a clone: checks Python 3.8+, shows detected agents, asks y/n, runs --setup
-install.bat
-install.bat --check      :: only check the preconditions
-```
-
-Those commands use the installer attached to the latest [release](https://github.com/NILANJAN-01/skill-hub/releases). It installs that same release and checks the download against the release's `SHA256SUMS`, so every run is reproducible. For the latest development version instead (skills added since the last release, not checksum-verified), read the script from `main`:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/NILANJAN-01/skill-hub/main/tools/install.py | python3 - --setup
-```
+The one-line commands use the installer attached to the latest [release](https://github.com/NILANJAN-01/skill-hub/releases). It installs that same release and checks the download against the release's `SHA256SUMS`. If the latest release is older than 2.0, they use the current `main` instead, which is not checksum-verified. Set `SKILLHUB_REF` to a tag or branch to choose yourself.
 
 The first line of every run says which version it installs and where from. Runs end with a summary; anything left for you to do by hand (for example a config file it could not parse) is listed there, and the exit code is 0 done, 1 error, 2 bad options, 3 partly done, 4 cancelled. `--verbose` lists every skill; `--version` shows the installer version.
 
-Each release also lists `SHA256SUMS`, one zip per skill (for upload UIs such as Claude.ai) and `catalog.json`. When the installer downloads a release (`--ref v1.3.0` or `SKILLHUB_REF`), it checks the archive against that release's `SHA256SUMS` and stops on a mismatch. Running a fork? Use `--repo owner/name` (or set `SKILLHUB_REPO`) and `--ref <branch-or-tag>`.
+Each release also lists `SHA256SUMS`, one zip per skill (for upload UIs such as Claude.ai) and `catalog.json`. When the installer downloads a release (`--ref v2.0.0` or `SKILLHUB_REF`), it checks the archive against that release's `SHA256SUMS` and stops on a mismatch. Running a fork? Use `--repo owner/name` (or set `SKILLHUB_REPO`) and `--ref <branch-or-tag>`.
 
 The installer:
 - **Reads the machine fresh on every run.** It looks for installed apps, commands on your PATH and the agents' config folders.
@@ -279,6 +274,13 @@ Copy a skill's folder (`skills/<area>/<group>/<name>/`; [skills/README.md](skill
 | [Windsurf (Devin Local)](https://docs.devin.ai/desktop/cascade/skills) | `windsurf` | `.devin/skills` | `~/.config/devin/skills` | `.windsurf/skills` | [`.devin/mcp_config.json` / `~/.config/devin/mcp_config.json` (Windows: `%APPDATA%/devin/mcp_config.json`](https://docs.devin.ai/desktop/cascade/mcp) |
 | [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) | `codex` | `.agents/skills` | `~/.agents/skills` | - | [`.codex/config.toml` / `~/.codex/config.toml`](https://developers.openai.com/codex/mcp) |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | `.gemini/skills` | `~/.gemini/skills` | `.agents/skills` | [`.gemini/settings.json` / `~/.gemini/settings.json`](https://geminicli.com/docs/tools/mcp-server/) |
+| [OpenCode](https://opencode.ai/docs/skills) | `opencode` | `.opencode/skills` | `~/.config/opencode/skills` | `.claude/skills`, `.agents/skills` | [`opencode.json` / `~/.config/opencode/opencode.json`](https://opencode.ai/docs/mcp-servers) |
+| [Kilo Code](https://kilo.ai/docs/customize/skills) | `kilo` | `.kilo/skills` | `~/.kilo/skills` | `.claude/skills`, `.agents/skills` | - |
+| [Roo Code](https://docs.roocode.com/features/skills) | `roo` | `.roo/skills` | `~/.roo/skills` | `.agents/skills` | - |
+| [Cline](https://docs.cline.bot/customization/skills) | `cline` | `.cline/skills` | `~/.cline/skills` | `.claude/skills` | - |
+| [JetBrains Junie](https://junie.jetbrains.com/docs/agent-skills.html) | `junie` | `.junie/skills` | `~/.junie/skills` | `.agents/skills` | - |
+| [Kiro](https://kiro.dev/docs/skills/) | `kiro` | `.kiro/skills` | `~/.kiro/skills` | - | - |
+| [Zed](https://zed.dev/docs/ai/skills) | `zed` | `.agents/skills` | `~/.agents/skills` | - | - |
 | [Any Agent Skills tool (.agents)](https://agentskills.io) | `universal` | `.agents/skills` | `~/.agents/skills` | - | - |
 <!-- agents:end -->
 
