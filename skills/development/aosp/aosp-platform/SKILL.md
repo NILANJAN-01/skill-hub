@@ -20,6 +20,7 @@ metadata:
 ## When NOT to use
 
 - An ordinary app: `android-app-development`. A car app: `aaos-app-development`. Its build: `gradle-android`.
+- Finding an API and who may call it: `android-platform-apis`. Using a car manager: `car-service-apis`.
 - Reading a crash log: `android-logcat-analyzer`. Device commands: `adb-tool`.
 
 ## Procedure

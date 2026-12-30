@@ -24,6 +24,8 @@ Default states: **parked** has no limits; **idling** (not in Park, speed 0) bloc
 
 `CarDrivingStateManager` is a system API that normal apps cannot use.
 
+The Android 17 QPR2 source deprecates `registerListener` and `currentCarUxRestrictions` for versions that take a UI context (`registerListenerForUiContext`), still behind a flag. Older cars have only the ones above.
+
 ## Read a property
 
 ```kotlin
@@ -36,13 +38,18 @@ val callback = object : CarPropertyManager.CarPropertyEventCallback {
     override fun onErrorEvent(propertyId: Int, areaId: Int) { speed = null }
 }
 
-val ok = properties.subscribePropertyEvents(VehiclePropertyIds.PERF_VEHICLE_SPEED, callback)
+val id = VehiclePropertyIds.PERF_VEHICLE_SPEED
+val ok = if (Build.VERSION.SDK_INT >= 35) {
+    properties.subscribePropertyEvents(id, callback)
+} else {
+    properties.registerCallback(callback, id, CarPropertyManager.SENSOR_RATE_NORMAL)
+}
 if (!ok) showUnavailable()                   // not supported, or no permission
 // when done:
-properties.unsubscribePropertyEvents(callback)
+if (Build.VERSION.SDK_INT >= 35) properties.unsubscribePropertyEvents(callback) else properties.unregisterCallback(callback)
 ```
 
-- `subscribePropertyEvents` replaces the deprecated `registerCallback`. Check which one the car's Android version has; older cars need the old one.
+- `subscribePropertyEvents` exists from Android 15 (API 35) and replaces `registerCallback`, which is deprecated there. Cars with Android 14 or older have only the old one, and many are on the road.
 - `getCarPropertyConfig(id) == null` means that the car does not have it, or that you may not read it.
 - Read and write away from the main thread: a call can take seconds.
 - Units are fixed: `PERF_VEHICLE_SPEED` is in metres per second. Convert for display with the unit the driver chose.

@@ -1059,7 +1059,9 @@
         "skills did i use",
         "most used skill",
         "skills used most",
-        "skills i used"
+        "skills i used",
+        "what skills did i use",
+        "did i use this week"
       ],
       "needs": []
     },
@@ -2176,11 +2178,116 @@
         "infotainment",
         "head unit",
         "driving",
-        "driver",
         "volvo",
         "polestar",
         "carpropertymanager",
         "carappservice"
+      ]
+    },
+    "android-platform-apis": {
+      "keywords": [
+        "systemapi",
+        "nosuchmethoderror",
+        "securityexception",
+        "framework",
+        "aosp",
+        "privileged",
+        "permission",
+        "powermanager",
+        "packagemanager",
+        "activitymanager"
+      ],
+      "phrases": [
+        "hidden api",
+        "system api",
+        "@systemapi",
+        "@hide",
+        "platform api",
+        "framework api",
+        "framework method",
+        "android source",
+        "aosp source",
+        "google source",
+        "system service",
+        "system server",
+        "privileged permission",
+        "protection level",
+        "which android version"
+      ],
+      "requires": [
+        "@systemapi",
+        "@hide",
+        "framework",
+        "aosp",
+        "system service",
+        "system server",
+        "privileged",
+        "protection level",
+        "nosuchmethoderror",
+        "securityexception",
+        "android version",
+        "hidden api",
+        "system api",
+        "platform api",
+        "google source",
+        "android source",
+        "powermanager",
+        "protection level"
+      ]
+    },
+    "car-service-apis": {
+      "keywords": [
+        "caraudiomanager",
+        "carpowermanager",
+        "carusermanager",
+        "caroccupantzonemanager",
+        "caractivitymanager",
+        "carwatchdogmanager",
+        "carmediamanager",
+        "carinputmanager",
+        "carremoteaccessmanager",
+        "carprojectionmanager",
+        "getcarmanager",
+        "carservice",
+        "occupant"
+      ],
+      "phrases": [
+        "car service",
+        "car services",
+        "car manager",
+        "audio zone",
+        "occupant zone",
+        "garage mode",
+        "power policy",
+        "android.car",
+        "getcarmanager",
+        "user switching",
+        "instrument cluster",
+        "carservice"
+      ],
+      "requires": [
+        "caraudiomanager",
+        "carpowermanager",
+        "carusermanager",
+        "caroccupantzonemanager",
+        "caractivitymanager",
+        "carwatchdogmanager",
+        "carmediamanager",
+        "carinputmanager",
+        "carremoteaccessmanager",
+        "carprojectionmanager",
+        "getcarmanager",
+        "carservice",
+        "car service",
+        "car services",
+        "car manager",
+        "audio zone",
+        "occupant",
+        "garage mode",
+        "power policy",
+        "android.car",
+        "head unit",
+        "instrument cluster"
       ]
     }
   }

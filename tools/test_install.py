@@ -628,6 +628,9 @@ class GuidedMenuTests(Sandbox):
         (extra / "SKILL.md").write_text("---\nname: extra\ndescription: e\n---\nbody\n", encoding="utf-8")
         install._INDEX.pop(str(self.root), None)
         self.folder = self.project / install.AGENTS["claude-code"]["project"]
+        console = mock.patch.object(install, "_console", return_value=None)   # not the terminal the tests run in
+        console.start()
+        self.addCleanup(console.stop)
 
     def answer(self, func, answers, *args):
         out = io.StringIO()

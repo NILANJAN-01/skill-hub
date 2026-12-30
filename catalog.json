@@ -387,7 +387,9 @@
       "description": "Android platform (AOSP) and Android Automotive OS development: sync, build, modules, AIDL and Vehicle HALs, SELinux, VINTF and platform tests",
       "category": "aosp-tools",
       "skills": [
-        "aosp-platform"
+        "aosp-platform",
+        "android-platform-apis",
+        "car-service-apis"
       ]
     },
     {
@@ -469,7 +471,7 @@
     {
       "name": "aosp-tools",
       "title": "AOSP & Android Automotive platform",
-      "count": 1
+      "count": 3
     },
     {
       "name": "gradle-tools",
@@ -775,7 +777,9 @@
         {
           "name": "aosp",
           "skills": [
-            "aosp-platform"
+            "android-platform-apis",
+            "aosp-platform",
+            "car-service-apis"
           ]
         },
         {
@@ -1852,6 +1856,28 @@
       "files": []
     },
     {
+      "name": "android-platform-apis",
+      "title": "Android platform APIs from the AOSP source",
+      "category": "aosp-tools",
+      "area": "development",
+      "group": "aosp",
+      "description": "Find the right Android platform API in Google's AOSP source and say who may call it: public, @SystemApi, module, test or hidden (@hide), its permission and protection level, and which Android version has it. A script reads the official API lists for any release, framework and android.car. Use when asking about system services, hidden or system APIs, privileged permissions, a SecurityException or NoSuchMethodError, or how a framework manager works.",
+      "plugins": [
+        "aosp-tools"
+      ],
+      "path": "skills/development/aosp/android-platform-apis",
+      "license": "MIT",
+      "compatibility": "The script needs Python 3.8+ (standard library only) and internet access to android.googlesource.com, or a local AOSP checkout. Tried on the source of Android 10 to 17.",
+      "examples": [
+        "Is PowerManager.reboot a public API, and which permission does it need on Android 14?",
+        "My app gets NoSuchMethodError on Android 13 for a framework call. Since which version does it exist?",
+        "How does PowerManager reach the system service, and where is the permission checked?"
+      ],
+      "files": [
+        "references/inside.md"
+      ]
+    },
+    {
       "name": "android-uiautomator-locators",
       "title": "Android UIAutomator dump to locators",
       "category": "android-automation",
@@ -1932,6 +1958,28 @@
         "This worked last week and now it hangs. Diagnose it before changing anything."
       ],
       "files": []
+    },
+    {
+      "name": "car-service-apis",
+      "title": "Car service APIs (android.car)",
+      "category": "aosp-tools",
+      "area": "development",
+      "group": "aosp",
+      "description": "Use the Android Automotive car services (android.car) correctly: CarPropertyManager, CarAudioManager, CarPowerManager, CarUserManager, CarOccupantZoneManager, CarActivityManager, CarWatchdogManager, cluster, media and remote access. Tables from the AOSP source show for each manager the service name, who may call it, permissions and Android version. Use when writing or debugging CarService clients, system apps for a head unit, audio zones, occupant zones, power policy or garage mode.",
+      "plugins": [
+        "aosp-tools"
+      ],
+      "path": "skills/development/aosp/car-service-apis",
+      "license": "MIT",
+      "compatibility": "Tables generated from the source of Android 10 to 17 (December 2026). A car maker can change or leave out services. Not tried on a car.",
+      "examples": [
+        "Which CarService manager do I use to control the volume of one audio zone, and can a normal app call it?",
+        "Write a client that listens to user switches in the car and survives a CarService restart.",
+        "getCarManager returns null for the cluster service. Why?"
+      ],
+      "files": [
+        "references/managers.md"
+      ]
     },
     {
       "name": "change-review",

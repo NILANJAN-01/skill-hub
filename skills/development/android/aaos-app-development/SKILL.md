@@ -18,7 +18,7 @@ metadata:
 
 ## When NOT to use
 
-- CarService, Vehicle HAL, SELinux or system apps: `aosp-platform`.
+- Which `android.car` manager a system app needs: `car-service-apis`. Vehicle HAL, SELinux, changes to CarService: `aosp-platform`.
 - Testing while driving: `aaos-app-testing`. General app code: `android-app-development`.
 
 ## First: which car, which kind of app

@@ -88,7 +88,7 @@
     {"ask": "what should we test before the banking release", "ok": ["test-strategy", "domain-profiles"]},
     {"ask": "our QA team wants to start with AI", "ok": ["domain-profiles", "ai-project-setup"]},
     {"ask": "build aosp for cuttlefish", "ok": ["aosp-platform"]},
-    {"ask": "CarService does not see my property", "ok": ["aosp-platform"]},
+    {"ask": "CarService does not see my property", "ok": ["aosp-platform", "car-service-apis"]},
     {"ask": "end to end tests fail only in CI", "stack": ["playwright"], "ok": ["playwright-debugging", "playwright-ci"]},
     {"ask": "end to end tests fail only in CI", "stack": ["robotframework"], "ok": ["robotframework-results", "robotframework-ci"]},
     {"ask": "add tests for the parser module", "stack": ["pytest", "python"], "ok": ["python-unit-test", "pytest-test-authoring"]},
@@ -212,6 +212,23 @@
     {"holdout": true, "ask": "google rejected our car app", "ok": ["aaos-app-development"]},
     {"holdout": true, "ask": "fake a gear change on the car emulator", "ok": ["aaos-app-testing"]},
     {"ask": "build a booking website for a car rental company", "ok": []},
-    {"ask": "write a blog post about my new car", "ok": ["professional-writing"]}
+    {"ask": "write a blog post about my new car", "ok": ["professional-writing"]},
+    {"ask": "is this a hidden api in android", "ok": ["android-platform-apis"]},
+    {"ask": "which permission does PowerManager.reboot need", "ok": ["android-platform-apis"]},
+    {"ask": "find the system api for installing packages silently in the aosp source", "ok": ["android-platform-apis"]},
+    {"ask": "since which android version does this framework method exist", "ok": ["android-platform-apis"]},
+    {"ask": "control the volume of an audio zone with CarAudioManager", "ok": ["car-service-apis"]},
+    {"ask": "getCarManager returns null", "ok": ["car-service-apis"]},
+    {"ask": "listen to user switching with CarUserManager", "ok": ["car-service-apis"]},
+    {"ask": "which car service manager handles garage mode", "ok": ["car-service-apis"]},
+    {"holdout": true, "ask": "can a normal app call this @SystemApi method", "ok": ["android-platform-apis"]},
+    {"holdout": true, "ask": "where in the google source is the alarm manager service implemented", "ok": ["android-platform-apis"]},
+    {"holdout": true, "ask": "securityexception when my preinstalled app calls the package manager", "ok": ["android-platform-apis"]},
+    {"holdout": true, "ask": "react in our system app before the head unit goes to sleep", "ok": ["car-service-apis"]},
+    {"holdout": true, "ask": "find out which passenger sits at which display", "ok": ["car-service-apis"]},
+    {"holdout": true, "ask": "our client dies whenever the car service restarts", "ok": ["car-service-apis"]},
+    {"ask": "our car broke down, write a complaint to the garage", "ok": ["professional-writing", "clear-messages"]},
+    {"ask": "which weather api should we use", "ok": []},
+    {"ask": "our kubernetes cluster is down", "ok": ["incident-postmortem"]}
   ]
 }

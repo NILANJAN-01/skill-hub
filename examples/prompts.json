@@ -598,5 +598,15 @@
     "Test that our car app is blocked while driving on the AAOS emulator.",
     "Simulate driving on the AAOS emulator while a video plays.",
     "Write AAOS test cases for our infotainment app: users, day and night, sleep, rotary knob."
+  ],
+  "android-platform-apis": [
+    "Is PowerManager.reboot a public API, and which permission does it need on Android 14?",
+    "My app gets NoSuchMethodError on Android 13 for a framework call. Since which version does it exist?",
+    "How does PowerManager reach the system service, and where is the permission checked?"
+  ],
+  "car-service-apis": [
+    "Which CarService manager do I use to control the volume of one audio zone, and can a normal app call it?",
+    "Write a client that listens to user switches in the car and survives a CarService restart.",
+    "getCarManager returns null for the cluster service. Why?"
   ]
 }

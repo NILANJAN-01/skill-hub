@@ -21,6 +21,7 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 - New skills: `github-actions`, `docker-images` (`delivery-tools`), `database-migrations` (`database-tools`), `web-accessibility` (`web-tools`) and `dependency-upgrade`. The first three have an audit script. `--init` suggests them from the project's files.
 - New `productivity-tools` plugin with ten skills: `meeting-notes`, `status-update`, `work-planning`, `work-estimation`, `decision-record`, `incident-postmortem`, `research-brief`, `clear-messages`, `csv-analysis` and `task-automation`.
 - New `android-app-tools` plugin with five skills: `android-cli`, `android-app-development`, `android-app-testing`, `aaos-app-development` and `aaos-app-testing`. Two have an audit script, tried on Google's public sample apps. Commands come from the official documentation and AOSP source; none was run on a device or car.
+- New skills in `aosp-tools`: `android-platform-apis`, with a script that reads the API lists of any Android release (who may call an API, its permission, since when), and `car-service-apis`, with tables of the `android.car` managers made from the source of Android 10 to 17.
 - Improved `skill-router`: a request that names a tool is matched with confidence, and `video-inspector` and `ai-token-saver` no longer catch unrelated requests.
 - New `skill-orchestrator` workflow: `spec-driven-feature`.
 - Docs: the user guide opens with what skill-hub is for, and shows what `--init` suggests for sample projects (worked out by the installer).

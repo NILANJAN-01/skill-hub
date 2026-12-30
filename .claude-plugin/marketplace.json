@@ -467,7 +467,9 @@
       "strict": false,
       "category": "aosp-tools",
       "skills": [
-        "./skills/development/aosp/aosp-platform"
+        "./skills/development/aosp/aosp-platform",
+        "./skills/development/aosp/android-platform-apis",
+        "./skills/development/aosp/car-service-apis"
       ]
     },
     {
