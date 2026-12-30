@@ -43,7 +43,7 @@ h1, h2, h3, h4 { letter-spacing: -.015em; line-height: 1.25; }
 
 /* top bar */
 header.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-header.top .bar { max-width: 1320px; margin: 0 auto; padding: 0 16px; height: 60px; display: flex; align-items: center; gap: 14px; }
+header.top .bar { padding: 0 clamp(16px, 2.5vw, 56px); height: 60px; display: flex; align-items: center; gap: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; flex: none; }
@@ -63,7 +63,7 @@ header.top nav a:hover { color: var(--text); text-decoration: none; }
 #tocbtn { display: none; }
 
 /* layout */
-.layout { max-width: 1320px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; }
+.layout { padding: 0 clamp(16px, 2.5vw, 56px); display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; }
 aside.toc { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 92px); overflow: auto; padding: 22px 0 30px; font-size: 14px; }
 aside.toc .label { font: 600 11px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 10px; }
 aside.toc a { display: block; color: var(--muted); padding: 5px 10px; border-radius: 7px; border-left: 2px solid transparent; }
@@ -75,7 +75,7 @@ section.doc { padding-top: 34px; }
 section.doc > h2 { font-size: 26px; margin: 0 0 6px; }
 section.doc > .lead { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
 h3 { font-size: 18px; margin: 28px 0 10px; }
-p { margin: 0 0 12px; }
+p { margin: 0 0 12px; max-width: 110ch; }
 .hr { height: 1px; background: var(--border); margin: 40px 0 0; }
 
 /* hero */
@@ -216,7 +216,9 @@ section.doc h3, details, tr, .card, .stepcard, .callout { scroll-margin-top: 80p
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .cta .btn { background: var(--accent-ink); color: var(--bg); border-radius: 10px; padding: 9px 18px; font-weight: 600; }
 #fit { min-height: 150px; margin-top: 10px; }
-.cards.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.cards.two { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1500px) { .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .cards.two { grid-template-columns: minmax(0, 1fr); } }
 .fitlist { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; padding: 0; list-style: none; }
 .tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0 4px; }
 .tasks a { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text); box-shadow: var(--shadow); }
@@ -279,7 +281,7 @@ section.doc h3, details, tr, .card, .stepcard, .callout { scroll-margin-top: 80p
 
 <div class="layout">
   <aside class="toc" id="toc"></aside>
-  <main id="main"></main>
+  <main id="main"><noscript><p style="padding:40px 0">This guide needs JavaScript, and this viewer blocks it. Download <code>user-guide.html</code> and open it in a browser such as Chrome, Edge or Firefox, or read <a href="GUIDE.md">GUIDE.md</a>.</p></noscript></main>
 </div>
 <footer id="foot"></footer>
 <button class="iconbtn" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
