@@ -1819,6 +1819,8 @@ OFFERS = (
       "git-customization", "git-internals", "git-integrations", "git-reference", "gitlab-ci-tools", "delivery-tools")),
     ("AI agents and token cost", "MCP servers, prompts, evals, RAG, long sessions, smaller context",
      ("ai-agent-tools", "ai-efficiency-tools", "context-management-tools", "hub-tools")),
+    ("Productivity", "meetings, status, planning, estimates, decisions, incidents, research, messages, CSV",
+     ("productivity-tools",)),
     ("Documents, media and learning", "CVs and docs, images, videos, lectures, PowerShell",
      ("writing-tools", "image-tools", "video-tools", "youtube-tools", "learning-tools", "shell-tools")),
 )

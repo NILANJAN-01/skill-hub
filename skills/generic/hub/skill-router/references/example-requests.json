@@ -75,6 +75,10 @@
 "I want to add login to my app but I haven't thought it through.",
 "Challenge my plan and find what I missed."
 ],
+"clear-messages": [
+"Write an email telling the client the release is a week late.",
+"Make this message shorter and friendlier."
+],
 "code-documentation": [
 "Add proper doc comments to every function and class in this file without changing the code.",
 "Which public functions in this repo have no documentation? Fix the most important ones first.",
@@ -117,6 +121,10 @@
 "validate_skills.py says my skill is 'not listed in any plugin'. How do I fix it?",
 "Create a new plugin category in skill-hub for Kubernetes skills."
 ],
+"csv-analysis": [
+"What does this sales CSV tell us, and can we trust the data?",
+"Total the amounts per region and tell me what stands out."
+],
 "cypress-run-debug": [
 "Our Cypress run failed in CI; here are the JUnit reports. What broke?",
 "Set up Cypress in GitHub Actions with JUnit reports and screenshots."
@@ -128,6 +136,10 @@
 "database-migrations": [
 "Rename the customer_name column without downtime.",
 "Check these SQL migrations for locks before we run them in production."
+],
+"decision-record": [
+"Compare these two databases and record our decision as an ADR.",
+"Write down why we chose REST over GraphQL."
 ],
 "deep-modules": [
 "Design the interface for a payment client class; keep it simple for callers.",
@@ -265,6 +277,10 @@
 "Where is play_icon.png on this screenshot? Give me the tap coordinates.",
 "Compare after.png with before.png and show me what changed, ignoring the clock."
 ],
+"incident-postmortem": [
+"Write a blameless postmortem for last night's outage.",
+"Production is down after this morning's release. What do we do first?"
+],
 "junit-migration": [
 "Migrate our JUnit 4 tests to JUnit 5/6: rules, @Test(expected) and Parameterized runners.",
 "We upgraded to JUnit 6 and the build fails with MethodOrderer.Alphanumeric not found. What else breaks?",
@@ -315,6 +331,10 @@
 "Build an MCP server in Python that exposes our internal notes search as a tool.",
 "My MCP server starts but the agent shows no tools. Probe it and tell me what is wrong.",
 "Wrap this REST API as an MCP server in TypeScript and test it before I add it to my agent."
+],
+"meeting-notes": [
+"Turn this meeting transcript into decisions and action items.",
+"Prepare an agenda for a 30-minute meeting to choose our payment provider."
 ],
 "obvious-code": [
 "Write good docstrings for the public functions in this module.",
@@ -400,6 +420,10 @@
 "Clone https://github.com/owner/project and document what you learn: architecture, how to build it, key files and gotchas.",
 "Study the src and docs folders line by line and give me a LEARNINGS.md."
 ],
+"research-brief": [
+"Research the options for feature flags and give me a one-page brief with sources.",
+"Is it true that this library is no longer maintained? Check it."
+],
 "rest-api-testing": [
 "Write API tests for our orders REST endpoints: create, read, update, delete, plus validation and auth errors.",
 "Generate an API test suite from our openapi.json and run it against staging with a JUnit report for CI.",
@@ -483,6 +507,14 @@
 "Turn this ticket into requirements we can trace to tests.",
 "Which requirements in our spec have no test?"
 ],
+"status-update": [
+"Write my weekly status update from my git commits.",
+"Prepare my standup from what I did yesterday in these two repos."
+],
+"task-automation": [
+"I rename and sort these report files by hand every Monday. Automate it.",
+"Write a script that sorts my downloads by month, with a preview first."
+],
 "test-strategy": [
 "Write a test plan for the new transfer limit feature.",
 "What should we include in regression for this release?"
@@ -528,6 +560,14 @@
 "web-accessibility": [
 "Check our checkout page for accessibility problems and fix them.",
 "Make this dialog work with a keyboard and a screen reader."
+],
+"work-estimation": [
+"How long will this feature take? Give me an honest range.",
+"The client wants this by 1 June. Is that realistic?"
+],
+"work-planning": [
+"I have 14 things to do this week. Help me plan it.",
+"What should I do first today? Here is my to-do list."
 ],
 "yt-lecture-overview": [
 "Give me an overview of this lecture as an HTML page: https://www.youtube.com/watch?v=aircAruvnKk",

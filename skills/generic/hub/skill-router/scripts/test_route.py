@@ -178,6 +178,12 @@ class Stack(unittest.TestCase):
         self.assertEqual(r.route("write a rest api", reg, hints)["parts"][0]["confidence"], "low")
         self.assertNotEqual(r.route("test the rest api", reg, hints)["parts"][0]["confidence"], "low")
 
+    def test_naming_the_tool_is_enough(self):
+        skills = self.root / "installed"
+        make_skill(skills, "aosp-platform", "Build the platform, write sepolicy rules")
+        reg = r.scan([str(skills)], defaults=False)
+        self.assertNotEqual(r.route("sepolicy denies this", reg, {})["parts"][0]["confidence"], "low")
+
     def test_stacks_file_is_consistent(self):
         data = r.load_stacks()
         for skill, needs in data["gated"].items():

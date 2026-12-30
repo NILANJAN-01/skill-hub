@@ -179,6 +179,7 @@ CATEGORY_TITLES = {
     "delivery-tools": "Build & deliver: GitHub Actions & Docker",
     "database-tools": "Databases: safe schema changes",
     "web-tools": "Web: accessibility",
+    "productivity-tools": "Productivity: plan, decide, report",
     "git-getting-started": "Git: getting started",
     "git-branching": "Git: branching & merging",
     "git-collaboration": "Git: remotes & collaboration",

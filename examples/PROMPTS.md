@@ -2,9 +2,9 @@
 
 <!-- Generated from examples/prompts.json by tools/build_catalog.py - do not edit by hand. -->
 
-343 things you can say to your AI coding agent, for all 96 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
+363 things you can say to your AI coding agent, for all 106 skills. Install a skill ([guide](../GUIDE.md)), then just ask: the agent loads the skill when your request matches its description. To force a skill, start with *"Use the &lt;skill-name&gt; skill: …"*.
 
-**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Build & deliver: GitHub Actions & Docker](#build--deliver-github-actions--docker) · [Databases: safe schema changes](#databases-safe-schema-changes) · [Web: accessibility](#web-accessibility) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
+**Categories:** [Spec-driven development: from idea to release](#spec-driven-development-from-idea-to-release) · [Hub tools](#hub-tools) · [Android: UI tests & logcat](#android-ui-tests--logcat) · [ADB: connect, control & debug Android devices](#adb-connect-control--debug-android-devices) · [AOSP & Android Automotive platform](#aosp--android-automotive-platform) · [Gradle: Android setup, diagnosis & tests](#gradle-android-setup-diagnosis--tests) · [Repositories: read & document](#repositories-read--document) · [GitLab: CI/CD pipelines](#gitlab-cicd-pipelines) · [Writing: blog, CV & docs](#writing-blog-cv--docs) · [Images: pixels & description](#images-pixels--description) · [Video: frames, pixels & description](#video-frames-pixels--description) · [Testing: unit tests & reports](#testing-unit-tests--reports) · [Shell: PowerShell on Windows](#shell-powershell-on-windows) · [Learning: Python tutor & interview notes](#learning-python-tutor--interview-notes) · [YouTube: lecture overviews (study & tech only)](#youtube-lecture-overviews-study--tech-only) · [AI efficiency: save tokens & cost](#ai-efficiency-save-tokens--cost) · [Context management: handoffs, memory & context windows](#context-management-handoffs-memory--context-windows) · [AI agents: prompts, MCP, tools, evals & RAG](#ai-agents-prompts-mcp-tools-evals--rag) · [Software design: deep modules, errors, comments & guardrails](#software-design-deep-modules-errors-comments--guardrails) · [Code quality: linting for any language](#code-quality-linting-for-any-language) · [Playwright: E2E tests, debugging, CI & browser agent](#playwright-e2e-tests-debugging-ci--browser-agent) · [Robot Framework: suites, libraries, results & CI](#robot-framework-suites-libraries-results--ci) · [UI Automator: Android UI tests in Kotlin & Java](#ui-automator-android-ui-tests-in-kotlin--java) · [JUnit 6: Java & Kotlin tests, migration & reports](#junit-6-java--kotlin-tests-migration--reports) · [API testing: REST APIs of web applications](#api-testing-rest-apis-of-web-applications) · [Security: secrets, dependencies & LLM apps](#security-secrets-dependencies--llm-apps) · [Cypress](#cypress) · [Pytest](#pytest) · [Build & deliver: GitHub Actions & Docker](#build--deliver-github-actions--docker) · [Databases: safe schema changes](#databases-safe-schema-changes) · [Web: accessibility](#web-accessibility) · [Productivity: plan, decide, report](#productivity-plan-decide-report) · [Git: getting started](#git-getting-started) · [Git: branching & merging](#git-branching--merging) · [Git: remotes & collaboration](#git-remotes--collaboration) · [Git: power tools](#git-power-tools) · [Git: customization & hooks](#git-customization--hooks) · [Git: internals](#git-internals) · [Git: other systems & APIs](#git-other-systems--apis) · [Git: full reference](#git-full-reference)
 
 ## Spec-driven development: from idea to release
 
@@ -861,6 +861,80 @@ Install the whole category: `--plugin web-tools`
 
 - “Check our checkout page for accessibility problems and fix them.”
 - “Make this dialog work with a keyboard and a screen reader.”
+
+## Productivity: plan, decide, report
+
+Install the whole category: `--plugin productivity-tools`
+
+### Clear messages
+
+[`clear-messages`](../skills/generic/productivity/clear-messages/SKILL.md) · install: `--skill clear-messages`
+
+- “Write an email telling the client the release is a week late.”
+- “Make this message shorter and friendlier.”
+
+### CSV analysis
+
+[`csv-analysis`](../skills/generic/productivity/csv-analysis/SKILL.md) · install: `--skill csv-analysis`
+
+- “What does this sales CSV tell us, and can we trust the data?”
+- “Total the amounts per region and tell me what stands out.”
+
+### Decision records
+
+[`decision-record`](../skills/generic/productivity/decision-record/SKILL.md) · install: `--skill decision-record`
+
+- “Compare these two databases and record our decision as an ADR.”
+- “Write down why we chose REST over GraphQL.”
+
+### Incidents and postmortems
+
+[`incident-postmortem`](../skills/generic/productivity/incident-postmortem/SKILL.md) · install: `--skill incident-postmortem`
+
+- “Write a blameless postmortem for last night's outage.”
+- “Production is down after this morning's release. What do we do first?”
+
+### Meeting notes
+
+[`meeting-notes`](../skills/generic/productivity/meeting-notes/SKILL.md) · install: `--skill meeting-notes`
+
+- “Turn this meeting transcript into decisions and action items.”
+- “Prepare an agenda for a 30-minute meeting to choose our payment provider.”
+
+### Research briefs
+
+[`research-brief`](../skills/generic/productivity/research-brief/SKILL.md) · install: `--skill research-brief`
+
+- “Research the options for feature flags and give me a one-page brief with sources.”
+- “Is it true that this library is no longer maintained? Check it.”
+
+### Status updates
+
+[`status-update`](../skills/generic/productivity/status-update/SKILL.md) · install: `--skill status-update`
+
+- “Write my weekly status update from my git commits.”
+- “Prepare my standup from what I did yesterday in these two repos.”
+
+### Task automation
+
+[`task-automation`](../skills/generic/productivity/task-automation/SKILL.md) · install: `--skill task-automation`
+
+- “I rename and sort these report files by hand every Monday. Automate it.”
+- “Write a script that sorts my downloads by month, with a preview first.”
+
+### Work estimation
+
+[`work-estimation`](../skills/generic/productivity/work-estimation/SKILL.md) · install: `--skill work-estimation`
+
+- “How long will this feature take? Give me an honest range.”
+- “The client wants this by 1 June. Is that realistic?”
+
+### Work planning
+
+[`work-planning`](../skills/generic/productivity/work-planning/SKILL.md) · install: `--skill work-planning`
+
+- “I have 14 things to do this week. Help me plan it.”
+- “What should I do first today? Here is my to-do list.”
 
 ## Git: getting started
 

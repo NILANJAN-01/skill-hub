@@ -108,12 +108,18 @@
       ],
       "requires": [
         "video",
-        "recording",
-        "frame",
+        "videos",
+        "screen recording",
+        "footage",
         "clip",
-        ".mp4",
         "mp4",
-        "mov"
+        ".mov",
+        ".mkv",
+        ".webm",
+        ".avi",
+        "mov file",
+        "extract frames",
+        "frames from"
       ]
     },
     "python-unit-test": {
@@ -1079,7 +1085,20 @@
         "audit my project",
         "ignore file"
       ],
-      "needs": []
+      "needs": [],
+      "requires": [
+        "token",
+        "tokens",
+        "cost",
+        "costs",
+        "credits",
+        "usage",
+        "expensive",
+        "cheaper",
+        "my bill",
+        "quota",
+        "spend"
+      ]
     },
     "skill-token-meter": {
       "keywords": [
@@ -1361,13 +1380,16 @@
         "spec",
         "prd",
         "requirement",
-        "acceptance"
+        "acceptance",
+        "requirements"
       ],
       "phrases": [
         "write a spec",
         "acceptance criteria",
         "into requirements",
-        "write requirements"
+        "write requirements",
+        "to requirements",
+        "notes into"
       ]
     },
     "spec-to-tasks": {
@@ -1573,6 +1595,420 @@
         "major version",
         "peer dependency",
         "version conflict"
+      ]
+    },
+    "meeting-notes": {
+      "keywords": [
+        "minutes",
+        "agenda"
+      ],
+      "phrases": [
+        "action items",
+        "meeting transcript",
+        "call summary",
+        "we agreed",
+        "in the call",
+        "in the meeting",
+        "from the meeting",
+        "meeting minutes",
+        "follow-up from",
+        "next steps from",
+        "prepare an agenda",
+        "call transcript",
+        "what was decided",
+        "write meeting notes"
+      ],
+      "requires": [
+        "meeting",
+        "meetings",
+        "minutes",
+        "agenda",
+        "call",
+        "action items",
+        "transcript",
+        "agreed",
+        "decided"
+      ]
+    },
+    "status-update": {
+      "keywords": [
+        "standup",
+        "status"
+      ],
+      "phrases": [
+        "status update",
+        "weekly report",
+        "weekly update",
+        "progress report",
+        "what did i do",
+        "sprint summary",
+        "my standup",
+        "daily standup",
+        "weekly status",
+        "status report",
+        "what i did",
+        "my achievements",
+        "update for my manager",
+        "progress update",
+        "weekly summary",
+        "sprint report"
+      ],
+      "requires": [
+        "status",
+        "standup",
+        "stand-up",
+        "weekly",
+        "progress",
+        "sprint",
+        "did i do",
+        "achievements",
+        "what i did"
+      ]
+    },
+    "work-planning": {
+      "keywords": [
+        "prioritise",
+        "prioritize",
+        "overloaded"
+      ],
+      "phrases": [
+        "plan my week",
+        "plan my day",
+        "to-do list",
+        "todo list",
+        "too much to do",
+        "what should i do first",
+        "sort them by importance",
+        "by importance",
+        "my priorities",
+        "prioritise my",
+        "prioritize my",
+        "prioritise these",
+        "prioritize these",
+        "organise my day",
+        "organize my day",
+        "organise my week",
+        "too many tasks",
+        "my to-do",
+        "my todo",
+        "plan the sprint",
+        "time blocking",
+        "drowning in"
+      ],
+      "requires": [
+        "week",
+        "day",
+        "to-do",
+        "todo",
+        "tasks",
+        "priorities",
+        "prioritise",
+        "prioritize",
+        "overloaded",
+        "too much",
+        "do first",
+        "sprint",
+        "backlog",
+        "importance",
+        "drowning",
+        "tickets"
+      ]
+    },
+    "work-estimation": {
+      "keywords": [
+        "estimate",
+        "estimation"
+      ],
+      "phrases": [
+        "how long will",
+        "story points",
+        "is this deadline realistic",
+        "time estimate",
+        "how much effort",
+        "realistically finish",
+        "be done by",
+        "finish by",
+        "estimate the",
+        "estimate this",
+        "rough estimate",
+        "is it realistic",
+        "when will it be ready",
+        "how many days will",
+        "how many weeks will",
+        "how much time will",
+        "how many days do we need"
+      ],
+      "requires": [
+        "estimate",
+        "estimates",
+        "estimation",
+        "how long",
+        "story points",
+        "deadline",
+        "quote",
+        "how much time",
+        "how much effort",
+        "finish by",
+        "done by",
+        "realistic",
+        "time frame",
+        "timeline",
+        "how many days will",
+        "how many weeks will",
+        "how many days do we need"
+      ]
+    },
+    "decision-record": {
+      "keywords": [
+        "adr",
+        "decision"
+      ],
+      "phrases": [
+        "decision record",
+        "trade-offs",
+        "pros and cons",
+        "which should we choose",
+        "record our decision",
+        "versus",
+        "trade-off",
+        "tradeoff",
+        "should we use",
+        "which one should we",
+        "which is better for us",
+        "decide between",
+        "choose between",
+        "compare these options",
+        "architecture decision",
+        "why we chose"
+      ],
+      "requires": [
+        "adr",
+        "decision",
+        "decide",
+        "choose",
+        "choosing",
+        "trade-off",
+        "trade-offs",
+        "pros and cons",
+        "compare",
+        "options",
+        "versus",
+        " vs ",
+        "should we",
+        "better for us",
+        "tradeoff",
+        "why we chose"
+      ]
+    },
+    "incident-postmortem": {
+      "keywords": [
+        "postmortem",
+        "post-mortem",
+        "outage",
+        "incident"
+      ],
+      "phrases": [
+        "production is down",
+        "root cause analysis",
+        "incident report",
+        "status page",
+        "site is down",
+        "service is down",
+        "is down",
+        "server is down",
+        "post-mortem",
+        "users are affected",
+        "affecting users",
+        "incident timeline",
+        "rca for",
+        "major incident",
+        "in production right now"
+      ],
+      "requires": [
+        "postmortem",
+        "post-mortem",
+        "outage",
+        "incident",
+        "down",
+        "root cause",
+        "rca",
+        "status page",
+        "urgent",
+        "users are affected",
+        "affecting users"
+      ]
+    },
+    "research-brief": {
+      "keywords": [
+        "research"
+      ],
+      "phrases": [
+        "with sources",
+        "is it true that",
+        "look into the market",
+        "research the",
+        "cite",
+        "with references",
+        "with citations",
+        "do some research",
+        "find out what",
+        "market overview",
+        "state of the art",
+        "fact check",
+        "fact-check",
+        "look into",
+        "investigate whether",
+        "what is known about"
+      ],
+      "requires": [
+        "research",
+        "sources",
+        "investigate",
+        "look into",
+        "is it true",
+        "overview",
+        "brief",
+        "cite",
+        "references",
+        "citations",
+        "find out",
+        "fact",
+        "known about"
+      ]
+    },
+    "clear-messages": {
+      "keywords": [
+        "email",
+        "message"
+      ],
+      "phrases": [
+        "write an email",
+        "reply to this email",
+        "how do i tell",
+        "say no to",
+        "make this message",
+        "politely",
+        "an email",
+        "this email",
+        "a message to",
+        "reply to",
+        "respond to",
+        "decline",
+        "a reminder to",
+        "follow up with",
+        "apologise to",
+        "apologize to",
+        "sound less",
+        "sound more",
+        "tell my manager",
+        "tell the client",
+        "give feedback to"
+      ],
+      "requires": [
+        "email",
+        "e-mail",
+        "mail",
+        "message",
+        "reply",
+        "tell my",
+        "tell the",
+        "say no",
+        "slack",
+        "politely",
+        "decline",
+        "respond",
+        "reminder",
+        "follow up",
+        "apologise",
+        "apologize",
+        "sound",
+        "feedback"
+      ]
+    },
+    "csv-analysis": {
+      "keywords": [
+        "csv",
+        "tsv",
+        "spreadsheet"
+      ],
+      "phrases": [
+        "this csv",
+        "csv file",
+        "data export",
+        "analyse this data",
+        "analyze this data",
+        "spreadsheet",
+        "excel file",
+        "excel sheet",
+        ".csv",
+        ".xlsx",
+        "this data",
+        "clean this data",
+        "duplicate rows",
+        "total per",
+        "totals per",
+        "pivot"
+      ],
+      "requires": [
+        "spreadsheet",
+        "excel",
+        "duplicate",
+        "totals",
+        "pivot",
+        "this csv",
+        "my csv",
+        "csv file",
+        "tsv file",
+        ".csv",
+        "this data",
+        "the data",
+        "this export"
+      ]
+    },
+    "task-automation": {
+      "keywords": [
+        "automate"
+      ],
+      "phrases": [
+        "automate this",
+        "by hand every",
+        "scheduled task",
+        "every monday",
+        "each morning",
+        "each day",
+        "each week",
+        "every day",
+        "every morning",
+        "every week",
+        "every month",
+        "by hand",
+        "manually",
+        "can a script",
+        "write a script that",
+        "repetitive",
+        "schedule this"
+      ],
+      "requires": [
+        "automate",
+        "automation",
+        "by hand",
+        "manually",
+        "schedule",
+        "every day",
+        "every week",
+        "every monday",
+        "each",
+        "every",
+        "repetitive",
+        "script",
+        "a cron job",
+        "a scheduled task"
+      ]
+    },
+    "mcp-server-builder": {
+      "requires": [
+        "mcp",
+        "model context protocol"
       ]
     }
   }

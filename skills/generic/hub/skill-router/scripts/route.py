@@ -354,13 +354,13 @@ def match(part: str, reg: dict, hints: dict, top: int = 3, context: str = "", st
             if phrase.lower() in low:
                 score += 6.0
                 why.append(f'"{phrase}"')
-        fits, in_stack, hint = True, False, hints.get(name, {})
+        fits, in_stack, is_named, hint = True, False, False, hints.get(name, {})
         if hint.get("requires") and not any(re.search(r"(?<![a-z0-9])" + re.escape(w), low + " " + context.lower())
                                             for w in hint["requires"]):
             fits = False
         gate = set(stacks["gated"].get(name, []))
         if gate & named:
-            pass                                     # the request names the tool
+            is_named = True                          # the request names the tool
         elif gate and not named & set(FRAMEWORKS) and gate & set(stack):
             in_stack = True
             score *= 2.0                             # the project uses it, and no rival is named
@@ -370,24 +370,25 @@ def match(part: str, reg: dict, hints: dict, top: int = 3, context: str = "", st
             score *= 0.4
         if score > 0:
             scored.append({"skill": name, "score": round(score, 2), "matched": why,
-                           "installed": reg[name]["installed"], "fits": fits, "in_stack": in_stack,
+                           "installed": reg[name]["installed"], "fits": fits, "in_stack": in_stack, "is_named": is_named,
                            "in_name": sum(1 for t in q if in_names(t, nt))})
     scored.sort(key=lambda r: (not r["fits"], -r["score"], r["skill"]))
     if scored:
         best = scored[0]["score"]
-        floor = 1.3 * math.log(n + 1)                # rare words score higher in a big registry, so the bar rises too
+        floor = 1.2 * math.log(n + 1)                # rare words score higher in a big registry, so the bar rises too
         for r in scored:
             telling = [m for m in r["matched"] if m not in generic]
             phrase = any(m.startswith('"') for m in telling)
             # one bare word, or only words that fit any request, is weak evidence
             words_enough = len(r["matched"]) >= 2 and (bool(telling) or r["in_name"] >= 2 or r["in_stack"])
-            strong = r["fits"] and (phrase or (words_enough and r["score"] >= floor * (0.5 if r["in_stack"] else 1)))
+            strong = r["fits"] and (phrase or (r["is_named"] and bool(telling))
+                                    or (words_enough and r["score"] >= floor * (0.5 if r["in_stack"] else 1)))
             if r["score"] >= max(8.0, 0.7 * best) and r is scored[0]:
                 r["confidence"] = "high" if strong else "low"
             else:
                 r["confidence"] = "medium" if r["score"] >= 0.5 * best and strong else "low"
     for r in scored:
-        del r["fits"], r["in_name"], r["in_stack"]
+        del r["fits"], r["in_name"], r["in_stack"], r["is_named"]
     return scored[:top]
 
 

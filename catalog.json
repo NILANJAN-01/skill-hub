@@ -414,6 +414,23 @@
       "skills": [
         "web-accessibility"
       ]
+    },
+    {
+      "name": "productivity-tools",
+      "description": "Everyday work around the code: meeting notes, status updates, planning, estimates, decisions, incidents, research, messages, CSV data and automating repeated work",
+      "category": "productivity-tools",
+      "skills": [
+        "meeting-notes",
+        "status-update",
+        "work-planning",
+        "work-estimation",
+        "decision-record",
+        "incident-postmortem",
+        "research-brief",
+        "clear-messages",
+        "csv-analysis",
+        "task-automation"
+      ]
     }
   ],
   "categories": [
@@ -571,6 +588,11 @@
       "name": "web-tools",
       "title": "Web: accessibility",
       "count": 1
+    },
+    {
+      "name": "productivity-tools",
+      "title": "Productivity: plan, decide, report",
+      "count": 10
     },
     {
       "name": "git-getting-started",
@@ -856,6 +878,21 @@
           "name": "learning",
           "skills": [
             "python-tutor"
+          ]
+        },
+        {
+          "name": "productivity",
+          "skills": [
+            "clear-messages",
+            "csv-analysis",
+            "decision-record",
+            "incident-postmortem",
+            "meeting-notes",
+            "research-brief",
+            "status-update",
+            "task-automation",
+            "work-estimation",
+            "work-planning"
           ]
         },
         {
@@ -1802,6 +1839,25 @@
       "files": []
     },
     {
+      "name": "clear-messages",
+      "title": "Clear messages",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Write or improve short work messages people answer: emails, chat messages, requests, reminders, bad news, saying no, feedback, replies to a complaint. Use when the user asks to write, rewrite, shorten, soften or translate the tone of an email or message, or asks how to say something to a manager, client or colleague.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/clear-messages",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Nothing to install.",
+      "examples": [
+        "Write an email telling the client the release is a week late.",
+        "Make this message shorter and friendlier."
+      ],
+      "files": []
+    },
+    {
       "name": "code-documentation",
       "title": "Code documentation: comments, docstrings and repo docs",
       "category": "code-quality-tools",
@@ -1999,6 +2055,25 @@
       "files": []
     },
     {
+      "name": "csv-analysis",
+      "title": "CSV analysis",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Analyse a CSV or TSV file or spreadsheet export: check whether the data can be trusted, then answer the question with numbers that can be repeated. Finds missing values, duplicates, mixed dates and outliers. Use when the user shares a CSV or data export and asks what it shows, for totals, trends, a summary or to clean the data.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/csv-analysis",
+      "license": "MIT",
+      "compatibility": "The script needs Python 3.8+ (standard library only). Export a spreadsheet to CSV first.",
+      "examples": [
+        "What does this sales CSV tell us, and can we trust the data?",
+        "Total the amounts per region and tell me what stands out."
+      ],
+      "files": []
+    },
+    {
       "name": "cypress-run-debug",
       "title": "Cypress run and debug",
       "category": "cypress-tools",
@@ -2060,6 +2135,25 @@
       "files": [
         "references/safe-forms.md"
       ]
+    },
+    {
+      "name": "decision-record",
+      "title": "Decision records",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Compare options fairly, recommend one, and record the decision so that nobody has to argue it again: context, options, criteria, choice, consequences. Use when choosing between tools, libraries, vendors, designs or approaches, or when the user asks for an ADR, a decision log, a trade-off analysis, pros and cons or a comparison table.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/decision-record",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Nothing to install.",
+      "examples": [
+        "Compare these two databases and record our decision as an ADR.",
+        "Write down why we chose REST over GraphQL."
+      ],
+      "files": []
     },
     {
       "name": "deep-modules",
@@ -2812,6 +2906,25 @@
       ]
     },
     {
+      "name": "incident-postmortem",
+      "title": "Incidents and postmortems",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Help during an outage and learn from it afterwards: limit the damage, keep a timeline, tell people, then write a blameless postmortem with causes and actions that get done. Use when production is down or degraded, during an incident, or when the user asks for a postmortem, incident report, root cause analysis (RCA) or a status page message.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/incident-postmortem",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Nothing to install.",
+      "examples": [
+        "Write a blameless postmortem for last night's outage.",
+        "Production is down after this morning's release. What do we do first?"
+      ],
+      "files": []
+    },
+    {
       "name": "junit-migration",
       "title": "JUnit migration and audit (JUnit 4/5 to 6, Java and Kotlin)",
       "category": "junit-tools",
@@ -3028,6 +3141,25 @@
       "files": [
         "references/mcp-protocol.md"
       ]
+    },
+    {
+      "name": "meeting-notes",
+      "title": "Meeting notes",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Turn a meeting transcript, recording transcript or rough notes into a short record: decisions, action items with an owner and a date, and open questions. Use when the user asks for meeting notes, minutes, a call summary, action items or a follow-up message, or wants to prepare an agenda.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/meeting-notes",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Nothing to install.",
+      "examples": [
+        "Turn this meeting transcript into decisions and action items.",
+        "Prepare an agenda for a 30-minute meeting to choose our payment provider."
+      ],
+      "files": []
     },
     {
       "name": "obvious-code",
@@ -3396,6 +3528,25 @@
         "I just joined this project. Go through the codebase deeply and create an onboarding document.",
         "Clone https://github.com/owner/project and document what you learn: architecture, how to build it, key files and gotchas.",
         "Study the src and docs folders line by line and give me a LEARNINGS.md."
+      ],
+      "files": []
+    },
+    {
+      "name": "research-brief",
+      "title": "Research briefs",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Research a question and write a one-page brief with checked sources: answer first, evidence, disagreements and what is still unknown. Use when the user asks to research, investigate, look into or compare a topic, market, technology or regulation, wants an overview with sources, or asks whether a claim is true.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/research-brief",
+      "license": "MIT",
+      "compatibility": "Needs an agent that can read web pages or files the user provides.",
+      "examples": [
+        "Research the options for feature flags and give me a one-page brief with sources.",
+        "Is it true that this library is no longer maintained? Check it."
       ],
       "files": []
     },
@@ -3776,6 +3927,44 @@
       ]
     },
     {
+      "name": "status-update",
+      "title": "Status updates",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Write a short, honest status update from real evidence (git commits, tickets, notes): a daily standup, weekly report, project status or update for a manager or client. Use when the user asks what they did this week, or for a standup, weekly status, progress report, sprint summary or a list of achievements for a review.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/status-update",
+      "license": "MIT",
+      "compatibility": "The commit script needs git and Python 3.8+ (standard library only).",
+      "examples": [
+        "Write my weekly status update from my git commits.",
+        "Prepare my standup from what I did yesterday in these two repos."
+      ],
+      "files": []
+    },
+    {
+      "name": "task-automation",
+      "title": "Task automation",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Automate a repeated manual task safely: decide if it is worth it, record the steps, write a small script with a preview, undo and log, then schedule it. Use when the user does something by hand again and again, such as renaming, sorting or copying files, filling reports or moving data, or asks for a script, a scheduled task or a cron job.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/task-automation",
+      "license": "MIT",
+      "compatibility": "Works on any system. Needs permission to run scripts.",
+      "examples": [
+        "I rename and sort these report files by hand every Monday. Automate it.",
+        "Write a script that sorts my downloads by month, with a preview first."
+      ],
+      "files": []
+    },
+    {
       "name": "test-strategy",
       "title": "Test strategy: what to test, where and why",
       "category": "spec-driven-tools",
@@ -3971,6 +4160,44 @@
       "examples": [
         "Check our checkout page for accessibility problems and fix them.",
         "Make this dialog work with a keyboard and a screen reader."
+      ],
+      "files": []
+    },
+    {
+      "name": "work-estimation",
+      "title": "Work estimation",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Estimate how long work takes as an honest range instead of one hopeful number: split it, guess low, likely and high, add risks, simulate the total and explain it. Use when the user asks how long something will take, needs an estimate, quote, deadline or story points, or must say whether a date is realistic.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/work-estimation",
+      "license": "MIT",
+      "compatibility": "The script needs Python 3.8+ (standard library only).",
+      "examples": [
+        "How long will this feature take? Give me an honest range.",
+        "The client wants this by 1 June. Is that realistic?"
+      ],
+      "files": []
+    },
+    {
+      "name": "work-planning",
+      "title": "Work planning",
+      "category": "productivity-tools",
+      "area": "generic",
+      "group": "productivity",
+      "description": "Plan a day or week that fits the time available: collect tasks, rank them by consequence, cut or move the rest, and protect focus time. Use when the user has too much to do, asks what to do first, wants to prioritise a to-do list or backlog, plan a day, week or sprint, or feels overloaded.",
+      "plugins": [
+        "productivity-tools"
+      ],
+      "path": "skills/generic/productivity/work-planning",
+      "license": "MIT",
+      "compatibility": "Works with any agent. Nothing to install.",
+      "examples": [
+        "I have 14 things to do this week. Help me plan it.",
+        "What should I do first today? Here is my to-do list."
       ],
       "files": []
     },

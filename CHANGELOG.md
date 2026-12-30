@@ -19,6 +19,8 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 - New: OpenCode (skills and MCP), Kilo Code, Roo Code, Cline, JetBrains Junie, Kiro and Zed (skills). The shared `.agents/skills` folder is always set up, for any other tool.
 - Fixed: the installer stopped halfway when one file was locked or read-only. It now replaces read-only files, carries on past a locked folder and says what to do.
 - New skills: `github-actions`, `docker-images` (`delivery-tools`), `database-migrations` (`database-tools`), `web-accessibility` (`web-tools`) and `dependency-upgrade`. The first three have an audit script. `--init` suggests them from the project's files.
+- New `productivity-tools` plugin with ten skills: `meeting-notes`, `status-update`, `work-planning`, `work-estimation`, `decision-record`, `incident-postmortem`, `research-brief`, `clear-messages`, `csv-analysis` and `task-automation`.
+- Improved `skill-router`: a request that names a tool is matched with confidence, and `video-inspector` and `ai-token-saver` no longer catch unrelated requests.
 - New `skill-orchestrator` workflow: `spec-driven-feature`.
 - Docs: the user guide opens with what skill-hub is for, and shows what `--init` suggests for sample projects (worked out by the installer).
 

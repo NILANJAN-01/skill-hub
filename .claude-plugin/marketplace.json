@@ -500,6 +500,25 @@
       "skills": [
         "./skills/development/web/web-accessibility"
       ]
+    },
+    {
+      "name": "productivity-tools",
+      "description": "Everyday work around the code: meeting notes, status updates, planning, estimates, decisions, incidents, research, messages, CSV data and automating repeated work",
+      "source": "./",
+      "strict": false,
+      "category": "productivity-tools",
+      "skills": [
+        "./skills/generic/productivity/meeting-notes",
+        "./skills/generic/productivity/status-update",
+        "./skills/generic/productivity/work-planning",
+        "./skills/generic/productivity/work-estimation",
+        "./skills/generic/productivity/decision-record",
+        "./skills/generic/productivity/incident-postmortem",
+        "./skills/generic/productivity/research-brief",
+        "./skills/generic/productivity/clear-messages",
+        "./skills/generic/productivity/csv-analysis",
+        "./skills/generic/productivity/task-automation"
+      ]
     }
   ]
 }

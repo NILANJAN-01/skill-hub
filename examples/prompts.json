@@ -533,5 +533,45 @@
   "dependency-upgrade": [
     "Upgrade this project from React 18 to 19 safely.",
     "Work through our open Dependabot pull requests."
+  ],
+  "meeting-notes": [
+    "Turn this meeting transcript into decisions and action items.",
+    "Prepare an agenda for a 30-minute meeting to choose our payment provider."
+  ],
+  "status-update": [
+    "Write my weekly status update from my git commits.",
+    "Prepare my standup from what I did yesterday in these two repos."
+  ],
+  "work-planning": [
+    "I have 14 things to do this week. Help me plan it.",
+    "What should I do first today? Here is my to-do list."
+  ],
+  "work-estimation": [
+    "How long will this feature take? Give me an honest range.",
+    "The client wants this by 1 June. Is that realistic?"
+  ],
+  "decision-record": [
+    "Compare these two databases and record our decision as an ADR.",
+    "Write down why we chose REST over GraphQL."
+  ],
+  "incident-postmortem": [
+    "Write a blameless postmortem for last night's outage.",
+    "Production is down after this morning's release. What do we do first?"
+  ],
+  "research-brief": [
+    "Research the options for feature flags and give me a one-page brief with sources.",
+    "Is it true that this library is no longer maintained? Check it."
+  ],
+  "clear-messages": [
+    "Write an email telling the client the release is a week late.",
+    "Make this message shorter and friendlier."
+  ],
+  "csv-analysis": [
+    "What does this sales CSV tell us, and can we trust the data?",
+    "Total the amounts per region and tell me what stands out."
+  ],
+  "task-automation": [
+    "I rename and sort these report files by hand every Monday. Automate it.",
+    "Write a script that sorts my downloads by month, with a preview first."
   ]
 }

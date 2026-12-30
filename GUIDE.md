@@ -43,7 +43,7 @@ Your AI tools
   [x] Any other tool that reads the shared .agents/skills folder
 
 What would you like to do?
-  1  One-time setup for me       14 core skills in every project, and a search over all 96   [default]
+  1  One-time setup for me       14 core skills in every project, and a search over all 106   [default]
   2  Set up a project            skills that fit its code, shared with the team
   3  See what skill-hub offers   browse the skills; changes nothing
   4  Choose skills myself        install or update
@@ -262,6 +262,7 @@ Categories for `--plugin`:
 | `delivery-tools` | 2 | Build and deliver: write, secure and debug GitHub Actions workflows, and write small, safe, fast-building Docker images, each with an audit script |
 | `database-tools` | 1 | Databases: change a live schema without downtime or data loss, with a script that finds locking and destructive SQL in PostgreSQL and MySQL migrations |
 | `web-tools` | 1 | Web: build and check pages people can use with a keyboard, a screen reader or low vision, against WCAG 2.2 AA |
+| `productivity-tools` | 10 | Everyday work around the code: meeting notes, status updates, planning, estimates, decisions, incidents, research, messages, CSV data and automating repeated work |
 <!-- plugins-simple:end -->
 
 `--all` installs every skill. `--skill a,b` installs specific skills by name.
