@@ -156,21 +156,26 @@ class Catalog:
     def get(self, name):
         self.data
         key = name.strip().lower()
+        key = self._data.get("renamed", {}).get(key, key)      # an old name still finds the skill it moved into
         if key in self._index:
             return self._index[key]
-        close = [n for n in self._index if key in n][:5]
+        moved = [new for old, new in self._data.get("renamed", {}).items() if key and key in old]
+        close = list(dict.fromkeys([n for n in self._index if key in n] + moved))[:5]
         raise CatalogError(f"unknown skill '{name}'" + (f". Did you mean: {', '.join(close)}?" if close else
                                                           ". Use search_skills to find one."))
 
     # ---- search
     def search(self, query, category=None, limit=8):
         tokens = _words(query)
+        old = {}                                     # old names say what a merged skill covers
+        for before, now in self.data.get("renamed", {}).items():
+            old.setdefault(now, []).append(before.replace("-", " "))
         if not tokens:
             raise CatalogError("query has no searchable words")
         results = []
         fields = {s["name"]: (set(_words(s["name"].replace("-", " "))), set(_words(s.get("title", ""))),
                               set(_words(s["category"].replace("-", " "))), set(_words(s.get("description", ""))),
-                              set(_words(" ".join(s.get("examples", []))))) for s in self.skills}
+                              set(_words(" ".join(s.get("examples", []) + old.get(s["name"], []))))) for s in self.skills}
         n = len(self.skills)
         weight = {}
         for t in tokens:
@@ -235,6 +240,7 @@ class Catalog:
     # ---- install help (read-only: returns commands, never runs them)
     def install_commands(self, target, agent=None, use_global=False):
         names = {s["name"] for s in self.skills}
+        target = self.data.get("renamed", {}).get(target, target)
         plugin = next((p for p in self.data.get("plugins", []) if p["name"] == target), None)
         if target in names:
             kind, flag = "skill", "--skill"

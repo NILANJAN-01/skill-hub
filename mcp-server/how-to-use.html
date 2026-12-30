@@ -55,7 +55,7 @@
 <h2 id="what">What it is</h2>
 <p>skill-hub has more than 70 skills. Agents only see a one-line description of each, and often trim the list, so a skill is applied only when your request happens to match. The MCP server fixes this: it gives the agent <strong>tools to search the catalog and read any skill's full playbook on demand</strong>.</p>
 <div class="card">
-  <strong>You:</strong> "undo my last commit" &rarr; agent calls <code>recommend_skills</code> &rarr; reads <code>git-undoing-things</code> with <code>get_skill</code> &rarr; follows its steps.
+  <strong>You:</strong> "undo my last commit" &rarr; agent calls <code>recommend_skills</code> &rarr; reads <code>git-getting-started</code> with <code>get_skill</code> &rarr; follows its steps.
 </div>
 <ul>
   <li><strong>Read-only.</strong> It never writes files or runs commands. Install commands are only <em>shown</em> to you.</li>
@@ -116,10 +116,10 @@ cd skill-hub/mcp-server</code></pre></div></div>
 <p>Talk normally. The agent decides when to call the tools. You can also name the server to be sure.</p>
 <div class="chat">
   <div class="you">I committed to the wrong branch. How do I fix it?</div>
-  <div class="agent">Found a matching skill and following its steps&hellip;<small>tools: recommend_skills &rarr; get_skill (git-undoing-things)</small></div>
+  <div class="agent">Found a matching skill and following its steps&hellip;<small>tools: recommend_skills &rarr; get_skill (git-getting-started)</small></div>
   <div class="you">Which skills do you have for testing?</div>
   <div class="agent">Lists the skills in the testing category.<small>tools: list_categories &rarr; search_skills (category = testing-tools)</small></div>
-  <div class="you">How do I install git-rebasing for Cursor?</div>
+  <div class="you">How do I install git-branching for Cursor?</div>
   <div class="agent">Shows the install commands for you to run.<small>tools: get_install_instructions (does not run anything)</small></div>
 </div>
 <h3>Built-in prompts</h3>

@@ -22,14 +22,14 @@ The machine-readable index is `catalog.json` at the repository root:
 
 ```json
 {
-  "plugins":    [{ "name": "git-branching", "description": "...", "skills": ["git-rebasing", "..."] }],
+  "plugins":    [{ "name": "git-branching", "description": "...", "skills": ["git-branching", "..."] }],
   "categories": [{ "name": "git-branching", "title": "Git: branching & merging", "count": 7 }],
   "agents":     [{ "id": "cursor", "name": "Cursor", "project": ".cursor/skills", "global": "~/.cursor/skills",
                    "also_reads": [".claude/skills", ".codex/skills"] }],
   "skills": [{
-    "name": "git-rebasing", "title": "Rebasing", "category": "git-branching",
+    "name": "git-branching", "title": "Git: branches, merging and conflicts", "category": "git-branching",
     "description": "...", "plugins": ["git-branching", "git-skills"], "examples": ["..."],
-    "path": "skills/development/git/git-rebasing", "license": "..."
+    "path": "skills/development/git/git-branching", "license": "..."
   }]
 }
 ```
@@ -37,7 +37,7 @@ The machine-readable index is `catalog.json` at the repository root:
 ## Procedure
 
 1. **Load the catalog.** Read the local `catalog.json` if you are inside a skill-hub clone. Otherwise fetch the online URL. If you cannot read files or the web, send the user to the human-readable list instead.
-2. **Match the task.** Compare the user's words, commands and error messages with each skill's `name`, `title`, `description` and `examples`. Prefer the most specific skill. For example, use `git-rebasing` rather than the broad `git-pro` reference.
+2. **Match the task.** Compare the user's words, commands and error messages with each skill's `name`, `title`, `description` and `examples`. Prefer the most specific skill. For example, use `git-branching` rather than the broad `git-pro` reference.
 3. **Present 1–5 candidates** with name, title, a one-line purpose, and the smallest plugin that contains each one (the first entry in `skills[].plugins`). If nothing fits, say so. Do not force a match.
 4. **Work out the target agent.** Use the agent you are running in. If you are unsure, or the user works with several agents, ask. Look up its `id` and folders in `catalog.agents`.
 5. **Install** after the user confirms. Show the plan first.

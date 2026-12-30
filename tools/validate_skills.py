@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from hublib import (AREAS, EXAMPLES, MARKETPLACE, MIN_EXAMPLES, ROOT, SKILL_DEPTH, SKILLS_DIR, FrontmatterError,
-                    load_examples, load_marketplace, parse_frontmatter, plugin_skill_names, requires_of, skill_dirs)
+                    load_examples, load_marketplace, load_renamed, parse_frontmatter, plugin_skill_names, requires_of, skill_dirs)
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 KNOWN_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
@@ -265,6 +265,11 @@ def main() -> None:
             requires[d.name] = []           # reported by check_skill below
     for where, msg in requirement_errors(requires, plugins):
         report("ERROR", paths.get(where, where), msg)
+    for old, new in sorted(load_renamed().items()):
+        if old in requires:
+            report("ERROR", ".claude-plugin/renamed-skills.json", f"{old!r} is still a skill, so it cannot be renamed")
+        if new not in requires:
+            report("ERROR", ".claude-plugin/renamed-skills.json", f"{old!r} points at unknown skill {new!r}")
     ex_where = EXAMPLES.relative_to(ROOT).as_posix()
     try:
         examples = load_examples()

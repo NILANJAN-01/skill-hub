@@ -67,7 +67,7 @@ def build_server(source):
              ["task"], recommend_skills),
         Tool("get_skill", "Get a skill's playbook",
              "Full instructions (SKILL.md body) of one skill plus the list of its bundled files. Follow the instructions.",
-             {"name": dict(S, description="Skill name, e.g. git-rebasing"),
+             {"name": dict(S, description="Skill name, e.g. git-branching"),
               "include_body": dict(B, description="false to get metadata and file list only")}, ["name"], get_skill),
         Tool("read_skill_file", "Read a file bundled with a skill",
              "Read a text file inside a skill folder (references/*.md, scripts/*.py, assets). Max 200 KB.",

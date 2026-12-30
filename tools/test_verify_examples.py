@@ -23,7 +23,7 @@ class Mark(unittest.TestCase):
     def test_catalog_marks_match(self):
         catalog = json.loads((ve.ROOT / "catalog.json").read_text(encoding="utf-8"))
         for s in catalog["skills"]:
-            text = (ve.ROOT / s["path"] / "SKILL.md").read_text(encoding="utf-8")
+            text = ve.example_text(ve.ROOT / s["path"])
             self.assertEqual(bool(s.get("examples_verified")), ve.is_verified(s["name"], text), s["name"])
 
 

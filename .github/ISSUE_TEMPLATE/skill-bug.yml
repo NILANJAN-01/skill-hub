@@ -6,7 +6,7 @@ body:
     id: what
     attributes:
       label: Skill or tool
-      placeholder: git-rebasing, tools/install.py, mcp-server ...
+      placeholder: git-branching, tools/install.py, mcp-server ...
     validations:
       required: true
   - type: input

@@ -76,9 +76,9 @@ jobs:
           python tools/install.py --list > /dev/null
           python tools/install.py --detect
           python tools/install.py --agent claude-code,antigravity,devin,copilot,cursor,windsurf,codex,gemini-cli,universal \
-            --plugin hub-tools --skill git-rebasing --project "$proj" --each --yes
+            --plugin hub-tools --skill git-branching --project "$proj" --each --yes
           for d in .claude .agents .github .cursor .devin .gemini; do
-            test -f "$proj/$d/skills/git-rebasing/SKILL.md" || { echo "missing $d"; exit 1; }
+            test -f "$proj/$d/skills/git-branching/SKILL.md" || { echo "missing $d"; exit 1; }
           done
           python tools/install.py --zip "$RUNNER_TEMP/zips" --plugin hub-tools
           test -f "$RUNNER_TEMP/zips/find-skills.zip"
@@ -92,7 +92,7 @@ jobs:
           # which can stop the installer with a broken pipe.
           # menu answers: 1 = set up everything for the detected agents (Codex here), y = go ahead
           printf '1\ny\n' | python tools/install.py
-          test -f "$home/.agents/skills/git-rebasing/SKILL.md"
+          test -f "$home/.agents/skills/git-branching/SKILL.md"
           # a second run must find nothing to change
           out="$(printf '1\n' | python tools/install.py)"
           grep -q "Nothing to change" <<< "$out"

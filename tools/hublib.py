@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+RENAMED = ROOT / ".claude-plugin" / "renamed-skills.json"
 CATALOG = ROOT / "catalog.json"
 SKILLS_README = SKILLS_DIR / "README.md"
 EXAMPLES = ROOT / "examples" / "prompts.json"
@@ -99,6 +100,13 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
 def load_marketplace() -> dict:
     return json.loads(MARKETPLACE.read_text(encoding="utf-8"))
+
+
+def load_renamed() -> dict[str, str]:
+    """Old skill name -> the skill that contains it now ({} if nothing was renamed)."""
+    if not RENAMED.exists():
+        return {}
+    return json.loads(RENAMED.read_text(encoding="utf-8")).get("renamed", {})
 
 
 def find_skill_dirs(base: Path, depth: int = SKILL_DEPTH) -> list[Path]:

@@ -22,9 +22,9 @@ import re
 import install
 from hublib import (AREAS, CATALOG, PROMPTS_HTML, PROMPTS_TEMPLATE, ROOT, SKILLS_DIR, SKILLS_README,
                     USER_GUIDE_HTML, USER_GUIDE_TEMPLATE, FrontmatterError, load_examples, load_marketplace,
-                    parse_frontmatter, plugin_skill_names, skill_dirs, skill_location)
+                    load_renamed, parse_frontmatter, plugin_skill_names, skill_dirs, skill_location)
 from install import AGENTS
-from verify_examples import is_verified
+from verify_examples import example_text, is_verified
 
 README = ROOT / "README.md"
 GUIDE = ROOT / "GUIDE.md"
@@ -394,7 +394,7 @@ def build() -> tuple[str, str, str, str, dict]:
         for k in ("source", "pages"):
             if meta.get(k):
                 entry[k] = meta[k]
-        if is_verified(d.name, md.read_text(encoding="utf-8")):
+        if is_verified(d.name, example_text(d)):
             entry["examples_verified"] = True
         entry["examples"] = examples.get(d.name, [])
         entry["files"] = sorted(p.relative_to(d).as_posix() for p in d.rglob("*.md") if p.name != "SKILL.md")
@@ -428,6 +428,7 @@ def build() -> tuple[str, str, str, str, dict]:
         "categories": categories,
         "areas": areas,
         "agents": [{"id": k, **a} for k, a in AGENTS.items()],
+        "renamed": load_renamed(),
         "skills": skills,
     }
     catalog_text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
@@ -458,6 +459,7 @@ def build() -> tuple[str, str, str, str, dict]:
             names = ", ".join(f"[`{n}`]({a['name']}/{g['name']}/{n}/SKILL.md)" for n in g["skills"]) or "none yet"
             lines.append(f"| `{a['name']}/` | `{g['name']}/` | {names} |")
     lines.append("")
+
     for c in categories:
         lines += [f"## {c['title']} (`{c['name']}`)", "", "| Skill | Description | Needs |", "|---|---|---|"]
         for s in sorted((s for s in skills if s["category"] == c["name"]), key=lambda s: s["title"].lower()):

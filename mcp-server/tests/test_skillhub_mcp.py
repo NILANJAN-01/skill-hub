@@ -27,9 +27,9 @@ class SearchTests(unittest.TestCase):
         return [h["name"] for h in self.cat.search(q, limit=n)]
 
     def test_plain_language_queries_find_the_right_skill(self):
-        self.assertEqual(self.top("rebase my branch")[0], "git-rebasing")
-        self.assertIn("git-undoing-things", self.top("undo my last commit"))
-        self.assertIn("git-stashing-and-cleaning", self.top("shelve uncommitted changes"))
+        self.assertEqual(self.top("rebase my branch")[0], "git-branching")
+        self.assertIn("git-getting-started", self.top("undo my last commit"))
+        self.assertIn("git-power-tools", self.top("shelve uncommitted changes"))
         self.assertIn("kotlin-unit-test", self.top("unit test kotlin class"))
 
     def test_category_filter(self):
@@ -44,7 +44,7 @@ class SearchTests(unittest.TestCase):
     def test_unknown_skill_suggests_names(self):
         with self.assertRaises(catalog.CatalogError) as ctx:
             self.cat.get("rebas")
-        self.assertIn("git-rebasing", str(ctx.exception))
+        self.assertIn("git-branching", str(ctx.exception))
 
 
 class FileSafetyTests(unittest.TestCase):
@@ -65,12 +65,12 @@ class FileSafetyTests(unittest.TestCase):
             self.cat.read_file("kotlin-unit-test", "scripts/x.exe")
 
     def test_install_commands_never_write(self):
-        out = self.cat.install_commands("git-rebasing", "claude-code")
+        out = self.cat.install_commands("git-branching", "claude-code")
         self.assertEqual(out["kind"], "skill")
         self.assertTrue(any("npx skills add" in c["command"] for c in out["commands"]))
         self.assertEqual(self.cat.install_commands("testing-tools")["kind"], "plugin")
         with self.assertRaises(catalog.CatalogError):
-            self.cat.install_commands("git-rebasing", "no-such-agent")
+            self.cat.install_commands("git-branching", "no-such-agent")
 
 
 class ProtocolTests(unittest.TestCase):
@@ -94,7 +94,7 @@ class ProtocolTests(unittest.TestCase):
     def test_tools_list_and_call(self):
         names = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
         self.assertTrue({"search_skills", "get_skill", "read_skill_file", "get_install_instructions"} <= names)
-        res = self.rpc("tools/call", {"name": "get_skill", "arguments": {"name": "git-rebasing"}})["result"]
+        res = self.rpc("tools/call", {"name": "get_skill", "arguments": {"name": "git-branching"}})["result"]
         self.assertFalse(res["isError"])
         self.assertIn("instructions", res["structuredContent"])
         self.assertNotIn("description:", res["structuredContent"]["instructions"][:40])
@@ -115,7 +115,7 @@ class ProtocolTests(unittest.TestCase):
     def test_resources_and_prompts(self):
         listed = self.rpc("resources/list")["result"]["resources"]
         self.assertGreater(len(listed), 50)
-        read = self.rpc("resources/read", {"uri": "skillhub://skill/git-rebasing"})["result"]["contents"][0]
+        read = self.rpc("resources/read", {"uri": "skillhub://skill/git-branching"})["result"]["contents"][0]
         self.assertIn("rebase", read["text"].lower())
         self.assertEqual(self.rpc("resources/read", {"uri": "skillhub://skill/zzz"})["error"]["code"], -32002)
         prompt = self.rpc("prompts/get", {"name": "find_skill", "arguments": {"task": "squash commits"}})["result"]

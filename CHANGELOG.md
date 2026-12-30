@@ -4,6 +4,8 @@ Notable changes to skill-hub. Newest first. Skills are listed by name; see `git 
 
 ## Unreleased
 
+- **Breaking:** 60 `git-*` skills are now 7: `git-getting-started`, `git-branching`, `git-collaboration`, `git-power-tools`, `git-customization`, `git-internals` and `git-integrations`. All their content is kept, as guides inside the new skills. Old names still work in both MCP servers.
+
 - Fixed `uiautomator-migration`: a dependency whose version comes from a variable was reported as missing.
 - Fixed `rest-api-testing`: suites generated from OpenAPI copied example passwords and tokens from the spec; they are now `${VARIABLE}`s.
 - Fixed `python-unit-test`: code tested through a helper function or fixture in the test file was counted as untested.
